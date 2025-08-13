@@ -1,0 +1,46 @@
+package com.nagpurproperty.NagpurProperty.Controller;
+
+import com.nagpurproperty.NagpurProperty.DTO.MachineDto.AddMachineDto;
+import com.nagpurproperty.NagpurProperty.Service.AddMachineService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/machines")
+@PreAuthorize("hasRole('Admin')")
+public class MachineController {
+
+
+    @Autowired
+    private AddMachineService service;
+
+    @PostMapping
+    public ResponseEntity<AddMachineDto> create(@RequestBody AddMachineDto dto) {
+        return ResponseEntity.ok(service.create(dto));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<AddMachineDto>> getAll() {
+        return ResponseEntity.ok(service.getAll());
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<AddMachineDto> getById(@PathVariable Long id) {
+        return ResponseEntity.ok(service.getById(id));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity<AddMachineDto> update(@PathVariable Long id, @RequestBody AddMachineDto dto) {
+        return ResponseEntity.ok(service.update(id, dto));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        service.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+}

@@ -1,0 +1,151 @@
+package com.nagpurproperty.NagpurProperty.DTO.MaterialDto;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+
+public class MaterialRequest {
+    private  Long id;
+    private String siteName;
+    private String supplierName;
+    private String EnginnerName;
+    private String materialName;
+    private String unit;
+    private int qty;
+    private LocalDate date;
+    private LocalTime time;
+    private String billNo;
+    private String vehicalNo;
+    private String images;
+    private String remark;
+    private Long vendorId;
+    private Long engineerId;
+    private Long projectId;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getSiteName() {
+        return siteName;
+    }
+
+    public void setSiteName(String siteName) {
+        this.siteName = siteName;
+    }
+
+    public String getSupplierName() {
+        return supplierName;
+    }
+
+    public void setSupplierName(String supplierName) {
+        this.supplierName = supplierName;
+    }
+
+    public String getEnginnerName() {
+        return EnginnerName;
+    }
+
+    public void setEnginnerName(String enginnerName) {
+        EnginnerName = enginnerName;
+    }
+
+    public String getMaterialName() {
+        return materialName;
+    }
+
+    public void setMaterialName(String materialName) {
+        this.materialName = materialName;
+    }
+
+    public String getUnit() {
+        return unit;
+    }
+
+    public void setUnit(String unit) {
+        this.unit = unit;
+    }
+
+    public int getQty() {
+        return qty;
+    }
+
+    public void setQty(int qty) {
+        this.qty = qty;
+    }
+
+    public String getBillNo() {
+        return billNo;
+    }
+
+    public void setBillNo(String billNo) {
+        this.billNo = billNo;
+    }
+
+    public LocalDate getDate() {
+        return date;
+    }
+
+    public void setDate(LocalDate date) {
+        this.date = date;
+    }
+
+    public LocalTime getTime() {
+        return time;
+    }
+
+    public void setTime(LocalTime time) {
+        this.time = time;
+    }
+
+    public String getVehicalNo() {
+        return vehicalNo;
+    }
+
+    public void setVehicalNo(String vehicalNo) {
+        this.vehicalNo = vehicalNo;
+    }
+
+    public String getImages() {
+        return images;
+    }
+
+    public void setImages(String images) {
+        this.images = images;
+    }
+
+    public String getRemark() {
+        return remark;
+    }
+
+    public void setRemark(String remark) {
+        this.remark = remark;
+    }
+
+    public Long getVendorId() {
+        return vendorId;
+    }
+
+    public void setVendorId(Long vendorId) {
+        this.vendorId = vendorId;
+    }
+
+    public Long getEngineerId() {
+        return engineerId;
+    }
+
+    public void setEngineerId(Long engineerId) {
+        this.engineerId = engineerId;
+    }
+
+    public Long getProjectId() {
+        return projectId;
+    }
+
+    public void setProjectId(Long projectId) {
+        this.projectId = projectId;
+    }
+}
