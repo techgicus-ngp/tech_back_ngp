@@ -1,9 +1,12 @@
 package com.nagpurproperty.NagpurProperty.Entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.DriverStatus;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.PartnerStatus;
 import jakarta.persistence.*;
 
+import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 
 
@@ -17,9 +20,13 @@ public class Driver {
     private String name;
     private String email;
     private String password;
+    private String resetToken;
+    private LocalDateTime tokenExpiry;
     @Enumerated(EnumType.STRING)
     private DriverStatus driverStatus=DriverStatus.ACTIVE;
-
+    @OneToMany(mappedBy = "driver", cascade = CascadeType.ALL)
+    @JsonIgnore
+    private List<Trip> trips; // A driver can have many trips
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinTable(name = "USER_ROLE", joinColumns = {
             @JoinColumn(name = "USER_ID", referencedColumnName = "email",unique = true)
@@ -77,5 +84,29 @@ public class Driver {
 
     public void setRole(Set<com.nagpurproperty.NagpurProperty.Entity.Role> role) {
         Role = role;
+    }
+
+    public String getResetToken() {
+        return resetToken;
+    }
+
+    public void setResetToken(String resetToken) {
+        this.resetToken = resetToken;
+    }
+
+    public LocalDateTime getTokenExpiry() {
+        return tokenExpiry;
+    }
+
+    public void setTokenExpiry(LocalDateTime tokenExpiry) {
+        this.tokenExpiry = tokenExpiry;
+    }
+
+    public List<Trip> getTrips() {
+        return trips;
+    }
+
+    public void setTrips(List<Trip> trips) {
+        this.trips = trips;
     }
 }

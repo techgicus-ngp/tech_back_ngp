@@ -3,6 +3,7 @@ package com.nagpurproperty.NagpurProperty.Entity;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.util.List;
 
 @Entity
 public class AddMachine {
@@ -23,6 +24,8 @@ public class AddMachine {
     private String OperatorName;
     private String fuleCapacity;
     private String Description;
+    @OneToMany(mappedBy = "machine", cascade = CascadeType.ALL)
+    private List<Trip> trips; // A machine can be used in many trips
 
     public Long getId() {
         return id;

@@ -56,7 +56,7 @@ public class LayoutService {
         layout.setPlotNo(layoutDto.getPlotNo());
         layout.setSize(layoutDto.getSize());
         layout.setPlotAreaSqMt(layoutDto.getPlotAreaSqMt());
-        layout.setPlotType(layout.getPlotType());
+        layout.setPlotType(layoutDto.getPlotType());
 
         Project project = projectRepository.findById(layoutDto.getProjectId())
                 .orElseThrow(() -> new EntityNotFoundException("Project not found with ID: " + layoutDto.getProjectId()));

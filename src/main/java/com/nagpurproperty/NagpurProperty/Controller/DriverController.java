@@ -1,7 +1,9 @@
 package com.nagpurproperty.NagpurProperty.Controller;
 
+import com.nagpurproperty.NagpurProperty.DTO.MachineDto.DriverDto.DriverResponse;
 import com.nagpurproperty.NagpurProperty.Entity.Admin;
 import com.nagpurproperty.NagpurProperty.Entity.Driver;
+import com.nagpurproperty.NagpurProperty.Repository.DriverRepository;
 import com.nagpurproperty.NagpurProperty.Security.JwtService;
 import com.nagpurproperty.NagpurProperty.Service.AdminService;
 import com.nagpurproperty.NagpurProperty.Service.DriverService;
@@ -26,6 +28,10 @@ public class DriverController {
     @Autowired
     private DriverService driverService;
 
+    @Autowired
+    private DriverRepository driverRepository;
+
+
     @PostConstruct
     public void initRoleAndUser() {
         adminService.initRoleAndUser();
@@ -37,14 +43,27 @@ public class DriverController {
     }
 
 
-    @GetMapping("/show-All")
-    public List<Driver> getAllDriver(){
-        return driverService.AllDriver();
+//    @GetMapping("/show-All")
+//    public List<Driver> getAllDriver(){
+//        return driverService.AllDriver();
+//
+//    }
+@GetMapping("/show-All")
+public List<DriverResponse> getDrivers() {
+    return driverRepository.findAll().stream()
+            .map(driver -> new DriverResponse(
+                    driver.getId(),
+                    driver.getName(),
+                    driver.getEmail(),
+                    driver.getDriverStatus().name()
+            ))
+            .toList();
+}
 
-    }
     @PutMapping("/{id}/status")
     public Driver updateDriverStatus(@PathVariable Long id, @RequestParam String status) {
         return driverService.updateDriverStatus(id, status);
     }
+
 
 }

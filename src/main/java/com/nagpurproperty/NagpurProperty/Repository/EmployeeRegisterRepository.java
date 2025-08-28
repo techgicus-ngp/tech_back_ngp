@@ -2,6 +2,7 @@ package com.nagpurproperty.NagpurProperty.Repository;
 
 import com.nagpurproperty.NagpurProperty.Entity.EmployeeRegister;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
+import io.micrometer.observation.ObservationFilter;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -31,4 +32,10 @@ public interface EmployeeRegisterRepository extends JpaRepository<EmployeeRegist
             LocalDate attendanceDate
     );
     List<EmployeeRegister> findAllByEmployeeStatus(EmployeeStatus employeeStatus);
+
+
+    Optional<EmployeeRegister> findByEmailId(String email);
+
+    Optional<EmployeeRegister> findByResetToken(String token);
+
 }
