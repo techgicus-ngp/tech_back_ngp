@@ -44,12 +44,6 @@ public class StockTransferService {
             throw new IllegalArgumentException("Transfer quantity cannot be greater than available stock (" + currentTotal + ")");
         }
 
-//        if (request.getTransferQty() > currentTotal) {
-//            return ResponseEntity
-//                    .badRequest()
-//                    .body("Transfer quantity cannot be greater than available stock (" + currentTotal + ")");
-//        }
-
 
 
         // ✅ Create transfer log

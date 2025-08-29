@@ -271,25 +271,15 @@ public class JwtService implements UserDetailsService {
             return new JwtResponse(null,newGeneratedToken,null,null, null,partnerDto,null,null);
         }
 
-//        Optional<Driver> driverOpt=driverRepository.findByEmail(email);
-//        if(driverOpt.isPresent()){
-//            Driver driver = driverOpt.get();
-//            if(driver.getDriverStatus()== DriverStatus.BLOCK){
-//                throw new BadCredentialsException("Your account has been blocked by Admin");
-//            }
-//
-//            return new JwtResponse(null,newGeneratedToken,null,null, null,null,null,driver);
-//        }
+
         Optional<Driver> driverOpt = driverRepository.findByEmail(email);
         if (driverOpt.isPresent()) {
             Driver driver = driverOpt.get();
             if (driver.getDriverStatus() == DriverStatus.BLOCK) {
                 throw new BadCredentialsException("Your account has been blocked by Admin");
             }
+            return new JwtResponse(null, newGeneratedToken, null, null, null, null, null,driver);
         }
-
-
-
 
         throw new Exception("User not found with email: " + email);
     }

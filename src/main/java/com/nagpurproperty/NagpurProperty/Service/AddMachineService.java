@@ -1,6 +1,7 @@
 package com.nagpurproperty.NagpurProperty.Service;
 
 import com.nagpurproperty.NagpurProperty.DTO.MachineDto.AddMachineDto;
+import com.nagpurproperty.NagpurProperty.DTO.MachineDto.MachineDTO;
 import com.nagpurproperty.NagpurProperty.Entity.AddMachine;
 
 import com.nagpurproperty.NagpurProperty.Mapper.AddMachineMapper;
@@ -60,5 +61,12 @@ public class AddMachineService {
 
     public void delete(Long id) {
         repository.deleteById(id);
+    }
+
+    public List<MachineDTO> getAllMachines() {
+        return repository.findAll()
+                .stream()
+                .map(machine -> new MachineDTO(machine.getId(), machine.getMachineName()))
+                .collect(Collectors.toList());
     }
 }

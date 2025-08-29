@@ -28,7 +28,9 @@ public class SecurityConfig {
             "api/registerEmployee",
             "/api/forgot-password",
             "/api/reset-password",
-            "/api/registerPartner"
+            "/api/registerPartner",
+            "/api/layouts/project/{projectId}",
+            "/api/show-Project"
     };
 
 

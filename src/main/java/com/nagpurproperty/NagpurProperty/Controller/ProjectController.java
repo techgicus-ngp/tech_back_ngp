@@ -41,6 +41,11 @@ public class ProjectController {
         List<ProjectResponseDto> allProjects = projectService.showAllProject();
         return ResponseEntity.ok(allProjects);
     }
+    @GetMapping("/show-Project")
+    public ResponseEntity<List<ProjectResponseDto>> showProject() {
+        List<ProjectResponseDto> allProjects = projectService.showAllProject();
+        return ResponseEntity.ok(allProjects);
+    }
 
     @GetMapping("/show-SingleProject/{id}")
     @PreAuthorize("hasAnyRole('Admin', 'Engineer')")

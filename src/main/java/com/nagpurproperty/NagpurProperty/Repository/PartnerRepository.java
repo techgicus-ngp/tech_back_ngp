@@ -1,7 +1,9 @@
 package com.nagpurproperty.NagpurProperty.Repository;
 
+import com.nagpurproperty.NagpurProperty.Entity.Accountant;
 import com.nagpurproperty.NagpurProperty.Entity.Partner;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.PartnerStatus;
+import io.micrometer.observation.ObservationFilter;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -19,4 +21,5 @@ public interface PartnerRepository extends JpaRepository<Partner,Long> {
 
     @Query(value = "SELECT COUNT(*) > 0 FROM USER_ROLE WHERE USER_ID = :email", nativeQuery = true)
     Long existsByUserEmailInUserRole(@Param("email") String email);
-}
+
+    Optional<Partner> findByResetToken(String resetToken);}

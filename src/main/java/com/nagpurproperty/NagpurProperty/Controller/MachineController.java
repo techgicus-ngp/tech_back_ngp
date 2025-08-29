@@ -1,6 +1,7 @@
 package com.nagpurproperty.NagpurProperty.Controller;
 
 import com.nagpurproperty.NagpurProperty.DTO.MachineDto.AddMachineDto;
+import com.nagpurproperty.NagpurProperty.DTO.MachineDto.MachineDTO;
 import com.nagpurproperty.NagpurProperty.Service.AddMachineService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -43,4 +44,10 @@ public class MachineController {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
+    @GetMapping("/singleMechine")
+    public List<MachineDTO> getAllMachinesBasic() {
+        return service.getAllMachines();
+    }
+
+
 }
