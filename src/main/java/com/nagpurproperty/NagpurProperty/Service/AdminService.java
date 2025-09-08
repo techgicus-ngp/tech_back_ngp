@@ -150,10 +150,11 @@ public class AdminService {
 
 
     public Partner registerPartner(PartnerDto dto) {
-        Long userEmailexit=  partnerRepository.existsByUserEmailInUserRole(dto.getEmail());
-        if(userEmailexit==1){
-            throw new RuntimeException("Email AllReady exit");
+        int userEmailexit = partnerRepository.existsByUserEmailInUserRole(dto.getEmail());
+        if(userEmailexit > 0){
+            throw new RuntimeException("Email Already exists");
         }
+
         Partner partner = new Partner();
         partner.setName(dto.getName());
         partner.setCity(dto.getCity());
@@ -460,8 +461,14 @@ public class AdminService {
                 .orElseThrow(() -> new RuntimeException("Partner not found with id: " + id));
 
         // Check if new email exists in another partner
-        Long emailExists = partnerRepository.existsByUserEmailInUserRole(dto.getEmail());
-        if (!partner.getEmail().equals(dto.getEmail()) && emailExists == 1) {
+   //     Long emailExists = partnerRepository.existsByUserEmailInUserRole(dto.getEmail());
+
+        int userEmailexit = partnerRepository.existsByUserEmailInUserRole(dto.getEmail());
+//        if(userEmailexit > 0){
+//            throw new RuntimeException("Email Already exists");
+//        }
+
+        if (!partner.getEmail().equals(dto.getEmail()) && userEmailexit >1) {
             throw new RuntimeException("Email already exists");
         }
 

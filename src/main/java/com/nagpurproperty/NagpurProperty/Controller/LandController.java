@@ -168,7 +168,7 @@ public class LandController {
 //        return ResponseEntity.ok(updatedTransaction);
 //    }
 
-
+    @PutMapping("/editpayment/All/{transactionId}")
     @PreAuthorize("hasRole('Admin')")
     public ResponseEntity<LandTransaction> updatePartnerPayment(
             @PathVariable Long transactionId,
