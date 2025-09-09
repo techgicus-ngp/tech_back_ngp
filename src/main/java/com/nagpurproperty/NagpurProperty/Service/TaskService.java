@@ -13,6 +13,8 @@ import com.nagpurproperty.NagpurProperty.Exception.ResourceNotFoundException;
 import com.nagpurproperty.NagpurProperty.Exception.UnauthorizedException;
 import com.nagpurproperty.NagpurProperty.Repository.*;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -30,6 +32,9 @@ public class TaskService {
     private DepartmentRepository departmentRepository;
     private EmployeeRegisterRepository employeeRegisterRepository;
     private HeadRepository headRepository;
+
+
+    private static final Logger logger = LoggerFactory.getLogger(TaskService.class);
 
     @Autowired
     public TaskService(TaskRepository taskRepository, TaskAssignmentRepository taskAssignmentRepository, DepartmentRepository departmentRepository,
