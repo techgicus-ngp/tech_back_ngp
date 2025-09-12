@@ -234,6 +234,7 @@
 package com.nagpurproperty.NagpurProperty.Entity;
 
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeZone;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.Gender;
 import jakarta.persistence.*;
 
@@ -288,6 +289,9 @@ public class EmployeeRegister {
 
     private String password;
 
+    @Enumerated(EnumType.STRING)
+    private EmployeeZone employeeZone;
+
     private String resetToken;
     private LocalDateTime tokenExpiry;
 
@@ -310,7 +314,7 @@ public class EmployeeRegister {
 
     public EmployeeRegister(){}
 
-    public EmployeeRegister(Long employeeId, String employeeCode, String employeeName, String emailId, String phoneNumber, String address, Gender gender, String designation, LocalDate dateOfJoining, LocalDate lastWorkingDate, LocalDate dateOfBirth, BigDecimal salaryPerMonth, BigDecimal salaryPerDay, String emergencyContact, EmployeeStatus employeeStatus, String aadharNumber, String panNumber, String bloodGroup, String password, String resetToken, LocalDateTime tokenExpiry, Set<com.nagpurproperty.NagpurProperty.Entity.Role> role, Department department) {
+    public EmployeeRegister(Long employeeId, String employeeCode, String employeeName, String emailId, String phoneNumber, String address, Gender gender, String designation, LocalDate dateOfJoining, LocalDate lastWorkingDate, LocalDate dateOfBirth, BigDecimal salaryPerMonth, BigDecimal salaryPerDay, String emergencyContact, EmployeeStatus employeeStatus, String aadharNumber, String panNumber, String bloodGroup, String password, EmployeeZone employeeZone, String resetToken, LocalDateTime tokenExpiry, Set<com.nagpurproperty.NagpurProperty.Entity.Role> role, Department department) {
         this.employeeId = employeeId;
         this.employeeCode = employeeCode;
         this.employeeName = employeeName;
@@ -330,6 +334,7 @@ public class EmployeeRegister {
         this.panNumber = panNumber;
         this.bloodGroup = bloodGroup;
         this.password = password;
+        this.employeeZone = employeeZone;
         this.resetToken = resetToken;
         this.tokenExpiry = tokenExpiry;
         Role = role;
@@ -520,6 +525,11 @@ public class EmployeeRegister {
         this.department = department;
     }
 
+    public EmployeeZone getEmployeeZone() {
+        return employeeZone;
+    }
 
-
+    public void setEmployeeZone(EmployeeZone employeeZone) {
+        this.employeeZone = employeeZone;
+    }
 }

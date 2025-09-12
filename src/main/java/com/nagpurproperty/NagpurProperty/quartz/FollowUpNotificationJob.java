@@ -89,7 +89,7 @@
 //                }
 //            }
 //
-//            notificationService.sendNotificationToUser(ownerId,ownerType,title,message,LocalDateTime.now(),leadId);
+//            notificationService.sendNotificationToUserForLeadNotification(ownerId,ownerType,title,message,LocalDateTime.now(),leadId);
 //
 //        } catch (Exception e) {
 //            throw new JobExecutionException("Failed to send follow-up notification", e);
@@ -113,14 +113,14 @@ import com.nagpurproperty.NagpurProperty.Entity.enumeration.FollowUpType;
 import com.nagpurproperty.NagpurProperty.Repository.DeviceTokenRepository;
 import com.nagpurproperty.NagpurProperty.Service.FirebaseMessagingService;
 import com.nagpurproperty.NagpurProperty.Service.NotificationService;
-import org.quartz.Job;
 import org.quartz.JobDataMap;
 import org.quartz.JobExecutionContext;
 import org.quartz.JobExecutionException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.quartz.QuartzJobBean;
 import org.springframework.stereotype.Component;
-import software.amazon.awssdk.services.s3.endpoints.internal.Value;
 
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -147,6 +147,9 @@ public class FollowUpNotificationJob extends QuartzJobBean {
     @Autowired
     private NotificationService notificationService;
 
+    private final static Logger logger = LoggerFactory.getLogger(FollowUpNotificationJob.class);
+
+
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
 
@@ -158,6 +161,8 @@ public class FollowUpNotificationJob extends QuartzJobBean {
         // JobDataMap used to pass data like (leadId, deviceToken) to the job
         JobDataMap dataMap = context.getMergedJobDataMap();
 
+        logger.info("The quart shedulaer should be run ");
+
         Long leadId = dataMap.getLong("leadId");
         String leadName = dataMap.getString("leadName");
         Long ownerId = dataMap.getLong("ownerId");
@@ -167,9 +172,12 @@ public class FollowUpNotificationJob extends QuartzJobBean {
         Long leadLogId = dataMap.getLong("leadLogId");
         String projectName = dataMap.getString("projectName");
 
+        logger.info("Owner id : "+ownerId);
+        logger.info("owner type is : "+ownerType);
+
         try {
             // Get FCM Token from your device token repo
-            List<DeviceToken> deviceTokens = deviceTokenRepository.findByOwnerIdAndOwnerType(ownerId,ownerType);
+            List<DeviceToken> deviceTokens = deviceTokenRepository.findByOwnerIdAndOwnerType(ownerId,ownerType.trim().toUpperCase());
 
             String formattedFollowUpType = formatEnum(FollowUpType.valueOf(followUpType));
 
@@ -186,6 +194,8 @@ public class FollowUpNotificationJob extends QuartzJobBean {
             );
 
             for (DeviceToken deviceToken : deviceTokens) {
+
+                logger.info("device token is : "+deviceToken.getFcmToken());
 
                 if (deviceToken !=null && deviceToken.getFcmToken()!= null) {
 
@@ -205,7 +215,7 @@ public class FollowUpNotificationJob extends QuartzJobBean {
                 }
             }
 
-            notificationService.sendNotificationToUser(ownerId,ownerType,title,message,LocalDateTime.now(),leadId,leadLogId);
+            notificationService.sendNotificationToUserForLeadNotification(ownerId,ownerType,title,message,LocalDateTime.now(),leadId,leadLogId);
 
         } catch (Exception e) {
             throw new JobExecutionException("Failed to send follow-up notification", e);

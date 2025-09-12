@@ -36,6 +36,8 @@ public class QuartzSchedulerService {
 
 
         logger.info("LeadLogId is : "+leadLogId);
+        logger.info("ownerId is : "+ownerId);
+        logger.info("owner type : "+ownerType);
 
         // This tells Quartz what job to run, and with what parameter
         // withIdentity created unique job name
@@ -47,7 +49,7 @@ public class QuartzSchedulerService {
                 .usingJobData("leadId", leadId)
                 .usingJobData("leadName", leadName)
                 .usingJobData("ownerId", ownerId)
-                .usingJobData("ownerType", ownerType)
+                .usingJobData("ownerType", ownerType.trim().toUpperCase())
                 .usingJobData("followUpType", followUpType.toString())
                 .usingJobData("followUpTime", nextFollowUp.format(DateTimeFormatter.ofPattern("dd MMM yyyy 'at' hh:mm a")))
                 .usingJobData("leadLogId",leadLogId)
@@ -68,6 +70,8 @@ public class QuartzSchedulerService {
 
         //This tells Quartz to schedule the job with the JobDetail and Trigger defined above
         scheduler.scheduleJob(jobDetail, trigger);
+
+        logger.info("notification shedule correctly.");
     }
 
 

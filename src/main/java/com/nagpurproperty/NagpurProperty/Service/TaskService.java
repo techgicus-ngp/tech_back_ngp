@@ -1,28 +1,32 @@
 package com.nagpurproperty.NagpurProperty.Service;
 
 
+import com.google.firebase.messaging.FirebaseMessagingException;
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.DepartmentResponse;
+import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.EmployeeRegisterResponse;
 import com.nagpurproperty.NagpurProperty.DTO.TaskDto.*;
-import com.nagpurproperty.NagpurProperty.Entity.Department;
-import com.nagpurproperty.NagpurProperty.Entity.Task;
-import com.nagpurproperty.NagpurProperty.Entity.TaskAssignment;
+import com.nagpurproperty.NagpurProperty.Entity.*;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.AssigneeType;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeZone;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskCreatorType;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskStatus;
 import com.nagpurproperty.NagpurProperty.Exception.ResourceNotFoundException;
 import com.nagpurproperty.NagpurProperty.Exception.UnauthorizedException;
+import com.nagpurproperty.NagpurProperty.Mapper.EmployeeRegisterMapper;
 import com.nagpurproperty.NagpurProperty.Repository.*;
 import jakarta.transaction.Transactional;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import software.amazon.awssdk.services.s3.endpoints.internal.Value;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class TaskService {
@@ -32,21 +36,22 @@ public class TaskService {
     private DepartmentRepository departmentRepository;
     private EmployeeRegisterRepository employeeRegisterRepository;
     private HeadRepository headRepository;
+   private TaskNotificationService taskNotificationService;
+   private EmployeeRegisterMapper employeeRegisterMapper;
 
 
     private static final Logger logger = LoggerFactory.getLogger(TaskService.class);
 
     @Autowired
-    public TaskService(TaskRepository taskRepository, TaskAssignmentRepository taskAssignmentRepository, DepartmentRepository departmentRepository,
-                       EmployeeRegisterRepository employeeRegisterRepository, HeadRepository headRepository) {
+    public TaskService(TaskRepository taskRepository, TaskAssignmentRepository taskAssignmentRepository, DepartmentRepository departmentRepository, EmployeeRegisterRepository employeeRegisterRepository, HeadRepository headRepository, TaskNotificationService taskNotificationService, EmployeeRegisterMapper employeeRegisterMapper) {
         this.taskRepository = taskRepository;
         this.taskAssignmentRepository = taskAssignmentRepository;
         this.departmentRepository = departmentRepository;
         this.employeeRegisterRepository = employeeRegisterRepository;
         this.headRepository = headRepository;
+        this.taskNotificationService = taskNotificationService;
+        this.employeeRegisterMapper = employeeRegisterMapper;
     }
-
-
 
     //   @Transactional
     public TaskResponse createAndAssignTask(TaskRequest taskRequest,String currentUserRole,Long currentUserId) {
@@ -105,6 +110,23 @@ public class TaskService {
         task.setAssignments(assignments);
         Task savedTask = taskRepository.save(task);
 
+
+        //Get task assignment for notification
+        for (TaskAssignment taskAssignment : savedTask.getAssignments()){
+
+            String title = "New Task Assigned";
+            String body = "You have been assigned the task : "+taskAssignment.getTask().getTaskName()+
+                    ".Plaese complete it by "+taskAssignment.getTask().getDueDate();
+
+            try {
+                taskNotificationService.sendNotificationToUser(taskAssignment.getAssignedId(),
+                        taskAssignment.getAssigneeType().toString(),title,body,LocalDateTime.now(),taskAssignment.getTask().getTaskId());
+            } catch (FirebaseMessagingException e) {
+                throw new RuntimeException(e);
+            }
+
+        }
+
         DepartmentResponse departmentResponse = new DepartmentResponse(department.getDepartmentId(),department.getDepartmentName());
 
         TaskResponse taskResponse = new TaskResponse();
@@ -114,7 +136,6 @@ public class TaskService {
         taskResponse.setDueDate(savedTask.getDueDate());
         taskResponse.setTaskDescription(savedTask.getTaskDescription());
         taskResponse.setDepartment(departmentResponse);
-
 
 
         return taskResponse;
@@ -402,4 +423,48 @@ public class TaskService {
         return assigneeInfosHistory;
     }
 
+
+     public List<EmployeeTaskSummary> getEmployeeTaskSummaries(){
+        List<EmployeeTaskSummaryInterface> employeeTaskSummaryInterfaces = taskAssignmentRepository.getEmployeeTaskSummary();
+
+        List<EmployeeTaskSummary> employeeTaskSummaries = employeeTaskSummaryInterfaces
+                .stream().map(
+                        summary-> new EmployeeTaskSummary(
+                                summary.getEmployeeId(),
+                                summary.getEmailId(),
+                                summary.getEmployeeName(),
+                                summary.getEmployeeZone(),
+                                summary.getEmployeeStatus(),
+                                summary.getAssignedTaskCount(),
+                                summary.getCompletedTaskCount(),
+                                summary.getPendingTaskCount()
+                        )
+                ).toList();
+
+        return employeeTaskSummaries;
+     }
+
+
+     public List<HeadTaskSummary> getHeadTaskSummaries(){
+
+        List<HeadTaskSummaryInterface> headTaskSummaryInterfaces = taskAssignmentRepository.getHeadTaskSummary();
+
+        List<HeadTaskSummary> headTaskSummaries = headTaskSummaryInterfaces
+                .stream().map(
+                        summary -> new HeadTaskSummary(
+                             summary.getHeadId(),
+                             summary.getName(),
+                             summary.getEmailId(),
+                             summary.getGender(),
+                             summary.getPhoneNumber(),
+                             summary.getEmployeeStatus(),
+                             summary.getEmployeeZone(),
+                             summary.getAssignedTaskCount(),
+                             summary.getCompletedTaskCount(),
+                             summary.getPendingTaskCount()
+                        )
+                ).toList();
+
+        return headTaskSummaries;
+     }
 }

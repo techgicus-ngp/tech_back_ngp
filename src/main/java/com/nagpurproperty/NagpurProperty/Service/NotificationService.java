@@ -18,8 +18,8 @@ public class NotificationService {
     private NotificationRepository notificationRepository;
 
 
-    public void sendNotificationToUser(Long ownerId, String ownerType,
-                                       String title,String body,LocalDateTime sentAt,Long leadId,Long leadLogId){
+    public void sendNotificationToUserForLeadNotification(Long ownerId, String ownerType,
+                                                          String title, String body, LocalDateTime sentAt, Long leadId, Long leadLogId){
 
         Notification notification = new Notification();
         notification.setOwnerId(ownerId);
@@ -29,6 +29,20 @@ public class NotificationService {
         notification.setSentAt(sentAt);
         notification.setLeadId(leadId);
         notification.setLeadLogId(leadLogId);
+
+        notificationRepository.save(notification);
+    }
+
+    public void sendNotificationToUserForTaskNotification(Long ownerId, String ownerType,
+                                                          String title, String body, LocalDateTime sentAt, Long taskId){
+
+        Notification notification = new Notification();
+        notification.setOwnerId(ownerId);
+        notification.setOwnerType(ownerType);
+        notification.setTitle(title);
+        notification.setBody(body);
+        notification.setSentAt(sentAt);
+        notification.setTaskId(taskId);
 
         notificationRepository.save(notification);
     }

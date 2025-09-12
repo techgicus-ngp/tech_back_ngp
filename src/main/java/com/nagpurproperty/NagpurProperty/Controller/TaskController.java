@@ -158,4 +158,18 @@ public class TaskController {
 
 
 
+    @GetMapping("/get/employee-task-summaries")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
+    public ResponseEntity<List<EmployeeTaskSummary>> getEmployeeTaskSummaries(){
+        return ResponseEntity.ok(taskService.getEmployeeTaskSummaries());
+    }
+
+
+    @GetMapping("/get/head-task-summaries")
+    @PreAuthorize("hasRole('Admin')")
+    public ResponseEntity<List<HeadTaskSummary>> getHeadTaskSummaries(){
+        return ResponseEntity.ok(taskService.getHeadTaskSummaries());
+    }
+
+
 }

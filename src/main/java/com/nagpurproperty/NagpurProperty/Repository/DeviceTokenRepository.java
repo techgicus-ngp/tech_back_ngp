@@ -15,4 +15,5 @@ public interface DeviceTokenRepository extends JpaRepository<DeviceToken,Long> {
 
     List<DeviceToken> findByOwnerIdAndOwnerType(Long ownerId,String ownerType);
 
+
 }

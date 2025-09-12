@@ -69,6 +69,7 @@ import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.request.EmployeeRegis
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.EmployeeAndHeadResponse;
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.EmployeeRegisterResponse;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeZone;
 import com.nagpurproperty.NagpurProperty.Security.MyUserDetails;
 import com.nagpurproperty.NagpurProperty.Service.EmployeeRegisterService;
 import org.apache.tomcat.util.http.parser.Authorization;
@@ -163,5 +164,11 @@ public class EmployeeRegisterController {
     public List<EmployeeAndHeadResponse> getEligibleEmployeesAndHeadForTaskReassignmentInDepartment(@PathVariable Long departmentId,@PathVariable Long taskId,Authentication authentication){
         String currentUserRole = authentication.getAuthorities().iterator().next().getAuthority().trim().replace("ROLE_","").toUpperCase();
         return employeeService.getEligibleEmployeesAndHeadForTaskReassignmentInDepartment(departmentId,taskId,currentUserRole);
+    }
+
+
+    @PatchMapping("/update/employee/{employeeId}/zone")
+    public EmployeeRegisterResponse updateEmployeeZone(@PathVariable Long employeeId,@RequestParam EmployeeZone employeeZone){
+        return employeeService.updateEmployeeZone(employeeId,employeeZone);
     }
 }

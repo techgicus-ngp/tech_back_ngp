@@ -7,6 +7,7 @@ import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.EmployeeRegi
 import com.nagpurproperty.NagpurProperty.Entity.*;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.AssigneeType;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeZone;
 import com.nagpurproperty.NagpurProperty.Exception.ResourceNotFoundException;
 import com.nagpurproperty.NagpurProperty.Exception.UnauthorizedException;
 import com.nagpurproperty.NagpurProperty.Mapper.EmployeeRegisterMapper;
@@ -72,6 +73,7 @@ public class EmployeeRegisterService {
         );
         employee.setEmployeeStatus(EmployeeStatus.WORKING);
         employee.setPassword(getEncodedPassword(employeeRequest.getPassword()));
+        employee.setEmployeeZone(EmployeeZone.SAFE_ZONE);
 
         EmployeeRegister saveEmployee = employeeRepository.save(employee);
 
@@ -425,4 +427,19 @@ public class EmployeeRegisterService {
         return employeeResponses;
 
     }
+
+    public EmployeeRegisterResponse updateEmployeeZone(Long employeeId, EmployeeZone employeeZone){
+        EmployeeRegister employeeRegister = employeeRepository.findById(employeeId)
+                .orElseThrow(()-> new ResourceNotFoundException("Employee not found with id : "+employeeId));
+
+        employeeRegister.setEmployeeZone(employeeZone);
+
+        EmployeeRegister saveEmployee =  employeeRepository.save(employeeRegister);
+
+        EmployeeRegisterResponse employeeRegisterResponse =  employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(saveEmployee);
+
+        return employeeRegisterResponse;
+    }
+
+
 }

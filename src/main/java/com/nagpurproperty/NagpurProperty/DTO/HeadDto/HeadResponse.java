@@ -1,5 +1,7 @@
 package com.nagpurproperty.NagpurProperty.DTO.HeadDto;
 
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeZone;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.Gender;
 
 public class HeadResponse {
@@ -16,16 +18,22 @@ public class HeadResponse {
 
     private String phoneNumber;
 
+    private EmployeeStatus employeeStatus;
+
+    private EmployeeZone employeeZone;
+
     public HeadResponse() {
     }
 
-    public HeadResponse(Long headId, String name, String emailId, String password, Gender gender, String phoneNumber) {
+    public HeadResponse(Long headId, String name, String emailId, String password, Gender gender, String phoneNumber, EmployeeStatus employeeStatus, EmployeeZone employeeZone) {
         this.headId = headId;
         this.name = name;
         this.emailId = emailId;
         this.password = password;
         this.gender = gender;
         this.phoneNumber = phoneNumber;
+        this.employeeStatus = employeeStatus;
+        this.employeeZone = employeeZone;
     }
 
     public Long getHeadId() {
@@ -74,5 +82,21 @@ public class HeadResponse {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
+    }
+
+    public EmployeeStatus getEmployeeStatus() {
+        return employeeStatus;
+    }
+
+    public void setEmployeeStatus(EmployeeStatus employeeStatus) {
+        this.employeeStatus = employeeStatus;
+    }
+
+    public EmployeeZone getEmployeeZone() {
+        return employeeZone;
+    }
+
+    public void setEmployeeZone(EmployeeZone employeeZone) {
+        this.employeeZone = employeeZone;
     }
 }

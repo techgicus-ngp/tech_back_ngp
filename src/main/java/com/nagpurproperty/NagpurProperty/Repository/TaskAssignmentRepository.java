@@ -44,6 +44,9 @@ package com.nagpurproperty.NagpurProperty.Repository;
 
 
 import com.nagpurproperty.NagpurProperty.DTO.TaskDto.AssigneeInfo;
+import com.nagpurproperty.NagpurProperty.DTO.TaskDto.EmployeeTaskSummary;
+import com.nagpurproperty.NagpurProperty.DTO.TaskDto.EmployeeTaskSummaryInterface;
+import com.nagpurproperty.NagpurProperty.DTO.TaskDto.HeadTaskSummaryInterface;
 import com.nagpurproperty.NagpurProperty.Entity.TaskAssignment;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskStatus;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -137,5 +140,44 @@ public interface TaskAssignmentRepository extends JpaRepository<TaskAssignment,L
     WHERE a.taskAssignmentId =:taskAssignmentId
      """)
     AssigneeInfo findAssigneeInfoByTaskAssignmentId(@Param("taskAssignmentId")Long taskAssignmentId);
+
+
+
+    @Query(value = """
+    SELECT 
+        e.employee_id AS employeeId,
+        e.email_id AS emailId,
+        e.employee_name AS employeeName,
+        e.employee_zone AS employeeZone,
+        e.employee_status AS employeeStatus,
+        SUM(CASE WHEN ta.assignee_type = 'Employee' THEN 1 ELSE 0 END) AS assignedTaskCount,
+        SUM(CASE WHEN ta.assignee_type = 'Employee' AND UPPER(TRIM(ta.status)) = 'COMPLETED' THEN 1 ELSE 0 END) AS completedTaskCount,
+        SUM(CASE WHEN ta.assignee_type = 'Employee' AND UPPER(TRIM(ta.status)) = 'PENDING' THEN 1 ELSE 0 END) AS pendingTaskCount
+    FROM employee_register e
+    LEFT JOIN task_assignment ta ON ta.assigned_id = e.employee_id
+    GROUP BY e.employee_id, e.email_id, e.employee_name, e.employee_status
+    ORDER BY CASE WHEN  e.employee_status='WORKING' THEN 1 ELSE 2 END, e.employee_name
+""", nativeQuery = true)
+    List<EmployeeTaskSummaryInterface> getEmployeeTaskSummary();
+
+
+    @Query(value = """
+            SELECT 
+            h.head_id AS headId,
+            h.name AS name,
+            h.email_id AS emailId,
+            h.gender AS gender,
+            h.phone_number AS phoneNumber,
+            h.employee_status AS employeeStatus,
+            h.employee_zone AS employeeZone,
+             SUM(CASE WHEN ta.assignee_type = 'HEAD' THEN 1 ELSE 0 END) AS assignedTaskCount,
+        SUM(CASE WHEN ta.assignee_type = 'HEAD' AND UPPER(TRIM(ta.status)) = 'COMPLETED' THEN 1 ELSE 0 END) AS completedTaskCount,
+        SUM(CASE WHEN ta.assignee_type = 'HEAD' AND UPPER(TRIM(ta.status)) = 'PENDING' THEN 1 ELSE 0 END) AS pendingTaskCount
+        FROM head h
+        LEFT JOIN task_assignment ta ON ta.assigned_id = h.head_id
+    GROUP BY h.head_id, h.name, h.email_id, h.gender,h.phone_number,h.employee_status,h.employee_zone
+    ORDER BY CASE WHEN  h.employee_status='WORKING' THEN 1 ELSE 2 END, h.name
+            """,nativeQuery = true)
+    List<HeadTaskSummaryInterface> getHeadTaskSummary();
 
 }
