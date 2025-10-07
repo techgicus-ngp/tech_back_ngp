@@ -416,7 +416,7 @@ import com.nagpurproperty.NagpurProperty.Mapper.LeadMapper;
 import com.nagpurproperty.NagpurProperty.Repository.LeadLogRespository;
 import com.nagpurproperty.NagpurProperty.Repository.LeadRespository;
 import com.nagpurproperty.NagpurProperty.Repository.ProjectRepository;
-import com.nagpurproperty.NagpurProperty.quartz.QuartzSchedulerService;
+import com.nagpurproperty.NagpurProperty.quartz.LeadQuartzSchedulerService;
 import jakarta.persistence.EntityNotFoundException;
 import org.quartz.SchedulerException;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -424,13 +424,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
-
-
 
 
 @Service
@@ -441,7 +436,7 @@ public class LeadService {
     @Autowired
     private LeadLogRespository leadLogRespository;
     @Autowired
-    private QuartzSchedulerService quartzSchedulerService;
+    private LeadQuartzSchedulerService leadQuartzSchedulerService;
     @Autowired
     private ProjectRepository projectRepository;
     @Autowired
@@ -496,7 +491,7 @@ public class LeadService {
         leadLogRespository.save(leadLogs);
 
         try {
-            quartzSchedulerService.scheduleFollowUpJob(
+            leadQuartzSchedulerService.scheduleFollowUpJob(
                     lead.getId(),
                     lead.getName(),
                     lead.getCreatorId(),
@@ -554,7 +549,7 @@ public class LeadService {
                         existingLog.setNextFollowUpType(logDto.getFollowUpType());
 
                         try {
-                            quartzSchedulerService.updateFollowUpJob(lead.getId(), lead.getName(), lead.getCreatorId(), lead.getCreatorType().toString(),
+                            leadQuartzSchedulerService.updateFollowUpJob(lead.getId(), lead.getName(), lead.getCreatorId(), lead.getCreatorType().toString(),
                                     existingLog.getNextFollowUpDateTime(), existingLog.getNextFollowUpType(), existingLog.getId(),lead.getProject().getName());
                         }
                         catch (SchedulerException e) {
@@ -594,7 +589,7 @@ public class LeadService {
 
             try{
 
-                quartzSchedulerService.deleteFollowUpJob(leadOpt.get().getId());
+                leadQuartzSchedulerService.deleteFollowUpJob(leadOpt.get().getId());
                 notificationService.deleteNotificationByLeadId(id);
 
             }catch (SchedulerException exception){

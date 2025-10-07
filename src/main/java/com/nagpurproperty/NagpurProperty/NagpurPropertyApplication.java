@@ -12,7 +12,6 @@ public class NagpurPropertyApplication {
 	public static void main(String[] args) {
 		SpringApplication.run(NagpurPropertyApplication.class, args);
 		System.out.println("Welocme to Nagpur Property");
-
 	}
 
 }

@@ -2,6 +2,7 @@ package com.nagpurproperty.NagpurProperty.Controller;
 
 
 import com.nagpurproperty.NagpurProperty.DTO.TaskDto.*;
+import com.nagpurproperty.NagpurProperty.Entity.TaskAssignmentDelayHistory;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.AssigneeType;
 import com.nagpurproperty.NagpurProperty.Security.MyUserDetails;
 import com.nagpurproperty.NagpurProperty.Service.TaskService;
@@ -160,8 +161,18 @@ public class TaskController {
 
     @GetMapping("/get/employee-task-summaries")
     @PreAuthorize("hasAnyRole('Admin','Head')")
-    public ResponseEntity<List<EmployeeTaskSummary>> getEmployeeTaskSummaries(){
-        return ResponseEntity.ok(taskService.getEmployeeTaskSummaries());
+    public ResponseEntity<List<EmployeeTaskSummary>> getEmployeeTaskSummaries(Authentication authentication){
+        MyUserDetails myUserDetails = (MyUserDetails) authentication.getPrincipal();
+        Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
+        List<String> roles = authorities.stream()
+                .map(GrantedAuthority::getAuthority)
+                .map(role-> role.replace("ROLE_",""))
+                .toList();
+
+        String currentUserRole = roles.isEmpty() ? null : roles.get(0).trim().toUpperCase();
+
+        Long currentUserId = myUserDetails.getId();
+        return ResponseEntity.ok(taskService.getEmployeeTaskSummaries(currentUserId,currentUserRole));
     }
 
 
@@ -170,6 +181,14 @@ public class TaskController {
     public ResponseEntity<List<HeadTaskSummary>> getHeadTaskSummaries(){
         return ResponseEntity.ok(taskService.getHeadTaskSummaries());
     }
+
+    @GetMapping("/get/taskAssignment/{taskAssignmentId}/delay-history")
+    @PreAuthorize("hasAnyRole('Admin','Employee','Head')")
+    public List<TaskAssignmentDelayHistoryResponse> getTaskAssignmentDelayHistoryByTaskAssignmentId(@PathVariable Long taskAssignmentId){
+        return taskService.getTaskAssignmentDelayHistoryByTaskAssignmentId(taskAssignmentId);
+    }
+
+
 
 
 }

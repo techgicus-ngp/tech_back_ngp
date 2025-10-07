@@ -9,4 +9,6 @@ public interface EmployeeTaskSummaryInterface {
     Long getAssignedTaskCount();
     Long  getCompletedTaskCount();
     Long getPendingTaskCount();
+    Long getProgressTaskCount();
+    Long getReassignedTaskCount();
 }

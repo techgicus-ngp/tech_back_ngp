@@ -15,4 +15,6 @@ public interface HeadTaskSummaryInterface {
     Long getAssignedTaskCount();
     Long  getCompletedTaskCount();
     Long getPendingTaskCount();
+    Long getProgressTaskCount();
+    Long getReassignedTaskCount();
 }

@@ -28,4 +28,6 @@ public interface HeadRepository extends JpaRepository<Head,Long> {
     Long existsByUserEmailInUserRole(@Param("email") String email);
 
     List<Head> findAllByEmployeeStatus(EmployeeStatus employeeStatus);
+
+
 }

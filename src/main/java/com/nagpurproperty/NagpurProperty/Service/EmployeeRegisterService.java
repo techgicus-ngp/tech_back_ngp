@@ -87,21 +87,46 @@ public class EmployeeRegisterService {
         return passwordEncoder.encode(password);
     }
 
-    public List<EmployeeRegisterResponse> getAllEmployee(){
-        List<EmployeeRegister> employees = employeeRepository.findAll();
+    public List<EmployeeRegisterResponse> getAllEmployee(Long currentUserId,String currentUserType){
+        if (currentUserType.equals("ADMIN")) {
+            List<EmployeeRegister> employees = employeeRepository.findAll();
 
-        List<EmployeeRegisterResponse> employeeResponses = employees.stream()
-                .map(employee -> {
-                    EmployeeRegisterResponse employeeResponse = employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(employee);
+            List<EmployeeRegisterResponse> employeeResponses = employees.stream()
+                    .map(employee -> {
+                        EmployeeRegisterResponse employeeResponse = employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(employee);
 
-                    Department employeeDepartment = employee.getDepartment();
+                        Department employeeDepartment = employee.getDepartment();
 
-                    employeeResponse.setDepartmentName(employeeDepartment.getDepartmentName());
+                        employeeResponse.setDepartmentName(employeeDepartment.getDepartmentName());
 
-                    return employeeResponse;
-                }).toList();
+                        return employeeResponse;
+                    }).toList();
 
-        return employeeResponses;
+            return employeeResponses;
+        } else if (currentUserType.equals("HEAD")) {
+            Head head = headRepository.findById(currentUserId)
+                    .orElseThrow(()-> new ResourceNotFoundException("Head not found with id : "+currentUserId));
+
+            Department headDepartment = head.getDepartment();
+
+         List<EmployeeRegister> employeeRegisters = employeeRepository
+                 .findAllByDepartment_DepartmentId(headDepartment.getDepartmentId());
+
+            List<EmployeeRegisterResponse> employeeResponses = employeeRegisters.stream()
+                    .map(employee -> {
+                        EmployeeRegisterResponse employeeResponse = employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(employee);
+
+                        Department employeeDepartment = employee.getDepartment();
+
+                        employeeResponse.setDepartmentName(employeeDepartment.getDepartmentName());
+
+                        return employeeResponse;
+                    }).toList();
+
+            return employeeResponses;
+        }
+
+        throw new UnauthorizedException("User doesn't have permission to accees this data");
     }
 
 

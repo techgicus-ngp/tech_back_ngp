@@ -152,6 +152,7 @@ import com.nagpurproperty.NagpurProperty.DTO.PartnerDto.PartnerLoginResponse;
 
 import com.nagpurproperty.NagpurProperty.Entity.*;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.DriverStatus;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.PartnerStatus;
 import com.nagpurproperty.NagpurProperty.Repository.*;
 
@@ -232,6 +233,10 @@ public class JwtService implements UserDetailsService {
         Optional<EmployeeRegister> employeeOpt = employeeRepository.findByEmailId(email);
         if (employeeOpt.isPresent()) {
             EmployeeRegister employee = employeeOpt.get();
+
+            if (!employee.getEmployeeStatus().equals(EmployeeStatus.WORKING)){
+                throw new BadCredentialsException("Sorry, You are not working with organization that's why we block you.");
+            }
             return new JwtResponse(null,newGeneratedToken,null, employee,null ,null,null ,null);
         }
 
@@ -324,14 +329,17 @@ public class JwtService implements UserDetailsService {
                                 true
                         )))
                 .or(() -> employeeRepository.findByEmailId(email)
-                        .map(employee -> new MyUserDetails(
+                        .map(employee ->{
+                            boolean enable = employee.getEmployeeStatus().equals(EmployeeStatus.WORKING) ? true : false;
+                          return new MyUserDetails(
                                 employee.getEmployeeId(),
                                 employee.getEmailId(),
                                 employee.getPassword(),
                                 getAuthorities(employee.getRole()),
-                                true
+                                enable
 
-                        )))
+                        );
+                        }))
                 .or(()->engineerRepository.findByEmail(email)
                 .map(engineer-> new MyUserDetails(
                         engineer.getId(),

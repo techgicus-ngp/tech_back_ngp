@@ -45,6 +45,12 @@ public class GlobalExceptionHandler {
     public ResponseEntity<Map<String,Object>> handleHolidayException(HolidayException exception){
         return buildResponse(HttpStatus.BAD_REQUEST,exception.getMessage());
     }
+
+    @ExceptionHandler(InsufficientBalanceException.class)
+    public ResponseEntity<Map<String,Object>> handleInsufficientBalanceException(InsufficientBalanceException exception){
+        return buildResponse(HttpStatus.BAD_REQUEST,exception.getMessage());
+    }
+
     public ResponseEntity<Map<String,Object>> buildResponse(HttpStatus httpStatus, String message){
         Map<String,Object> response = new HashMap<>();
         response.put("timestamp", LocalDateTime.now());

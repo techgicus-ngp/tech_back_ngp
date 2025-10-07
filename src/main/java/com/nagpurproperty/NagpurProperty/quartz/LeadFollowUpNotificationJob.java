@@ -136,7 +136,7 @@ import java.util.stream.Collectors;
 
 
 @Component
-public class FollowUpNotificationJob extends QuartzJobBean {
+public class LeadFollowUpNotificationJob extends QuartzJobBean {
 
     @Autowired
     private DeviceTokenRepository deviceTokenRepository;
@@ -147,7 +147,7 @@ public class FollowUpNotificationJob extends QuartzJobBean {
     @Autowired
     private NotificationService notificationService;
 
-    private final static Logger logger = LoggerFactory.getLogger(FollowUpNotificationJob.class);
+    private final static Logger logger = LoggerFactory.getLogger(LeadFollowUpNotificationJob.class);
 
 
     @Override

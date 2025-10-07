@@ -9,11 +9,13 @@ public class EmployeeTaskSummary {
      private Long assignedTaskCount;
      private Long completedTaskCount;
      private Long pendingTaskCount;
+     private Long progressTaskCount;
+     private Long reassignedTaskCount;
 
     public EmployeeTaskSummary() {
     }
 
-    public EmployeeTaskSummary(Long employeeId, String emailId, String employeeName, String employeeZone, String employeeStatus, Long assignedTaskCount, Long completedTaskCount, Long pendingTaskCount) {
+    public EmployeeTaskSummary(Long employeeId, String emailId, String employeeName, String employeeZone, String employeeStatus, Long assignedTaskCount, Long completedTaskCount, Long pendingTaskCount, Long progressTaskCount, Long reassignedTaskCount) {
         this.employeeId = employeeId;
         this.emailId = emailId;
         this.employeeName = employeeName;
@@ -22,6 +24,8 @@ public class EmployeeTaskSummary {
         this.assignedTaskCount = assignedTaskCount;
         this.completedTaskCount = completedTaskCount;
         this.pendingTaskCount = pendingTaskCount;
+        this.progressTaskCount = progressTaskCount;
+        this.reassignedTaskCount = reassignedTaskCount;
     }
 
     public Long getEmployeeId() {
@@ -86,5 +90,21 @@ public class EmployeeTaskSummary {
 
     public void setEmployeeZone(String employeeZone) {
         this.employeeZone = employeeZone;
+    }
+
+    public Long getProgressTaskCount() {
+        return progressTaskCount;
+    }
+
+    public void setProgressTaskCount(Long progressTaskCount) {
+        this.progressTaskCount = progressTaskCount;
+    }
+
+    public Long getReassignedTaskCount() {
+        return reassignedTaskCount;
+    }
+
+    public void setReassignedTaskCount(Long reassignedTaskCount) {
+        this.reassignedTaskCount = reassignedTaskCount;
     }
 }

@@ -110,7 +110,7 @@ public class AssigneeInfo {
     private String userName;
     private String emailId;
     private TaskStatus taskStatus;
-    private String delayReason;
+   // private String delayReason;
     private LocalDate assignedDate;
     private LocalDate completedDate;
     private Long replacedTaskAssignmentId;
@@ -137,14 +137,27 @@ public class AssigneeInfo {
 //    }
 
 
-    public AssigneeInfo(Long taskAssignedId, Long assigneeId, AssigneeType assigneeType, String userName, String emailId, TaskStatus taskStatus, String delayReason, LocalDate assignedDate, LocalDate completedDate, Long replacedTaskAssignmentId) {
+//    public AssigneeInfo(Long taskAssignedId, Long assigneeId, AssigneeType assigneeType, String userName, String emailId, TaskStatus taskStatus, String delayReason, LocalDate assignedDate, LocalDate completedDate, Long replacedTaskAssignmentId) {
+//        this.taskAssignedId = taskAssignedId;
+//        this.assigneeId = assigneeId;
+//        this.assigneeType = assigneeType;
+//        this.userName = userName;
+//        this.emailId = emailId;
+//        this.taskStatus = taskStatus;
+//        this.delayReason = delayReason;
+//        this.assignedDate = assignedDate;
+//        this.completedDate = completedDate;
+//        this.replacedTaskAssignmentId = replacedTaskAssignmentId;
+//    }
+
+
+    public AssigneeInfo(Long taskAssignedId, Long assigneeId, AssigneeType assigneeType, String userName, String emailId, TaskStatus taskStatus, LocalDate assignedDate, LocalDate completedDate, Long replacedTaskAssignmentId) {
         this.taskAssignedId = taskAssignedId;
         this.assigneeId = assigneeId;
         this.assigneeType = assigneeType;
         this.userName = userName;
         this.emailId = emailId;
         this.taskStatus = taskStatus;
-        this.delayReason = delayReason;
         this.assignedDate = assignedDate;
         this.completedDate = completedDate;
         this.replacedTaskAssignmentId = replacedTaskAssignmentId;
@@ -190,13 +203,13 @@ public class AssigneeInfo {
         this.taskStatus = taskStatus;
     }
 
-    public String getDelayReason() {
-        return delayReason;
-    }
-
-    public void setDelayReason(String delayReason) {
-        this.delayReason = delayReason;
-    }
+//    public String getDelayReason() {
+//        return delayReason;
+//    }
+//
+//    public void setDelayReason(String delayReason) {
+//        this.delayReason = delayReason;
+//    }
 
     public LocalDate getAssignedDate() {
         return assignedDate;

@@ -77,9 +77,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collection;
 import java.util.List;
 
 @RestController
@@ -94,46 +96,57 @@ public class EmployeeRegisterController {
     }
 
     @PostMapping("/register-employee")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public EmployeeRegisterResponse registerEmployee(@RequestParam Long departmentId, @RequestBody EmployeeRegisterRequest employeeRequest){
         return employeeService.registerEmployee(departmentId,employeeRequest);
     }
 
     @GetMapping("/get/all-employee")
-    @PreAuthorize("hasRole('Admin')")
-    public ResponseEntity<List<EmployeeRegisterResponse>> getAllEmployee(){
-        return ResponseEntity.ok(employeeService.getAllEmployee());
+    @PreAuthorize("hasAnyRole('Admin','Head')")
+    public ResponseEntity<List<EmployeeRegisterResponse>> getAllEmployee(Authentication authentication){
+        MyUserDetails myUserDetails = (MyUserDetails) authentication.getPrincipal();
+        Long currentUserId = myUserDetails.getId();
+
+        Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
+        List<String> roles = authorities.stream()
+                .map(GrantedAuthority::getAuthority)
+                .map(role-> role.replace("ROLE_",""))
+                .toList();
+
+        String currentUserRole = roles.isEmpty() ? null : roles.get(0).trim().toUpperCase();
+
+        return ResponseEntity.ok(employeeService.getAllEmployee(currentUserId,currentUserRole));
     }
 
 
     @GetMapping("/department/{departmentId}/employee-list")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public ResponseEntity<List<EmployeeRegisterResponse>> getAllEmployeesByDepartmentId(@PathVariable Long departmentId){
         return ResponseEntity.ok(employeeService.getAllEmployeeByDepartmentId(departmentId));
     }
 
     @GetMapping("/get/employee/{empId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public ResponseEntity<EmployeeRegisterResponse> getEmployeeByEmpId(@PathVariable Long empId){
         return ResponseEntity.ok(employeeService.getEmployeeByEmpId(empId));
     }
 
 
     @PutMapping("/update/employee/{empId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public EmployeeRegisterResponse updateEmployee(@PathVariable Long empId,@RequestBody EmployeeRegisterRequest employeeRequest,@RequestParam EmployeeStatus employeeStatus){
         return employeeService.updateEmployee(empId,employeeRequest,employeeStatus);
     }
 
 
     @PatchMapping("/update/employee/{empId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public EmployeeRegisterResponse updateEmployeeStatus(@PathVariable Long empId,@RequestParam EmployeeStatus employeeStatus){
         return employeeService.updateEmployeeStatus(empId,employeeStatus);
     }
 
     @GetMapping("/department/{departmentId}/employee-list/according")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public ResponseEntity<List<EmployeeRegisterResponse>> getEmployeeListByEmployeeStatusAndDepartmentId(@PathVariable Long departmentId,@RequestParam EmployeeStatus employeeStatus){
         return ResponseEntity.ok(employeeService.getEmployeeListByEmployeeStatusAndDepartmentId(departmentId,employeeStatus));
     }
@@ -168,6 +181,7 @@ public class EmployeeRegisterController {
 
 
     @PatchMapping("/update/employee/{employeeId}/zone")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public EmployeeRegisterResponse updateEmployeeZone(@PathVariable Long employeeId,@RequestParam EmployeeZone employeeZone){
         return employeeService.updateEmployeeZone(employeeId,employeeZone);
     }
