@@ -157,6 +157,8 @@ import com.nagpurproperty.NagpurProperty.Repository.*;
 
 import com.nagpurproperty.NagpurProperty.helper.EngineerHelper;
 import com.nagpurproperty.NagpurProperty.helper.LandHepler;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -205,16 +207,29 @@ public class JwtService implements UserDetailsService {
 
     @Autowired
     private EngineerHelper engineerHelper;
+
+    private static final Logger logger = LoggerFactory.getLogger(JwtService.class);
+
     public JwtResponse createJwtToken(JwtRequest jwtRequest) throws Exception {
         String email = jwtRequest.getEmail();
         String password = jwtRequest.getPassword();
 
+        logger.info("email : "+email);
+        logger.info("password : "+password);
+
         // Authenticate the user
         authenticate(email, password);
 
+        logger.info("email and password authenticated correctly.");
+
         // Load user details and generate JWT token
         UserDetails userDetails = loadUserByUsername(email);
+
+        logger.info("User details is : "+userDetails.getUsername());
+
         String newGeneratedToken = jwtUtil.generateToken(userDetails);
+
+        logger.info("new generated token is : "+newGeneratedToken);
 
         // Check user type
         Optional<Admin> optionalAdmin = adminDao.findByEmail(email);

@@ -1,0 +1,7 @@
+package com.nagpurproperty.NagpurProperty.Repository;
+
+import com.nagpurproperty.NagpurProperty.Entity.AmountReceived;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface AmountReceivedRepository extends JpaRepository<AmountReceived, Long> {
+}

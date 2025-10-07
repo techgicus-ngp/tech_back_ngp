@@ -86,6 +86,7 @@ public class LandService {
         land.setPartners(partners); // now set the partners
 
 
+
         Land savedLand = landRepository.save(land); // cascade saves address and partners
         logger.info("Land saved successfully: {}", savedLand);
 
@@ -125,6 +126,9 @@ public class LandService {
         existingLand.setTokenAmount(tokenAmount);
         existingLand.setRegistryAmount(registryAmount);
         existingLand.setReamingAmount(reamingAmount);
+
+            existingLand.setLandType(landRequestDto.getLandType());
+
 
         Set<Partner> updatedPartners = Optional.ofNullable(landRequestDto.getPartners())
                 .orElse(Collections.emptySet())

@@ -2,13 +2,17 @@ package com.nagpurproperty.NagpurProperty.Service;
 
 import com.nagpurproperty.NagpurProperty.DTO.BookingDto.BookingRequestDto;
 import com.nagpurproperty.NagpurProperty.DTO.BookingDto.BookingResponseDto;
+import com.nagpurproperty.NagpurProperty.DTO.BookingDto.ProjectBookingSummary;
+import com.nagpurproperty.NagpurProperty.DTO.BookingDto.ProjectViseBookingSummaryRespond;
 import com.nagpurproperty.NagpurProperty.Entity.Booking;
 import com.nagpurproperty.NagpurProperty.Entity.Layout;
+import com.nagpurproperty.NagpurProperty.Entity.Project;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.BookingStatus;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.LayoutStatus;
 import com.nagpurproperty.NagpurProperty.Mapper.BookingMapper;
 import com.nagpurproperty.NagpurProperty.Repository.BookingRepository;
 import com.nagpurproperty.NagpurProperty.Repository.LayoutRepository;
+import com.nagpurproperty.NagpurProperty.Repository.ProjectRepository;
 import jakarta.persistence.Access;
 import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +28,9 @@ public class Bookingservice {
     private LayoutRepository layoutRepository;
     @Autowired
     private BookingMapper bookingMapper;
+
+    @Autowired
+    private ProjectRepository projectRepository;
 
 
     public Booking createBooking(BookingRequestDto dto) {
@@ -149,4 +156,58 @@ public class Bookingservice {
     public List<Booking> getCencelledBookingsByLayout(Long layoutId) {
         return bookingRepository.findByLayoutIdAndBookingStatus(layoutId, BookingStatus.CANCELLED);
     }
-}
+
+
+
+        public ProjectBookingSummary getProjectBookingsByProjectId(Long projectId) {
+            // Fetch project
+            Project project = projectRepository.findById(projectId)
+                    .orElseThrow(() -> new RuntimeException("Project not found with id: " + projectId));
+
+            // Collect booked layouts
+            List<Layout> bookedLayouts = project.getLayouts().stream()
+                    .filter(l -> "BOOKED".equalsIgnoreCase(l.getLayoutStatus().toString()))
+                    .toList();
+
+            if (bookedLayouts.isEmpty()) {
+                throw new RuntimeException("No booked layouts found for projectId: " + projectId);
+            }
+
+            // Map booked layouts to ProjectViseBookingSummaryRespond including booking details
+            List<ProjectViseBookingSummaryRespond> bookingResponses = bookedLayouts.stream().map(layout -> {
+                ProjectViseBookingSummaryRespond res = new ProjectViseBookingSummaryRespond();
+                res.setId(layout.getId());
+                res.setPlotno(layout.getPlotNo());
+                res.setSize(layout.getSize());
+                res.setBookingStatus(BookingStatus.BOOKED);
+
+                // Map Booking details if present
+                Booking booking = layout.getBookings().stream()
+                        .filter(b -> b.getBookingStatus() == BookingStatus.BOOKED)
+                        .findFirst()
+                        .orElse(null);
+
+                if (booking != null) {
+                    res.setCustomerName(booking.getCustomerName());
+                    res.setAddress(booking.getAddress());
+                    res.setCity(booking.getCity());
+                    res.setState(booking.getState());
+                    res.setKhNo(booking.getKhNo());
+                    res.setMouza(booking.getMouza());
+                    res.setPhno(booking.getPhno());
+                    res.setTotalAmount(booking.getTotalAmount());
+                }
+
+                return res;
+            }).toList();
+
+            ProjectBookingSummary summary = new ProjectBookingSummary();
+            summary.setProjectId(project.getId());
+            summary.setProjectName(project.getName());
+            summary.setTotalBookedLayouts((long) bookedLayouts.size());
+            summary.setBookings(bookingResponses);
+
+            return summary;
+        }
+    }
+

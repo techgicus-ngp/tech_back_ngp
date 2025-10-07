@@ -23,6 +23,14 @@ LandMapper {
     //@Mapping(target = "paymentDate", expression = "java(parseDate(dto.getPaymentDate()))")
     Partner toPartner(PartnerRequestDto dto);
 
+//    @Mapping(target = "id", ignore = true)
+//    @Mapping(target = "address", ignore = true)
+//    @Mapping(target = "purchaser", ignore = true)
+//    @Mapping(target = "owner", ignore = true)
+//    @Mapping(target = "partners", ignore = true)
+//    @Mapping(target = "reamingAmount", expression = "java(dto.getTotalAmount() - (dto.getAgreementAmount() + dto.getTokenAmount()+dto.getRegistryAmount()))")
+//    Land toLand(LandRequestDto dto);
+
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "address", ignore = true)
     @Mapping(target = "purchaser", ignore = true)
@@ -30,20 +38,6 @@ LandMapper {
     @Mapping(target = "partners", ignore = true)
     @Mapping(target = "reamingAmount", expression = "java(dto.getTotalAmount() - (dto.getAgreementAmount() + dto.getTokenAmount()+dto.getRegistryAmount()))")
     Land toLand(LandRequestDto dto);
-
-//    @Mapping(target = "id", ignore = true)
-//    @Mapping(target = "address", ignore = true)
-//    @Mapping(target = "purchaser", ignore = true)
-//    @Mapping(target = "owner", ignore = true)
-//    @Mapping(target = "partners", ignore = true)
-//    @Mapping(
-//            target = "remainingAmount",
-//            expression = "java((dto.getTotalAmount() != null ? dto.getTotalAmount() : 0.0) - " +
-//                    "((dto.getAgreementAmount() != null ? dto.getAgreementAmount() : 0.0) + " +
-//                    "(dto.getTokenAmount() != null ? dto.getTokenAmount() : 0.0) + " +
-//                    "(dto.getRegistryAmount() != null ? dto.getRegistryAmount() : 0.0)))"
-//    )
-//    Land toLand(LandRequestDto dto);
 
     default LocalDate parseDate(String date) {
         return (date == null || date.isBlank()) ? null : LocalDate.parse(date);
