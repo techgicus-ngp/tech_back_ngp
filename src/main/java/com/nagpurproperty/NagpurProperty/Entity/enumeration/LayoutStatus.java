@@ -1,5 +1,8 @@
 package com.nagpurproperty.NagpurProperty.Entity.enumeration;
 
 public enum LayoutStatus {
-    AVAILABLE, CANCELLED, BOOKED
+    AVAILABLE,
+    CANCELLED,
+    BOOKED,
+    HOLD
 }

@@ -2,6 +2,7 @@ package com.nagpurproperty.NagpurProperty.Controller;
 
 import com.nagpurproperty.NagpurProperty.DTO.BookingDto.BookingRequestDto;
 import com.nagpurproperty.NagpurProperty.DTO.BookingDto.BookingResponseDto;
+import com.nagpurproperty.NagpurProperty.DTO.BookingDto.ProjectBookingSummary;
 import com.nagpurproperty.NagpurProperty.Entity.Booking;
 import com.nagpurproperty.NagpurProperty.Service.Bookingservice;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -75,6 +76,12 @@ public class BookingController {
     public ResponseEntity<List<Booking>> getCencelledBookings(@PathVariable Long layoutId) {
         List<Booking> bookedList = bookingservice.getCencelledBookingsByLayout(layoutId);
         return ResponseEntity.ok(bookedList);
+    }
+    @GetMapping("/project-wise/{projectId}")
+    @PreAuthorize("hasRole('Admin')")
+    public ResponseEntity<ProjectBookingSummary> getProjectBookings(@PathVariable Long projectId) {
+        ProjectBookingSummary summary = bookingservice.getProjectBookingsByProjectId(projectId);
+        return ResponseEntity.ok(summary);
     }
 
 }

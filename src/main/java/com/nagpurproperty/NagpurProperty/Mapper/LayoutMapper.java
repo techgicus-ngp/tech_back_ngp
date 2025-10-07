@@ -6,5 +6,6 @@ import org.mapstruct.Mapper;
 
 @Mapper(componentModel = "spring")
 public interface LayoutMapper {
-    Layout toEntity(LayoutRequestDto layoutRequestDto);
+//    Layout toEntity(LayoutRequestDto layoutRequestDto);
+Layout toEntity(LayoutRequestDto layoutRequestDto);
 }

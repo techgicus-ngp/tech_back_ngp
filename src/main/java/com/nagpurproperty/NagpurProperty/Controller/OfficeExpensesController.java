@@ -1,5 +1,8 @@
 package com.nagpurproperty.NagpurProperty.Controller;
 
+import com.nagpurproperty.NagpurProperty.DTO.OfficeExpenseDto.AmountReceivedDTO;
+import com.nagpurproperty.NagpurProperty.DTO.OfficeExpenseDto.DashboardResponse;
+import com.nagpurproperty.NagpurProperty.Entity.AmountReceived;
 import com.nagpurproperty.NagpurProperty.Entity.OfficeExpenses;
 import com.nagpurproperty.NagpurProperty.Service.OfficeExpensesService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +48,39 @@ public class OfficeExpensesController {
     public ResponseEntity<String> deleteExpense(@PathVariable Long id) {
         officeExpensesService.deleteExpense(id);
         return ResponseEntity.ok("Expense deleted successfully");
+    }
+
+    @GetMapping("/show")
+    public DashboardResponse getDashboardData() {
+        return officeExpensesService.getDashboard();
+    }
+
+    @PostMapping("/add-Amount")
+    public ResponseEntity<AmountReceived> addReciveAmount(@RequestBody AmountReceivedDTO amountReceivedDTO){
+        AmountReceived amountReceived=officeExpensesService.addReciveAmount(amountReceivedDTO);
+        return ResponseEntity.ok(amountReceived);
+    }
+    @GetMapping("/All-RecivedAmount")
+    public ResponseEntity<List<AmountReceived>> getAlLRecivedAmount(){
+        List<AmountReceived> recived=officeExpensesService.getAlLRecivedAmount();
+        return ResponseEntity.ok(recived);
+    }
+
+    @GetMapping("/amount-by-id/{id}")
+    public ResponseEntity<AmountReceived> getAmountById(@PathVariable Long id) {
+        AmountReceived amountReceived = officeExpensesService.getAmountById(id);
+        return ResponseEntity.ok(amountReceived);
+    }
+
+    @DeleteMapping("/deleteRecivedAmount/{id}")
+    public String deleteRecivedAmount(@PathVariable Long id){
+        return officeExpensesService.deleteRecivedAmount(id);
+    }
+
+    @PutMapping("/update-AmountRecived/{id}")
+    public  ResponseEntity<AmountReceived> updateRecivedAmount(@PathVariable Long id,@RequestBody AmountReceived amountReceived){
+        AmountReceived amountReceived1=officeExpensesService.updateRecivedAmount(id,amountReceived);
+        return ResponseEntity.ok(amountReceived1);
     }
 }
 

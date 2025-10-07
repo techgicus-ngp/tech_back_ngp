@@ -95,16 +95,7 @@ public class LandController {
 
 
 
-//    @PostMapping("/addpayment/partner/{partnerId}/land/{landId}")
-//    @PreAuthorize("hasRole('Admin')")
-//    public ResponseEntity<LandTransaction> addPaymentPartner(
-//            @RequestBody LandTransactionDto landTransactionDto,
-//            @PathVariable Long partnerId,
-//            @PathVariable Long landId) {
-//
-//        LandTransaction landTransaction = landService.addPaymentPartner(landTransactionDto, partnerId, landId);
-//        return ResponseEntity.status(HttpStatus.CREATED).body(landTransaction);
-//    }
+
 
     @PostMapping("/addpayment/partner/{partnerId}/land/{landId}")
     @PreAuthorize("hasRole('Admin')")

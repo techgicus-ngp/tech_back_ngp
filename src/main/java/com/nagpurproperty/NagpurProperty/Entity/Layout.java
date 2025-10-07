@@ -3,6 +3,7 @@ package com.nagpurproperty.NagpurProperty.Entity;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.LayoutStatus;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.PlotFacing;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.PlotType;
 import jakarta.persistence.*;
 
@@ -20,6 +21,8 @@ public class Layout {
     private String plotAreaSqMt;
     @Enumerated(EnumType.STRING)
     private PlotType plotType;
+    @Enumerated(EnumType.STRING)
+    private PlotFacing plotFacing;
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private LayoutStatus layoutStatus = LayoutStatus.AVAILABLE;
@@ -108,5 +111,13 @@ public class Layout {
 
     public void setBookings(List<Booking> bookings) {
         this.bookings = bookings;
+    }
+
+    public PlotFacing getPlotFacing() {
+        return plotFacing;
+    }
+
+    public void setPlotFacing(PlotFacing plotFacing) {
+        this.plotFacing = plotFacing;
     }
 }

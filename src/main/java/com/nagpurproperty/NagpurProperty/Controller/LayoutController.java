@@ -1,6 +1,7 @@
 package com.nagpurproperty.NagpurProperty.Controller;
 
 import com.nagpurproperty.NagpurProperty.DTO.LandDto.LandRequestDto;
+import com.nagpurproperty.NagpurProperty.DTO.LayoutDto.LayoutHoldRequest;
 import com.nagpurproperty.NagpurProperty.DTO.LayoutDto.LayoutRequestDto;
 import com.nagpurproperty.NagpurProperty.Entity.Layout;
 import com.nagpurproperty.NagpurProperty.Service.LayoutService;
@@ -61,7 +62,13 @@ public class LayoutController {
         layoutService.deleteLayout(layoutId);
         return ResponseEntity.ok("Plot deleted successfully!");
     }
+    @PatchMapping("/hold-layout/{id}")
+    @PreAuthorize("hasRole('Admin')")
+    public ResponseEntity<Layout> holdLayoutRequest(@PathVariable Long id, @RequestBody LayoutHoldRequest layoutHoldRequest){
+        Layout layout=layoutService.holdLayout(id,layoutHoldRequest);
+        return ResponseEntity.ok().body(layout);
 
+    }
 
 
 }
