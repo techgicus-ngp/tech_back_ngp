@@ -4,6 +4,9 @@ import com.nagpurproperty.NagpurProperty.DTO.AddressDto.AddressRequestDto;
 import com.nagpurproperty.NagpurProperty.DTO.OwnerDto.OwnerRequestDto;
 import com.nagpurproperty.NagpurProperty.DTO.PartnerDto.PartnerRequestDto;
 import com.nagpurproperty.NagpurProperty.DTO.PurchaserDto.PurchaserRequestDto;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.LandType;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
 import java.time.LocalDate;
 import java.util.Set;
@@ -20,6 +23,8 @@ public class LandRequestDto {
     private Double totalAmount;
 //    private Double soldAmount;
    private Double reamingAmount;
+    @Enumerated(EnumType.STRING)
+    private LandType landType;
     private AddressRequestDto address;
     private PurchaserRequestDto purchaser;
    private OwnerRequestDto owner;
@@ -97,14 +102,13 @@ public class LandRequestDto {
         this.totalAmount = totalAmount;
     }
 
-//    public Double getSoldAmount() {
-//        return soldAmount;
-//    }
-//
-//    public void setSoldAmount(Double soldAmount) {
-//        this.soldAmount = soldAmount;
-//    }
+    public LandType getLandType() {
+        return landType;
+    }
 
+    public void setLandType(LandType landType) {
+        this.landType = landType;
+    }
 
     public Double getReamingAmount() {
         return reamingAmount;

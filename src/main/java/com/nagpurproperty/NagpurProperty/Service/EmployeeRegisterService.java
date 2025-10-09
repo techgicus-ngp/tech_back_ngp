@@ -7,6 +7,7 @@ import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.EmployeeRegi
 import com.nagpurproperty.NagpurProperty.Entity.*;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.AssigneeType;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeZone;
 import com.nagpurproperty.NagpurProperty.Exception.ResourceNotFoundException;
 import com.nagpurproperty.NagpurProperty.Exception.UnauthorizedException;
 import com.nagpurproperty.NagpurProperty.Mapper.EmployeeRegisterMapper;
@@ -72,6 +73,7 @@ public class EmployeeRegisterService {
         );
         employee.setEmployeeStatus(EmployeeStatus.WORKING);
         employee.setPassword(getEncodedPassword(employeeRequest.getPassword()));
+        employee.setEmployeeZone(EmployeeZone.SAFE_ZONE);
 
         EmployeeRegister saveEmployee = employeeRepository.save(employee);
 
@@ -85,21 +87,46 @@ public class EmployeeRegisterService {
         return passwordEncoder.encode(password);
     }
 
-    public List<EmployeeRegisterResponse> getAllEmployee(){
-        List<EmployeeRegister> employees = employeeRepository.findAll();
+    public List<EmployeeRegisterResponse> getAllEmployee(Long currentUserId,String currentUserType){
+        if (currentUserType.equals("ADMIN")) {
+            List<EmployeeRegister> employees = employeeRepository.findAll();
 
-        List<EmployeeRegisterResponse> employeeResponses = employees.stream()
-                .map(employee -> {
-                    EmployeeRegisterResponse employeeResponse = employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(employee);
+            List<EmployeeRegisterResponse> employeeResponses = employees.stream()
+                    .map(employee -> {
+                        EmployeeRegisterResponse employeeResponse = employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(employee);
 
-                    Department employeeDepartment = employee.getDepartment();
+                        Department employeeDepartment = employee.getDepartment();
 
-                    employeeResponse.setDepartmentName(employeeDepartment.getDepartmentName());
+                        employeeResponse.setDepartmentName(employeeDepartment.getDepartmentName());
 
-                    return employeeResponse;
-                }).toList();
+                        return employeeResponse;
+                    }).toList();
 
-        return employeeResponses;
+            return employeeResponses;
+        } else if (currentUserType.equals("HEAD")) {
+            Head head = headRepository.findById(currentUserId)
+                    .orElseThrow(()-> new ResourceNotFoundException("Head not found with id : "+currentUserId));
+
+            Department headDepartment = head.getDepartment();
+
+         List<EmployeeRegister> employeeRegisters = employeeRepository
+                 .findAllByDepartment_DepartmentId(headDepartment.getDepartmentId());
+
+            List<EmployeeRegisterResponse> employeeResponses = employeeRegisters.stream()
+                    .map(employee -> {
+                        EmployeeRegisterResponse employeeResponse = employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(employee);
+
+                        Department employeeDepartment = employee.getDepartment();
+
+                        employeeResponse.setDepartmentName(employeeDepartment.getDepartmentName());
+
+                        return employeeResponse;
+                    }).toList();
+
+            return employeeResponses;
+        }
+
+        throw new UnauthorizedException("User doesn't have permission to accees this data");
     }
 
 
@@ -425,4 +452,19 @@ public class EmployeeRegisterService {
         return employeeResponses;
 
     }
+
+    public EmployeeRegisterResponse updateEmployeeZone(Long employeeId, EmployeeZone employeeZone){
+        EmployeeRegister employeeRegister = employeeRepository.findById(employeeId)
+                .orElseThrow(()-> new ResourceNotFoundException("Employee not found with id : "+employeeId));
+
+        employeeRegister.setEmployeeZone(employeeZone);
+
+        EmployeeRegister saveEmployee =  employeeRepository.save(employeeRegister);
+
+        EmployeeRegisterResponse employeeRegisterResponse =  employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(saveEmployee);
+
+        return employeeRegisterResponse;
+    }
+
+
 }

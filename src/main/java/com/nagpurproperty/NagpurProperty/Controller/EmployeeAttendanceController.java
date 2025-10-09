@@ -16,7 +16,6 @@ import java.time.LocalDate;
 import java.util.List;
 
 @RestController
-@PreAuthorize("hasRole('Admin')")
 @RequestMapping("/api")
 public class EmployeeAttendanceController {
 
@@ -29,6 +28,7 @@ public class EmployeeAttendanceController {
 
 
     @PostMapping("/get/employee-attendance")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public ResponseEntity<List<EmployeeAttendanceResponse>> getEmployeeAttendance(@RequestBody GetEmployeeAttendanceRequest getEmployeeAttendanceRequest){
         return ResponseEntity.ok(employeeAttendanceService
                 .getEmployeeAttendance(getEmployeeAttendanceRequest.getDepartmentId(), LocalDate.parse(getEmployeeAttendanceRequest.getAttendanceDate())));
@@ -36,6 +36,7 @@ public class EmployeeAttendanceController {
 
 
     @PostMapping("/mark-employee-attendance")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public ResponseEntity<List<EmployeeAttendanceResponse>> markedEmployeeAttendance(@RequestBody MarkedEmpAttendanceRequest markedEmpAttendanceRequest){
         return ResponseEntity.ok(employeeAttendanceService.markedAttendance(markedEmpAttendanceRequest));
     }
@@ -43,6 +44,7 @@ public class EmployeeAttendanceController {
 
 
     @GetMapping("/get/employee/monthly-report")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public List<MonthlyAttendanceReportDto> getMonthlyEmployeeAttendanceReport(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate monthStartDate,
             @RequestParam Long departmentId

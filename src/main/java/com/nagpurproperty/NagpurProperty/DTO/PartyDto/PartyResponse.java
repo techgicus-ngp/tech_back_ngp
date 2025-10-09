@@ -4,44 +4,23 @@ public class PartyResponse {
 
     private Long partyId;
 
-    private String accountName;
+    private String partyName;
 
-    private String accountHolder;
+    private String phoneNo;
 
-    private String accountAddress;
-
-    private String gstnNo;
-
-    private String contactNo;
+    private String address;
 
     private String emailId;
-
-    private String bankName;
-
-    private String bankAccount;
-
-    private String accountType;
-
-    private String accountIFSC;
-
-    private String accountBranch;
 
     public PartyResponse() {
     }
 
-    public PartyResponse(Long partyId, String accountName, String accountHolder, String accountAddress, String gstnNo, String contactNo, String emailId, String bankName, String bankAccount, String accountType, String accountIFSC, String accountBranch) {
+    public PartyResponse(Long partyId, String partyName, String phoneNo, String address, String emailId) {
         this.partyId = partyId;
-        this.accountName = accountName;
-        this.accountHolder = accountHolder;
-        this.accountAddress = accountAddress;
-        this.gstnNo = gstnNo;
-        this.contactNo = contactNo;
+        this.partyName = partyName;
+        this.phoneNo = phoneNo;
+        this.address = address;
         this.emailId = emailId;
-        this.bankName = bankName;
-        this.bankAccount = bankAccount;
-        this.accountType = accountType;
-        this.accountIFSC = accountIFSC;
-        this.accountBranch = accountBranch;
     }
 
     public Long getPartyId() {
@@ -52,44 +31,28 @@ public class PartyResponse {
         this.partyId = partyId;
     }
 
-    public String getAccountName() {
-        return accountName;
+    public String getPartyName() {
+        return partyName;
     }
 
-    public void setAccountName(String accountName) {
-        this.accountName = accountName;
+    public void setPartyName(String partyName) {
+        this.partyName = partyName;
     }
 
-    public String getAccountHolder() {
-        return accountHolder;
+    public String getPhoneNo() {
+        return phoneNo;
     }
 
-    public void setAccountHolder(String accountHolder) {
-        this.accountHolder = accountHolder;
+    public void setPhoneNo(String phoneNo) {
+        this.phoneNo = phoneNo;
     }
 
-    public String getAccountAddress() {
-        return accountAddress;
+    public String getAddress() {
+        return address;
     }
 
-    public void setAccountAddress(String accountAddress) {
-        this.accountAddress = accountAddress;
-    }
-
-    public String getGstnNo() {
-        return gstnNo;
-    }
-
-    public void setGstnNo(String gstnNo) {
-        this.gstnNo = gstnNo;
-    }
-
-    public String getContactNo() {
-        return contactNo;
-    }
-
-    public void setContactNo(String contactNo) {
-        this.contactNo = contactNo;
+    public void setAddress(String address) {
+        this.address = address;
     }
 
     public String getEmailId() {
@@ -100,43 +63,141 @@ public class PartyResponse {
         this.emailId = emailId;
     }
 
-    public String getBankName() {
-        return bankName;
-    }
-
-    public void setBankName(String bankName) {
-        this.bankName = bankName;
-    }
-
-    public String getBankAccount() {
-        return bankAccount;
-    }
-
-    public void setBankAccount(String bankAccount) {
-        this.bankAccount = bankAccount;
-    }
-
-    public String getAccountType() {
-        return accountType;
-    }
-
-    public void setAccountType(String accountType) {
-        this.accountType = accountType;
-    }
-
-    public String getAccountIFSC() {
-        return accountIFSC;
-    }
-
-    public void setAccountIFSC(String accountIFSC) {
-        this.accountIFSC = accountIFSC;
-    }
-
-    public String getAccountBranch() {
-        return accountBranch;
-    }
-
-    public void setAccountBranch(String accountBranch) {
-        this.accountBranch = accountBranch;
-    }
+    //    private Long partyId;
+//
+//    private String accountName;
+//
+//    private String accountHolder;
+//
+//    private String accountAddress;
+//
+//    private String gstnNo;
+//
+//    private String contactNo;
+//
+//    private String emailId;
+//
+//    private String bankName;
+//
+//    private String bankAccount;
+//
+//    private String accountType;
+//
+//    private String accountIFSC;
+//
+//    private String accountBranch;
+//
+//    public PartyResponse() {
+//    }
+//
+//    public PartyResponse(Long partyId, String accountName, String accountHolder, String accountAddress, String gstnNo, String contactNo, String emailId, String bankName, String bankAccount, String accountType, String accountIFSC, String accountBranch) {
+//        this.partyId = partyId;
+//        this.accountName = accountName;
+//        this.accountHolder = accountHolder;
+//        this.accountAddress = accountAddress;
+//        this.gstnNo = gstnNo;
+//        this.contactNo = contactNo;
+//        this.emailId = emailId;
+//        this.bankName = bankName;
+//        this.bankAccount = bankAccount;
+//        this.accountType = accountType;
+//        this.accountIFSC = accountIFSC;
+//        this.accountBranch = accountBranch;
+//    }
+//
+//    public Long getPartyId() {
+//        return partyId;
+//    }
+//
+//    public void setPartyId(Long partyId) {
+//        this.partyId = partyId;
+//    }
+//
+//    public String getAccountName() {
+//        return accountName;
+//    }
+//
+//    public void setAccountName(String accountName) {
+//        this.accountName = accountName;
+//    }
+//
+//    public String getAccountHolder() {
+//        return accountHolder;
+//    }
+//
+//    public void setAccountHolder(String accountHolder) {
+//        this.accountHolder = accountHolder;
+//    }
+//
+//    public String getAccountAddress() {
+//        return accountAddress;
+//    }
+//
+//    public void setAccountAddress(String accountAddress) {
+//        this.accountAddress = accountAddress;
+//    }
+//
+//    public String getGstnNo() {
+//        return gstnNo;
+//    }
+//
+//    public void setGstnNo(String gstnNo) {
+//        this.gstnNo = gstnNo;
+//    }
+//
+//    public String getContactNo() {
+//        return contactNo;
+//    }
+//
+//    public void setContactNo(String contactNo) {
+//        this.contactNo = contactNo;
+//    }
+//
+//    public String getEmailId() {
+//        return emailId;
+//    }
+//
+//    public void setEmailId(String emailId) {
+//        this.emailId = emailId;
+//    }
+//
+//    public String getBankName() {
+//        return bankName;
+//    }
+//
+//    public void setBankName(String bankName) {
+//        this.bankName = bankName;
+//    }
+//
+//    public String getBankAccount() {
+//        return bankAccount;
+//    }
+//
+//    public void setBankAccount(String bankAccount) {
+//        this.bankAccount = bankAccount;
+//    }
+//
+//    public String getAccountType() {
+//        return accountType;
+//    }
+//
+//    public void setAccountType(String accountType) {
+//        this.accountType = accountType;
+//    }
+//
+//    public String getAccountIFSC() {
+//        return accountIFSC;
+//    }
+//
+//    public void setAccountIFSC(String accountIFSC) {
+//        this.accountIFSC = accountIFSC;
+//    }
+//
+//    public String getAccountBranch() {
+//        return accountBranch;
+//    }
+//
+//    public void setAccountBranch(String accountBranch) {
+//        this.accountBranch = accountBranch;
+//    }
 }

@@ -11,4 +11,5 @@ public interface BookingRepository extends JpaRepository<Booking,Long> {
     List<Booking> findByLayoutId(Long layoutId);
 
     List<Booking> findByLayoutIdAndBookingStatus(Long layoutId, BookingStatus bookingStatus);
+
 }

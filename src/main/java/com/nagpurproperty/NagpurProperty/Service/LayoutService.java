@@ -1,5 +1,6 @@
 package com.nagpurproperty.NagpurProperty.Service;
 
+import com.nagpurproperty.NagpurProperty.DTO.LayoutDto.LayoutHoldRequest;
 import com.nagpurproperty.NagpurProperty.DTO.LayoutDto.LayoutRequestDto;
 import com.nagpurproperty.NagpurProperty.Entity.Layout;
 import com.nagpurproperty.NagpurProperty.Entity.Project;
@@ -57,6 +58,7 @@ public class LayoutService {
         layout.setSize(layoutDto.getSize());
         layout.setPlotAreaSqMt(layoutDto.getPlotAreaSqMt());
         layout.setPlotType(layoutDto.getPlotType());
+        layout.setPlotFacing(layoutDto.getPlotFacing());
 
         Project project = projectRepository.findById(layoutDto.getProjectId())
                 .orElseThrow(() -> new EntityNotFoundException("Project not found with ID: " + layoutDto.getProjectId()));
@@ -70,4 +72,17 @@ public class LayoutService {
         layoutRepository.delete(layout);
     }
 
+    public Layout holdLayout(Long id, LayoutHoldRequest layoutHoldRequest) {
+        Layout layout=layoutRepository.findById(id)
+                .orElseThrow(()-> new EntityNotFoundException("Id is not found"+id));
+        if (layout.getLayoutStatus() == LayoutStatus.BOOKED) {
+            throw new IllegalStateException("Layout is already booked. Status cannot be changed.");
+        }
+
+
+        layout.setLayoutStatus(layoutHoldRequest.getLayoutStatus());
+
+
+        return layoutRepository.save(layout);
+    }
 }

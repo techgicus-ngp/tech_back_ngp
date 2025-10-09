@@ -5,6 +5,8 @@ import com.nagpurproperty.NagpurProperty.DTO.HeadDto.HeadResponse;
 import com.nagpurproperty.NagpurProperty.Entity.Department;
 import com.nagpurproperty.NagpurProperty.Entity.Head;
 import com.nagpurproperty.NagpurProperty.Entity.Role;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeZone;
 import com.nagpurproperty.NagpurProperty.Exception.ResourceNotFoundException;
 import com.nagpurproperty.NagpurProperty.Mapper.HeadMapper;
 import com.nagpurproperty.NagpurProperty.Repository.DepartmentRepository;
@@ -56,6 +58,8 @@ public class HeadService {
         head.setDepartment(department);
         head.setRole(userRoles);
         head.setPassword(getEncodedPassword(headRequest.getPassword()));
+        head.setEmployeeStatus(EmployeeStatus.WORKING);
+        head.setEmployeeZone(EmployeeZone.SAFE_ZONE);
 
         Head saveHead = headRepository.save(head);
 
@@ -129,6 +133,20 @@ public class HeadService {
         headRepository.delete(head);
 
         return "Head delete succefully";
+    }
+
+
+    public HeadResponse updateHeadZone(Long headId,EmployeeZone employeeZone){
+        Head head = headRepository.findById(headId)
+                .orElseThrow(()-> new ResourceNotFoundException("Head is not found with id : "+headId));
+
+        head.setEmployeeZone(employeeZone);
+
+        Head saveHead = headRepository.save(head);
+
+        HeadResponse headResponse = headMapper.convertHeadIntoHeadResponse(head);
+
+        return headResponse;
     }
 
 }

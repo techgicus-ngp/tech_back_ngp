@@ -7,5 +7,9 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface TransactionMapper {
 
-    TransactionResponse convertTransactionIntoTransactionResponse(Transaction transaction);
+//    TransactionResponse convertTransactionIntoTransactionResponse(Transaction transaction);
+
+    TransactionResponse convertTransactionIntoResponse(Transaction transaction);
+
+
 }

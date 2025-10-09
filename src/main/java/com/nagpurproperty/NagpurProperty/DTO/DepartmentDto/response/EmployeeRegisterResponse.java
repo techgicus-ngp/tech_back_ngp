@@ -2,6 +2,7 @@ package com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response;
 
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeZone;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.Gender;
 
 import java.math.BigDecimal;
@@ -26,6 +27,7 @@ public class EmployeeRegisterResponse {
     private String aadharNumber;
     private String panNumber;
     private String bloodGroup;
+    private EmployeeZone employeeZone;
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private LocalDate lastWorkingDate;
@@ -33,7 +35,9 @@ public class EmployeeRegisterResponse {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     private String departmentName;
     public EmployeeRegisterResponse(){}
-    public EmployeeRegisterResponse(Long employeeId, String employeeCode, String employeeName, String emailId, String phoneNumber, String address, Gender gender, String designation, LocalDate dateOfJoining, LocalDate dateOfBirth, BigDecimal salaryPerMonth, String emergencyContact, EmployeeStatus employeeStatus, String aadharNumber, String panNumber, String bloodGroup, LocalDate lastWorkingDate, String departmentName) {
+
+
+    public EmployeeRegisterResponse(Long employeeId, String employeeCode, String employeeName, String emailId, String phoneNumber, String address, Gender gender, String designation, LocalDate dateOfJoining, LocalDate dateOfBirth, BigDecimal salaryPerMonth, String emergencyContact, EmployeeStatus employeeStatus, String aadharNumber, String panNumber, String bloodGroup, EmployeeZone employeeZone, LocalDate lastWorkingDate, String departmentName) {
         this.employeeId = employeeId;
         this.employeeCode = employeeCode;
         this.employeeName = employeeName;
@@ -50,6 +54,7 @@ public class EmployeeRegisterResponse {
         this.aadharNumber = aadharNumber;
         this.panNumber = panNumber;
         this.bloodGroup = bloodGroup;
+        this.employeeZone = employeeZone;
         this.lastWorkingDate = lastWorkingDate;
         this.departmentName = departmentName;
     }
@@ -196,5 +201,13 @@ public class EmployeeRegisterResponse {
 
     public void setDepartmentName(String departmentName) {
         this.departmentName = departmentName;
+    }
+
+    public EmployeeZone getEmployeeZone() {
+        return employeeZone;
+    }
+
+    public void setEmployeeZone(EmployeeZone employeeZone) {
+        this.employeeZone = employeeZone;
     }
 }

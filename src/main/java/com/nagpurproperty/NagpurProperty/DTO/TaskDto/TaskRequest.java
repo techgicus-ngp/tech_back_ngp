@@ -3,6 +3,7 @@ package com.nagpurproperty.NagpurProperty.DTO.TaskDto;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskPriority;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 public class TaskRequest {
@@ -11,6 +12,7 @@ public class TaskRequest {
     private String taskDescription;
     private TaskPriority priority;
     private LocalDate dueDate;
+    private LocalTime dueTime;
     private Long departmentId;
 
     private List<AssigneeInfo> assignees;
@@ -18,12 +20,12 @@ public class TaskRequest {
     public TaskRequest() {
     }
 
-    public TaskRequest(String taskName, String taskDescription, TaskPriority priority,
-                       LocalDate dueDate, Long departmentId, List<AssigneeInfo> assignees) {
+    public TaskRequest(String taskName, String taskDescription, TaskPriority priority, LocalDate dueDate, LocalTime dueTime, Long departmentId, List<AssigneeInfo> assignees) {
         this.taskName = taskName;
         this.taskDescription = taskDescription;
         this.priority = priority;
         this.dueDate = dueDate;
+        this.dueTime = dueTime;
         this.departmentId = departmentId;
         this.assignees = assignees;
     }
@@ -74,5 +76,13 @@ public class TaskRequest {
 
     public void setAssignees(List<AssigneeInfo> assignees) {
         this.assignees = assignees;
+    }
+
+    public LocalTime getDueTime() {
+        return dueTime;
+    }
+
+    public void setDueTime(LocalTime dueTime) {
+        this.dueTime = dueTime;
     }
 }

@@ -1,7 +1,10 @@
 package com.nagpurproperty.NagpurProperty.DTO.LayoutDto;
 
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.LayoutStatus;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.PlotFacing;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.PlotType;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 
 public class LayoutRequestDto {
 
@@ -10,6 +13,8 @@ public class LayoutRequestDto {
     private String size;
     private String plotAreaSqMt;
     private PlotType plotType;
+    @Enumerated(EnumType.STRING)
+    private PlotFacing plotFacing;
     private LayoutStatus layoutStatus = LayoutStatus.AVAILABLE;
     private Long projectId;
 
@@ -68,5 +73,13 @@ public class LayoutRequestDto {
 
     public void setProjectId(Long projectId) {
         this.projectId = projectId;
+    }
+
+    public PlotFacing getPlotFacing() {
+        return plotFacing;
+    }
+
+    public void setPlotFacing(PlotFacing plotFacing) {
+        this.plotFacing = plotFacing;
     }
 }

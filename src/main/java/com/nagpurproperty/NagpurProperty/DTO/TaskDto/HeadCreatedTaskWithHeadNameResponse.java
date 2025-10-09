@@ -6,6 +6,7 @@ import com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskStatus;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 
 public class HeadCreatedTaskWithHeadNameResponse {
 
@@ -14,6 +15,7 @@ public class HeadCreatedTaskWithHeadNameResponse {
     private String taskDescription;
     private TaskPriority priority;
     private LocalDate dueDate;
+    private LocalTime dueTime;
     // private TaskStatus taskStatus;
     // private String delayReason;
     // private LocalDate assignedDate;
@@ -38,12 +40,13 @@ public class HeadCreatedTaskWithHeadNameResponse {
 //    }
 
 
-    public HeadCreatedTaskWithHeadNameResponse(Long taskId, String taskName, String taskDescription, TaskPriority priority, LocalDate dueDate, String headName, LocalDateTime taskCreatedAt) {
+    public HeadCreatedTaskWithHeadNameResponse(Long taskId, String taskName, String taskDescription, TaskPriority priority, LocalDate dueDate, LocalTime dueTime, String headName, LocalDateTime taskCreatedAt) {
         this.taskId = taskId;
         this.taskName = taskName;
         this.taskDescription = taskDescription;
         this.priority = priority;
         this.dueDate = dueDate;
+        this.dueTime = dueTime;
         this.headName = headName;
         this.taskCreatedAt = taskCreatedAt;
     }
@@ -103,5 +106,13 @@ public class HeadCreatedTaskWithHeadNameResponse {
 
     public void setTaskCreatedAt(LocalDateTime taskCreatedAt) {
         this.taskCreatedAt = taskCreatedAt;
+    }
+
+    public LocalTime getDueTime() {
+        return dueTime;
+    }
+
+    public void setDueTime(LocalTime dueTime) {
+        this.dueTime = dueTime;
     }
 }

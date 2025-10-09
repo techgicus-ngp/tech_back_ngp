@@ -5,6 +5,8 @@ import com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskStatus;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
+import java.util.HashSet;
+import java.util.Set;
 
 
 @Entity
@@ -15,6 +17,7 @@ public class TaskAssignment {
     private Long taskAssignmentId;
 
     @ManyToOne
+    @JoinColumn(name = "task_id")
     private Task task;
 
     private Long assignedId;
@@ -26,24 +29,52 @@ public class TaskAssignment {
     @Enumerated(EnumType.STRING)
     private TaskStatus status = TaskStatus.PENDING;
 
-    private String delayReason;
+//    private String delayReason;
     private LocalDate assignedDate;
     private LocalDate completedDate;
     private Long replacedTaskAssignmentId;
 
+    @OneToMany(mappedBy = "taskAssignment",cascade = CascadeType.ALL,orphanRemoval = true)
+    private Set<TaskAssignmentDelayHistory> taskAssignmentDelayHistories = new HashSet<>();
+
     public TaskAssignment() {
     }
 
-    public TaskAssignment(Long taskAssignmentId, Task task, Long assignedId, AssigneeType assigneeType, TaskStatus status, String delayReason, LocalDate assignedDate, LocalDate completedDate, Long replacedTaskAssignmentId) {
+//    public TaskAssignment(Long taskAssignmentId, Task task, Long assignedId, AssigneeType assigneeType, TaskStatus status, String delayReason, LocalDate assignedDate, LocalDate completedDate, Long replacedTaskAssignmentId) {
+//        this.taskAssignmentId = taskAssignmentId;
+//        this.task = task;
+//        this.assignedId = assignedId;
+//        this.assigneeType = assigneeType;
+//        this.status = status;
+//        this.delayReason = delayReason;
+//        this.assignedDate = assignedDate;
+//        this.completedDate = completedDate;
+//        this.replacedTaskAssignmentId = replacedTaskAssignmentId;
+//    }
+
+
+//    public TaskAssignment(Long taskAssignmentId, Task task, Long assignedId, AssigneeType assigneeType, TaskStatus status, LocalDate assignedDate, LocalDate completedDate, Long replacedTaskAssignmentId) {
+//        this.taskAssignmentId = taskAssignmentId;
+//        this.task = task;
+//        this.assignedId = assignedId;
+//        this.assigneeType = assigneeType;
+//        this.status = status;
+//        this.assignedDate = assignedDate;
+//        this.completedDate = completedDate;
+//        this.replacedTaskAssignmentId = replacedTaskAssignmentId;
+//    }
+
+
+    public TaskAssignment(Long taskAssignmentId, Task task, Long assignedId, AssigneeType assigneeType, TaskStatus status, LocalDate assignedDate, LocalDate completedDate, Long replacedTaskAssignmentId, Set<TaskAssignmentDelayHistory> taskAssignmentDelayHistories) {
         this.taskAssignmentId = taskAssignmentId;
         this.task = task;
         this.assignedId = assignedId;
         this.assigneeType = assigneeType;
         this.status = status;
-        this.delayReason = delayReason;
         this.assignedDate = assignedDate;
         this.completedDate = completedDate;
         this.replacedTaskAssignmentId = replacedTaskAssignmentId;
+        this.taskAssignmentDelayHistories = taskAssignmentDelayHistories;
     }
 
     public Long getTaskAssignmentId() {
@@ -86,13 +117,13 @@ public class TaskAssignment {
         this.status = status;
     }
 
-    public String getDelayReason() {
-        return delayReason;
-    }
-
-    public void setDelayReason(String delayReason) {
-        this.delayReason = delayReason;
-    }
+//    public String getDelayReason() {
+//        return delayReason;
+//    }
+//
+//    public void setDelayReason(String delayReason) {
+//        this.delayReason = delayReason;
+//    }
 
     public LocalDate getAssignedDate() {
         return assignedDate;
@@ -116,5 +147,13 @@ public class TaskAssignment {
 
     public void setReplacedTaskAssignmentId(Long replacedTaskAssignmentId) {
         this.replacedTaskAssignmentId = replacedTaskAssignmentId;
+    }
+
+    public Set<TaskAssignmentDelayHistory> getTaskAssignmentDelayHistories() {
+        return taskAssignmentDelayHistories;
+    }
+
+    public void setTaskAssignmentDelayHistories(Set<TaskAssignmentDelayHistory> taskAssignmentDelayHistories) {
+        this.taskAssignmentDelayHistories = taskAssignmentDelayHistories;
     }
 }

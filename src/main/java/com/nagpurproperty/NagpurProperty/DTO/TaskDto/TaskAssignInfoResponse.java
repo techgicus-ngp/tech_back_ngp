@@ -5,6 +5,7 @@ import com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskPriority;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskStatus;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 public class TaskAssignInfoResponse {
     private Long taskId;
@@ -12,24 +13,40 @@ public class TaskAssignInfoResponse {
     private String taskDescription;
     private TaskPriority priority;
     private LocalDate dueDate;
+    private LocalTime dueTime;
     private Long taskAssignmentId;
     private TaskStatus taskStatus;
-    private String delayReason;
+  //  private String delayReason;
     private LocalDate assignedDate;
     private LocalDate completedDate;
 
     public TaskAssignInfoResponse() {
     }
 
-    public TaskAssignInfoResponse(Long taskId, String taskName, String taskDescription, TaskPriority priority, LocalDate dueDate, Long taskAssignmentId, TaskStatus taskStatus, String delayReason, LocalDate assignedDate, LocalDate completedDate) {
+//    public TaskAssignInfoResponse(Long taskId, String taskName, String taskDescription, TaskPriority priority, LocalDate dueDate, LocalTime dueTime, Long taskAssignmentId, TaskStatus taskStatus, String delayReason, LocalDate assignedDate, LocalDate completedDate) {
+//        this.taskId = taskId;
+//        this.taskName = taskName;
+//        this.taskDescription = taskDescription;
+//        this.priority = priority;
+//        this.dueDate = dueDate;
+//        this.dueTime = dueTime;
+//        this.taskAssignmentId = taskAssignmentId;
+//        this.taskStatus = taskStatus;
+//        this.delayReason = delayReason;
+//        this.assignedDate = assignedDate;
+//        this.completedDate = completedDate;
+//    }
+
+
+    public TaskAssignInfoResponse(Long taskId, String taskName, String taskDescription, TaskPriority priority, LocalDate dueDate, LocalTime dueTime, Long taskAssignmentId, TaskStatus taskStatus, LocalDate assignedDate, LocalDate completedDate) {
         this.taskId = taskId;
         this.taskName = taskName;
         this.taskDescription = taskDescription;
         this.priority = priority;
         this.dueDate = dueDate;
+        this.dueTime = dueTime;
         this.taskAssignmentId = taskAssignmentId;
         this.taskStatus = taskStatus;
-        this.delayReason = delayReason;
         this.assignedDate = assignedDate;
         this.completedDate = completedDate;
     }
@@ -82,13 +99,13 @@ public class TaskAssignInfoResponse {
         this.taskStatus = taskStatus;
     }
 
-    public String getDelayReason() {
-        return delayReason;
-    }
-
-    public void setDelayReason(String delayReason) {
-        this.delayReason = delayReason;
-    }
+//    public String getDelayReason() {
+//        return delayReason;
+//    }
+//
+//    public void setDelayReason(String delayReason) {
+//        this.delayReason = delayReason;
+//    }
 
     public LocalDate getAssignedDate() {
         return assignedDate;
@@ -112,5 +129,13 @@ public class TaskAssignInfoResponse {
 
     public void setTaskAssignmentId(Long taskAssignmentId) {
         this.taskAssignmentId = taskAssignmentId;
+    }
+
+    public LocalTime getDueTime() {
+        return dueTime;
+    }
+
+    public void setDueTime(LocalTime dueTime) {
+        this.dueTime = dueTime;
     }
 }

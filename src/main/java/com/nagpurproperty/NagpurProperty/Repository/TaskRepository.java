@@ -17,25 +17,33 @@ import java.util.List;
 @Repository
 public interface TaskRepository extends JpaRepository<Task,Long> {
 
-    List<Task> findAllByCreatorIdAndTaskCreatorTypeAndAssignments_StatusNot(Long creatorId, TaskCreatorType taskCreatorType,TaskStatus taskStatus);
+
+  //  List<Task> findAllByCreatorIdAndTaskCreatorTypeAndAssignments_StatusNot(Long creatorId, TaskCreatorType taskCreatorType,TaskStatus taskStatus);
+
+    List<Task> findAllByCreatorIdAndTaskCreatorTypeOrderByCreatedAtDesc(Long creatorId, TaskCreatorType taskCreatorType);
 
 
-    List<Task> findAllByCreatorIdAndTaskCreatorTypeAndAssignments_Status(Long creatorId, TaskCreatorType taskCreatorType, TaskStatus taskStatus);
+    List<Task> findAllByCreatorIdAndTaskCreatorTypeAndAssignments_StatusOrderByCreatedAtDesc(Long creatorId, TaskCreatorType taskCreatorType, TaskStatus taskStatus);
 
     @Query("Select new com.nagpurproperty.NagpurProperty.DTO.TaskDto.TaskAssignInfoResponse(" +
-            "t.taskId,t.taskName,t.taskDescription,t.taskPriority as priority,t.dueDate,ts.taskAssignmentId," +
-            "ts.status as taskStatus,ts.delayReason," +
+            "t.taskId,t.taskName,t.taskDescription,t.taskPriority as priority,t.dueDate,t.dueTime,ts.taskAssignmentId," +
+            "ts.status as taskStatus," +
             "ts.assignedDate,ts.completedDate) " +
-            " From Task t LEFT JOIN t.assignments ts Where ts.assignedId  = :assignedId And ts.assigneeType =:assigneeType")
+            " From Task t LEFT JOIN t.assignments ts " +
+            "Where ts.assignedId  = :assignedId And ts.assigneeType =:assigneeType " +
+            "And ts.status <> com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskStatus.REASSIGNED " +
+            "Order by t.createdAt DESC")
     List<TaskAssignInfoResponse> findAllByAssignedId(@Param("assignedId") Long assignedId, @Param("assigneeType")AssigneeType assigneeType);
 
 
     @Query("Select new com.nagpurproperty.NagpurProperty.DTO.TaskDto.TaskAssignInfoResponse(" +
-            "t.taskId,t.taskName,t.taskDescription,t.taskPriority as priority,t.dueDate,ts.taskAssignmentId," +
-            "ts.status as taskStatus,ts.delayReason," +
+            "t.taskId,t.taskName,t.taskDescription,t.taskPriority as priority,t.dueDate,t.dueTime,ts.taskAssignmentId," +
+            "ts.status as taskStatus," +
             "ts.assignedDate,ts.completedDate) " +
-            " From Task t LEFT JOIN t.assignments ts Where ts.assignedId  = :assignedId And ts.assigneeType =:assigneeType" +
-            " And ts.status = :taskStatus")
+            " From Task t LEFT JOIN t.assignments ts " +
+            "Where ts.assignedId  = :assignedId And ts.assigneeType =:assigneeType" +
+            " And ts.status = :taskStatus " +
+            "Order by t.createdAt Desc")
     List<TaskAssignInfoResponse> findAllByAssinedIdAndStatus(@Param("assignedId")Long assignedId,@Param("assigneeType")AssigneeType assigneeType,
                                                              @Param("taskStatus")TaskStatus taskStatus);
 
@@ -54,12 +62,14 @@ public interface TaskRepository extends JpaRepository<Task,Long> {
         t.taskDescription,
         t.taskPriority,
         t.dueDate,
+        t.dueTime,
         h.name,
         t.createdAt
     )
     FROM Task t
     LEFT JOIN Head h ON t.creatorId = h.headId
     WHERE t.taskCreatorType = com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskCreatorType.HEAD
+    Order by t.createdAt Desc
     """)
     List<HeadCreatedTaskWithHeadNameResponse> findAllHeadCreatedTaskWithHeadNameInResponse();
 
@@ -71,6 +81,7 @@ public interface TaskRepository extends JpaRepository<Task,Long> {
         t.taskDescription,
         t.taskPriority,
         t.dueDate,
+        t.dueTime,
         h.name,
         t.createdAt
     )
@@ -78,6 +89,7 @@ public interface TaskRepository extends JpaRepository<Task,Long> {
     LEFT JOIN t.assignments ta
     LEFT JOIN Head h ON t.creatorId = h.headId
     WHERE t.taskCreatorType = com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskCreatorType.HEAD And ta.status = :taskStatus
+    Order by t.createdAt Desc
     """)
     List<HeadCreatedTaskWithHeadNameResponse> findAllHeadCreatedTaskWithTaskStatus(@Param("taskStatus")TaskStatus taskStatus);
 

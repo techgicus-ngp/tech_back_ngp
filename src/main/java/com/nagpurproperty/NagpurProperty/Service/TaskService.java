@@ -1,26 +1,31 @@
 package com.nagpurproperty.NagpurProperty.Service;
 
 
+import com.google.firebase.messaging.FirebaseMessagingException;
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.DepartmentResponse;
 import com.nagpurproperty.NagpurProperty.DTO.TaskDto.*;
-import com.nagpurproperty.NagpurProperty.Entity.Department;
-import com.nagpurproperty.NagpurProperty.Entity.Task;
-import com.nagpurproperty.NagpurProperty.Entity.TaskAssignment;
+import com.nagpurproperty.NagpurProperty.Entity.*;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.AssigneeType;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskCreatorType;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskStatus;
 import com.nagpurproperty.NagpurProperty.Exception.ResourceNotFoundException;
 import com.nagpurproperty.NagpurProperty.Exception.UnauthorizedException;
+import com.nagpurproperty.NagpurProperty.Mapper.EmployeeRegisterMapper;
 import com.nagpurproperty.NagpurProperty.Repository.*;
-import jakarta.transaction.Transactional;
+import com.nagpurproperty.NagpurProperty.quartz.TaskQuartzSchedulerService;
+import org.quartz.SchedulerException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class TaskService {
@@ -30,20 +35,30 @@ public class TaskService {
     private DepartmentRepository departmentRepository;
     private EmployeeRegisterRepository employeeRegisterRepository;
     private HeadRepository headRepository;
+   private TaskNotificationService taskNotificationService;
+   private EmployeeRegisterMapper employeeRegisterMapper;
+   private TaskAssignmentDelayHistoryRepository taskAssignmentDelayHistoryRepository;
+   private TaskQuartzSchedulerService taskQuartzSchedulerService;
+
+
+    private static final Logger logger = LoggerFactory.getLogger(TaskService.class);
+
 
     @Autowired
-    public TaskService(TaskRepository taskRepository, TaskAssignmentRepository taskAssignmentRepository, DepartmentRepository departmentRepository,
-                       EmployeeRegisterRepository employeeRegisterRepository, HeadRepository headRepository) {
+    public TaskService(TaskRepository taskRepository, TaskAssignmentRepository taskAssignmentRepository, DepartmentRepository departmentRepository, EmployeeRegisterRepository employeeRegisterRepository, HeadRepository headRepository, TaskNotificationService taskNotificationService, EmployeeRegisterMapper employeeRegisterMapper, TaskAssignmentDelayHistoryRepository taskAssignmentDelayHistoryRepository, TaskQuartzSchedulerService taskQuartzSchedulerService) {
         this.taskRepository = taskRepository;
         this.taskAssignmentRepository = taskAssignmentRepository;
         this.departmentRepository = departmentRepository;
         this.employeeRegisterRepository = employeeRegisterRepository;
         this.headRepository = headRepository;
+        this.taskNotificationService = taskNotificationService;
+        this.employeeRegisterMapper = employeeRegisterMapper;
+        this.taskAssignmentDelayHistoryRepository = taskAssignmentDelayHistoryRepository;
+        this.taskQuartzSchedulerService = taskQuartzSchedulerService;
     }
 
 
-
-    //   @Transactional
+    @Transactional
     public TaskResponse createAndAssignTask(TaskRequest taskRequest,String currentUserRole,Long currentUserId) {
 
         Department department = departmentRepository.findById(taskRequest.getDepartmentId())
@@ -57,6 +72,7 @@ public class TaskService {
         task.setCreatorId(currentUserId);
         task.setDepartment(department);
         task.setCreatedAt(LocalDateTime.now());
+        task.setDueTime(taskRequest.getDueTime());
 
         List<TaskAssignment> assignments = new ArrayList<>();
 
@@ -65,13 +81,14 @@ public class TaskService {
             if (currentUserRole.equals("ROLE_Admin")) {
                 task.setTaskCreatorType(TaskCreatorType.ADMIN);
                 if (assigneeInfo.getAssigneeType() == AssigneeType.EMPLOYEE) {
+                    logger.info("AssigneeId "+assigneeInfo.getAssigneeId());
                     employeeRegisterRepository.findById(assigneeInfo.getAssigneeId())
-                            .orElseThrow(() -> new RuntimeException("Employee not found with ID: " + assigneeInfo.getAssigneeId()));
+                            .orElseThrow(() -> new ResourceNotFoundException("Employee not found with ID: " + assigneeInfo.getAssigneeId()));
                 } else if (assigneeInfo.getAssigneeType() == AssigneeType.HEAD) {
                     headRepository.findById(assigneeInfo.getAssigneeId())
-                            .orElseThrow(() -> new RuntimeException("Head not found with ID: " + assigneeInfo.getAssigneeId()));
+                            .orElseThrow(() -> new ResourceNotFoundException("Head not found with ID: " + assigneeInfo.getAssigneeId()));
                 } else {
-                    throw new RuntimeException("Invalid assignee type for admin");
+                    throw new ResourceNotFoundException("Invalid assignee type for admin");
                 }
 
             } else if (currentUserRole.equals("ROLE_Head")) {
@@ -100,6 +117,64 @@ public class TaskService {
         task.setAssignments(assignments);
         Task savedTask = taskRepository.save(task);
 
+        //Get task assignment for notification
+        for (TaskAssignment taskAssignment : savedTask.getAssignments()){
+
+            String title = "New Task Assigned";
+            String body = "You have been assigned the task : "+taskAssignment.getTask().getTaskName()+
+                    ".Plaese complete it by "+taskAssignment.getTask().getDueDate()+" "+taskAssignment.getTask().getDueTime();
+
+            try {
+
+                // send notification to assigned that task assigned to you.
+                taskNotificationService.sendNotificationToUser(taskAssignment.getAssignedId(),
+                        taskAssignment.getAssigneeType().toString(),title,body,LocalDateTime.now(),taskAssignment.getTask().getTaskId());
+
+                String assignedName = "";
+
+                if (taskAssignment.getAssigneeType().equals(AssigneeType.HEAD)){
+                    Head head = headRepository.findById(taskAssignment.getAssignedId())
+                            .orElseThrow(()-> new ResourceNotFoundException("Head not found with id : "+taskAssignment.getTaskAssignmentId()));
+
+                    assignedName = head.getName();
+                }
+
+                if (taskAssignment.getAssigneeType().equals(AssigneeType.EMPLOYEE)){
+                    EmployeeRegister employeeRegister = employeeRegisterRepository.findById(taskAssignment.getAssignedId())
+                            .orElseThrow(()-> new ResourceNotFoundException("Employee not found with id "+taskAssignment.getTaskAssignmentId()));
+
+                    assignedName = employeeRegister.getEmployeeName();
+                }
+
+                try {
+
+                    // this is help to scheduled the quart task
+                    // quart task is sheduled for task for due date deadline notification.
+                    taskQuartzSchedulerService.scheduleTaskDeadline(
+                            savedTask.getTaskId(),
+                            savedTask.getTaskName(),
+                            assignedName,
+                            savedTask.getDueDate(),
+                            savedTask.getDueTime(),
+                            savedTask.getCreatorId(),
+                            savedTask.getTaskCreatorType().toString(),
+                            taskAssignment.getAssignedId(),
+                            taskAssignment.getAssigneeType().toString()
+                    );
+                }catch (SchedulerException e) {
+                   // throw new RuntimeException(e);
+                    logger.error("Failed to schedule deadline for Task ID {} to Assignee ID {}",
+                            savedTask.getTaskId(), taskAssignment.getAssignedId(), e);
+                }
+
+            } catch (FirebaseMessagingException e) {
+               // throw new RuntimeException(e);
+                logger.error("Failed to send notification for Task ID {} to Assignee ID {}",
+                        savedTask.getTaskId(), taskAssignment.getAssignedId(), e);
+            }
+
+        }
+
         DepartmentResponse departmentResponse = new DepartmentResponse(department.getDepartmentId(),department.getDepartmentName());
 
         TaskResponse taskResponse = new TaskResponse();
@@ -109,7 +184,7 @@ public class TaskService {
         taskResponse.setDueDate(savedTask.getDueDate());
         taskResponse.setTaskDescription(savedTask.getTaskDescription());
         taskResponse.setDepartment(departmentResponse);
-
+        taskResponse.setDueTime(savedTask.getDueTime());
 
 
         return taskResponse;
@@ -121,12 +196,13 @@ public class TaskService {
 
         TaskCreatorType taskCreatorType = TaskCreatorType.valueOf(currentUserRole.toUpperCase());
 
-        //  List<Task> tasks = taskRepository.findAllByCreatorIdAndTaskCreatorType(currentUserId,taskCreatorType);
+        //  List<Task> tasks = taskRepository.findAllByCreatorIdAndTaskCreatorTypeOrderByCreatedAtDesc(currentUserId,taskCreatorType);
 
         List<Task> tasks;
 
         if (status.equalsIgnoreCase("ALL")){
-            tasks = taskRepository.findAllByCreatorIdAndTaskCreatorTypeAndAssignments_StatusNot(currentUserId,taskCreatorType,TaskStatus.REASSIGNED);
+          //  tasks = taskRepository.findAllByCreatorIdAndTaskCreatorTypeAndAssignments_StatusNot(currentUserId,taskCreatorType,TaskStatus.REASSIGNED);
+            tasks = taskRepository.findAllByCreatorIdAndTaskCreatorTypeOrderByCreatedAtDesc(currentUserId,taskCreatorType);
         }
         else{
             TaskStatus taskStatus;
@@ -135,7 +211,7 @@ public class TaskService {
             }catch (IllegalArgumentException exception){
                 throw  new IllegalArgumentException("Invalid task status : "+status);
             }
-            tasks = taskRepository.findAllByCreatorIdAndTaskCreatorTypeAndAssignments_Status(
+            tasks = taskRepository.findAllByCreatorIdAndTaskCreatorTypeAndAssignments_StatusOrderByCreatedAtDesc(
                     currentUserId,taskCreatorType,taskStatus
             );
         }
@@ -148,6 +224,7 @@ public class TaskService {
                     taskResponse.setTaskName(task.getTaskName());
                     taskResponse.setPriority(task.getTaskPriority());
                     taskResponse.setDueDate(task.getDueDate());
+                    taskResponse.setDueTime(task.getDueTime());
 
                     Department taskDepartment = task.getDepartment();
                     taskResponse.setDepartment(new DepartmentResponse(taskDepartment.getDepartmentId(),taskDepartment.getDepartmentName()));
@@ -194,6 +271,7 @@ public class TaskService {
         taskResponse.setTaskName(task.getTaskName());
         taskResponse.setTaskDescription(task.getTaskDescription());
         taskResponse.setPriority(task.getTaskPriority());
+        taskResponse.setDueTime(task.getDueTime());
 
         Department taskDepartment = task.getDepartment();
         taskResponse.setDepartment(new DepartmentResponse(taskDepartment.getDepartmentId(),taskDepartment.getDepartmentName()));
@@ -207,12 +285,29 @@ public class TaskService {
         Task task = taskRepository.findById(taskId)
                 .orElseThrow(()-> new ResourceNotFoundException("Task not found with id : "+taskId));
 
+
+        List<TaskAssignment> taskAssignments = taskAssignmentRepository.findAllEmployeesWhoTaskStatusNotCompleted(taskId);
+
+        for (TaskAssignment taskAssignment : taskAssignments){
+            try {
+                taskQuartzSchedulerService.deleteTaskDeadlineOfEmployee(
+                        task.getTaskId(),
+                        taskAssignment.getAssignedId(),
+                        taskAssignment.getAssigneeType().toString()
+                );
+            } catch (SchedulerException e) {
+                logger.error("Failed to delete task deadline for Task ID {} to Assignee ID {}",
+                        task.getTaskId(), taskAssignment.getAssignedId(), e);
+            }
+        }
+
         taskRepository.delete(task);
 
         return "Task delete succefully";
     }
 
 
+    @Transactional
     public TaskResponse updateTaskById(UpdateTaskRequest updateTaskRequest,Long taskId){
         Task task = taskRepository.findById(taskId)
                 .orElseThrow(()-> new ResourceNotFoundException("Task not found with id : "+taskId));
@@ -221,8 +316,55 @@ public class TaskService {
         task.setTaskDescription(updateTaskRequest.getTaskDescription());
         task.setTaskPriority(updateTaskRequest.getPriority());
         task.setDueDate(updateTaskRequest.getDueDate());
+        task.setDueTime(updateTaskRequest.getDueTime());
 
         Task saveTask =  taskRepository.save(task);
+
+
+
+            List<TaskAssignment> taskAssignments = taskAssignmentRepository
+                    .findAllEmployeesWhoTaskStatusNotCompleted(saveTask.getTaskId());
+
+            for (TaskAssignment taskAssignment : taskAssignments){
+                try
+                {
+                   String assignedName = "";
+
+                    if (taskAssignment.getAssigneeType().equals(AssigneeType.EMPLOYEE)){
+                      EmployeeRegister employeeRegister =  employeeRegisterRepository.findById(taskAssignment.getAssignedId())
+                                .orElseThrow(()-> new ResourceNotFoundException("Employee not found : "+taskAssignment.getTaskAssignmentId()));
+
+                      assignedName = employeeRegister.getEmployeeName();
+                    }
+
+                    if (taskAssignment.getAssigneeType().equals(AssigneeType.HEAD)){
+
+                        Head head = headRepository.findById(taskAssignment.getAssignedId())
+                                .orElseThrow(()-> new ResourceNotFoundException("Head not found with id : "+taskAssignment.getTaskAssignmentId()));
+
+                        assignedName = head.getName();
+                    }
+
+
+                    taskQuartzSchedulerService.
+                            updateTaskDeadline(
+                                    saveTask.getTaskId(),
+                                    saveTask.getTaskName(),
+                                    assignedName,
+                                    updateTaskRequest.getDueDate(),
+                                    updateTaskRequest.getDueTime(),
+                                    saveTask.getCreatorId(),
+                                    saveTask.getTaskCreatorType().toString(),
+                                    taskAssignment.getAssignedId(),
+                                    taskAssignment.getAssigneeType().toString()
+                            );
+                }catch (SchedulerException e) {
+                    //  throw new RuntimeException(e);
+                    logger.error("Failed to update task scheduled : ",
+                            taskId, e);
+                }
+            }
+
 
         Department taskDepartment = saveTask.getDepartment();
 
@@ -232,6 +374,7 @@ public class TaskService {
                 saveTask.getTaskDescription(),
                 saveTask.getTaskPriority(),
                 saveTask.getDueDate(),
+                saveTask.getDueTime(),
                 new DepartmentResponse(taskDepartment.getDepartmentId(),taskDepartment.getDepartmentName())
         );
 
@@ -283,19 +426,71 @@ public class TaskService {
     }
 
 
+    @Transactional
     public TaskAssignInfoResponse updateAssignTask(Long taskAssignmentId,UpdateTaskAssign updateTaskAssign){
 
         TaskAssignment taskAssignment = taskAssignmentRepository.findById(taskAssignmentId)
                 .orElseThrow(()-> new ResourceNotFoundException("Task assignment is not found with id : "+taskAssignmentId));
 
+        Task task = taskAssignment.getTask();
 
+        String taskAssignedEmplName = "";
 
+        if (taskAssignment.getAssigneeType().equals(AssigneeType.EMPLOYEE)){
+         EmployeeRegister employeeRegister = employeeRegisterRepository.findById(taskAssignment.getAssignedId())
+                 .orElseThrow(()-> new ResourceNotFoundException("Employee not found with id : "+taskAssignment.getAssignedId()));
+
+         taskAssignedEmplName = employeeRegister.getEmployeeName();
+        }
+        else if (taskAssignment.getAssigneeType().equals(AssigneeType.HEAD)){
+            Head head = headRepository.findById(taskAssignment.getAssignedId())
+                    .orElseThrow(()-> new ResourceNotFoundException("Head not found with id : "+taskAssignment.getAssignedId()));
+            taskAssignedEmplName = head.getName();
+        }
         taskAssignment.setStatus(updateTaskAssign.getTaskStatus());
-        taskAssignment.setDelayReason(updateTaskAssign.getDelayReason());
+       // taskAssignment.setDelayReason(updateTaskAssign.getDelayReason());
         if (updateTaskAssign.getCompletedDate() !=null && !updateTaskAssign.getCompletedDate().isEmpty()){
             taskAssignment.setStatus(TaskStatus.COMPLETED);
             taskAssignment.setCompletedDate(LocalDate.parse(updateTaskAssign.getCompletedDate()));
+
+            try {
+                taskNotificationService.sendNotificationToUser(
+                        task.getCreatorId(),
+                        String.valueOf(task.getTaskCreatorType()),
+                        "Task Successfully Completed",
+                        "The task "+task.getTaskName()+" has been completed by "+taskAssignedEmplName+" on "+updateTaskAssign.getCompletedDate()+" "+
+                                LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")),
+                        LocalDateTime.now(),
+                        task.getTaskId());
+            } catch (FirebaseMessagingException e) {
+                logger.error("Failed to send task completed notification for Task ID {} to Assignee ID {}",
+                        task.getTaskId(), taskAssignment.getAssignedId(), e);
+            }
+
+
+            try {
+                taskQuartzSchedulerService.deleteTaskDeadlineOfEmployee(
+                        task.getTaskId(),
+                        taskAssignment.getAssignedId(),
+                        taskAssignment.getAssigneeType().toString()
+                        );
+            } catch (SchedulerException e) {
+                logger.error("Failed to delete task deadline for Task ID {} to Assignee ID {}",
+                        task.getTaskId(), taskAssignment.getAssignedId(), e);
+            }
+
         }
+
+        if (!updateTaskAssign.getDelayReason().isEmpty() && updateTaskAssign.getDelayReason() !=null){
+         TaskAssignmentDelayHistory taskAssignmentDelayHistory = new TaskAssignmentDelayHistory();
+         taskAssignmentDelayHistory.setTaskAssignment(taskAssignment);
+         taskAssignmentDelayHistory.setTaskStatus(updateTaskAssign.getTaskStatus());
+         taskAssignmentDelayHistory.setDelayReason(updateTaskAssign.getDelayReason());
+         taskAssignmentDelayHistory.setCreatedAt(LocalDateTime.now());
+
+          taskAssignmentDelayHistoryRepository.save(taskAssignmentDelayHistory);
+        }
+
 
         TaskAssignment saveTaskAssignment =  taskAssignmentRepository.save(taskAssignment);
 
@@ -309,7 +504,7 @@ public class TaskService {
         taskAssignInfoResponse.setDueDate(getTask.getDueDate());
         taskAssignInfoResponse.setTaskAssignmentId(saveTaskAssignment.getTaskAssignmentId());
         taskAssignInfoResponse.setTaskStatus(saveTaskAssignment.getStatus());
-        taskAssignInfoResponse.setDelayReason(saveTaskAssignment.getDelayReason());
+       // taskAssignInfoResponse.setDelayReason(saveTaskAssignment.getDelayReason());
         taskAssignInfoResponse.setAssignedDate(saveTaskAssignment.getAssignedDate());
         taskAssignInfoResponse.setCompletedDate(saveTaskAssignment.getCompletedDate());
 
@@ -324,6 +519,17 @@ public class TaskService {
 
         if (taskAssignment.getStatus() == TaskStatus.COMPLETED){
             throw new IllegalStateException("You can not deleted the assigner which status is completed");
+        }
+
+        try{
+            taskQuartzSchedulerService.deleteTaskDeadlineOfEmployee(
+                    taskAssignment.getTask().getTaskId(),
+                    taskAssignment.getAssignedId(),
+                    taskAssignment.getAssigneeType().toString()
+            );
+        } catch (SchedulerException e) {
+            logger.error("Failed to delete task deadline for Task ID {} to Assignee ID {}",
+                    taskAssignment.getTask().getTaskId(), taskAssignment.getAssignedId(), e);
         }
 
         taskAssignmentRepository.delete(taskAssignment);
@@ -396,5 +602,106 @@ public class TaskService {
 
         return assigneeInfosHistory;
     }
+
+
+     public List<EmployeeTaskSummary> getEmployeeTaskSummaries(Long currentUserId,String currentUserRole){
+
+        if (currentUserRole.equals("ADMIN")) {
+            List<EmployeeTaskSummaryInterface> employeeTaskSummaryInterfaces = taskAssignmentRepository.getEmployeeTaskSummary();
+
+            List<EmployeeTaskSummary> employeeTaskSummaries = employeeTaskSummaryInterfaces
+                    .stream().map(
+                            summary -> new EmployeeTaskSummary(
+                                    summary.getEmployeeId(),
+                                    summary.getEmailId(),
+                                    summary.getEmployeeName(),
+                                    summary.getEmployeeZone(),
+                                    summary.getEmployeeStatus(),
+                                    summary.getAssignedTaskCount(),
+                                    summary.getCompletedTaskCount(),
+                                    summary.getPendingTaskCount(),
+                                    summary.getProgressTaskCount(),
+                                    summary.getReassignedTaskCount()
+                            )
+                    ).toList();
+
+            return employeeTaskSummaries;
+        } else if (currentUserRole.equals("HEAD")) {
+            Head head = headRepository.findById(currentUserId)
+                    .orElseThrow(()-> new ResourceNotFoundException("Head not found with id : "+currentUserId));
+
+            List<EmployeeTaskSummaryInterface> employeeTaskSummaryInterfaces = taskAssignmentRepository
+                    .getEmployeeTaskSummaryByDepartmentId(head.getDepartment().getDepartmentId());
+
+            List<EmployeeTaskSummary> employeeTaskSummaries = employeeTaskSummaryInterfaces
+                    .stream().map(
+                            summary -> new EmployeeTaskSummary(
+                                    summary.getEmployeeId(),
+                                    summary.getEmailId(),
+                                    summary.getEmployeeName(),
+                                    summary.getEmployeeZone(),
+                                    summary.getEmployeeStatus(),
+                                    summary.getAssignedTaskCount(),
+                                    summary.getCompletedTaskCount(),
+                                    summary.getPendingTaskCount(),
+                                    summary.getProgressTaskCount(),
+                                    summary.getReassignedTaskCount()
+                            )
+                    ).toList();
+
+            return employeeTaskSummaries;
+
+        }
+        throw new UnauthorizedException("You doesnt have permission to used this api");
+     }
+
+
+     public List<HeadTaskSummary> getHeadTaskSummaries(){
+
+        List<HeadTaskSummaryInterface> headTaskSummaryInterfaces = taskAssignmentRepository.getHeadTaskSummary();
+
+        List<HeadTaskSummary> headTaskSummaries = headTaskSummaryInterfaces
+                .stream().map(
+                        summary -> new HeadTaskSummary(
+                             summary.getHeadId(),
+                             summary.getName(),
+                             summary.getEmailId(),
+                             summary.getGender(),
+                             summary.getPhoneNumber(),
+                             summary.getEmployeeStatus(),
+                             summary.getEmployeeZone(),
+                             summary.getAssignedTaskCount(),
+                             summary.getCompletedTaskCount(),
+                             summary.getPendingTaskCount(),
+                             summary.getProgressTaskCount(),
+                             summary.getReassignedTaskCount()
+                        )
+                ).toList();
+
+        return headTaskSummaries;
+     }
+
+
+     public List<TaskAssignmentDelayHistoryResponse> getTaskAssignmentDelayHistoryByTaskAssignmentId(Long taskAssignmentId){
+
+        TaskAssignment taskAssignment = taskAssignmentRepository.findById(taskAssignmentId)
+                .orElseThrow(()-> new ResourceNotFoundException("Task Assignmnet not found with id : "+taskAssignmentId));
+
+        List<TaskAssignmentDelayHistory> taskAssignmentDelayHistories = taskAssignmentDelayHistoryRepository
+                .findAllByTaskAssignment(taskAssignment);
+
+        List<TaskAssignmentDelayHistoryResponse> responses = taskAssignmentDelayHistories.stream()
+                .map(history -> {
+                    TaskAssignmentDelayHistoryResponse taskAssignmentDelayHistoryResponse = new TaskAssignmentDelayHistoryResponse();
+                    taskAssignmentDelayHistoryResponse.setDate(history.getCreatedAt().toLocalDate());
+                    taskAssignmentDelayHistoryResponse.setTime(history.getCreatedAt().toLocalTime());
+                    taskAssignmentDelayHistoryResponse.setDelayReason(history.getDelayReason());
+                    taskAssignmentDelayHistoryResponse.setTaskStatus(history.getTaskStatus());
+
+                    return taskAssignmentDelayHistoryResponse;
+                }).toList();
+
+        return responses;
+     }
 
 }

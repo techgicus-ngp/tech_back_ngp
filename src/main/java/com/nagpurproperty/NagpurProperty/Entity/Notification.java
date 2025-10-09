@@ -30,10 +30,12 @@ public class Notification {
 
     private Long leadLogId;
 
+    private Long taskId;
+
     public Notification() {
     }
 
-    public Notification(Long notificationId, String title, String body, boolean isRead, LocalDateTime sentAt, Long ownerId, String ownerType, Long leadId, Long leadLogId) {
+    public Notification(Long notificationId, String title, String body, boolean isRead, LocalDateTime sentAt, Long ownerId, String ownerType, Long leadId, Long leadLogId, Long taskId) {
         this.notificationId = notificationId;
         this.title = title;
         this.body = body;
@@ -43,6 +45,7 @@ public class Notification {
         this.ownerType = ownerType;
         this.leadId = leadId;
         this.leadLogId = leadLogId;
+        this.taskId = taskId;
     }
 
     public Long getNotificationId() {
@@ -115,5 +118,13 @@ public class Notification {
 
     public void setLeadLogId(Long leadLogId) {
         this.leadLogId = leadLogId;
+    }
+
+    public Long getTaskId() {
+        return taskId;
+    }
+
+    public void setTaskId(Long taskId) {
+        this.taskId = taskId;
     }
 }

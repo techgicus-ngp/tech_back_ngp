@@ -2,6 +2,7 @@ package com.nagpurproperty.NagpurProperty.Controller;
 
 import com.nagpurproperty.NagpurProperty.DTO.HeadDto.HeadRequest;
 import com.nagpurproperty.NagpurProperty.DTO.HeadDto.HeadResponse;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeZone;
 import com.nagpurproperty.NagpurProperty.Repository.RoleDao;
 import com.nagpurproperty.NagpurProperty.Service.HeadService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@RequestMapping("/api")
 public class HeadController {
 
     private HeadService headService;
@@ -62,5 +64,12 @@ public class HeadController {
     @PreAuthorize("hasRole('Admin')")
     public ResponseEntity<String> deleteHeadById(@PathVariable Long headId){
         return ResponseEntity.ok(headService.deleteHeadById(headId));
+    }
+
+
+    @PatchMapping("/update/head/{headId}/zone")
+    @PreAuthorize("hasRole('Admin')")
+    public ResponseEntity<HeadResponse> updateHeadZone(@PathVariable Long headId, @RequestParam EmployeeZone headZone){
+        return ResponseEntity.ok(headService.updateHeadZone(headId,headZone));
     }
 }

@@ -2,6 +2,7 @@ package com.nagpurproperty.NagpurProperty.Entity;
 
 
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeZone;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.Gender;
 import jakarta.persistence.*;
 
@@ -48,11 +49,14 @@ public class Head {
     @Enumerated(EnumType.STRING)
     private EmployeeStatus employeeStatus;
 
+    @Enumerated(EnumType.STRING)
+    private EmployeeZone employeeZone;
+
     public Head() {
     }
 
 
-    public Head(Long headId, String name, String emailId, String password, Gender gender, String phoneNumber, String resetToken, LocalDateTime tokenExpiry, Set<com.nagpurproperty.NagpurProperty.Entity.Role> role, Department department, EmployeeStatus employeeStatus) {
+    public Head(Long headId, String name, String emailId, String password, Gender gender, String phoneNumber, String resetToken, LocalDateTime tokenExpiry, Set<com.nagpurproperty.NagpurProperty.Entity.Role> role, Department department, EmployeeStatus employeeStatus, EmployeeZone employeeZone) {
         this.headId = headId;
         this.name = name;
         this.emailId = emailId;
@@ -64,6 +68,7 @@ public class Head {
         Role = role;
         this.department = department;
         this.employeeStatus = employeeStatus;
+        this.employeeZone = employeeZone;
     }
 
     public Long getHeadId() {
@@ -152,5 +157,13 @@ public class Head {
 
     public void setEmployeeStatus(EmployeeStatus employeeStatus) {
         this.employeeStatus = employeeStatus;
+    }
+
+    public EmployeeZone getEmployeeZone() {
+        return employeeZone;
+    }
+
+    public void setEmployeeZone(EmployeeZone employeeZone) {
+        this.employeeZone = employeeZone;
     }
 }

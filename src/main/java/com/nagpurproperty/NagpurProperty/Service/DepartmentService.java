@@ -3,8 +3,11 @@ package com.nagpurproperty.NagpurProperty.Service;
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.request.DepartmentRequest;
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.DepartmentResponse;
 import com.nagpurproperty.NagpurProperty.Entity.Department;
+import com.nagpurproperty.NagpurProperty.Entity.Head;
 import com.nagpurproperty.NagpurProperty.Exception.ResourceNotFoundException;
+import com.nagpurproperty.NagpurProperty.Exception.UnauthorizedException;
 import com.nagpurproperty.NagpurProperty.Repository.DepartmentRepository;
+import com.nagpurproperty.NagpurProperty.Repository.HeadRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -14,14 +17,15 @@ import java.util.List;
 public class DepartmentService {
 
        private DepartmentRepository departmentRepository;
+       private HeadRepository headRepository;
 
     @Autowired
-    public DepartmentService(DepartmentRepository departmentRepository) {
+    public DepartmentService(DepartmentRepository departmentRepository, HeadRepository headRepository) {
         this.departmentRepository = departmentRepository;
+        this.headRepository = headRepository;
     }
 
-
-     public DepartmentResponse createDepartment(DepartmentRequest departmentRequest){
+    public DepartmentResponse createDepartment(DepartmentRequest departmentRequest){
 
          Department department = new Department();
          department.setDepartmentName(departmentRequest.getDepartmentName());
@@ -36,19 +40,35 @@ public class DepartmentService {
      }
 
 
-     public List<DepartmentResponse> getAllDepartment(){
-        List<Department> departments = departmentRepository.findAll();
+     public List<DepartmentResponse> getAllDepartment(String currentUserRole,Long currentUserId){
 
-        List<DepartmentResponse> departmentResponses = departments.stream()
-                .map(department -> {
-                    DepartmentResponse departmentResponse = new DepartmentResponse();
-                    departmentResponse.setDepartmentId(department.getDepartmentId());
-                    departmentResponse.setDepartmentName(department.getDepartmentName());
+        if(currentUserRole.equals("ADMIN")) {
+            List<Department> departments = departmentRepository.findAll();
 
-                    return departmentResponse;
-                }).toList();
+            List<DepartmentResponse> departmentResponses = departments.stream()
+                    .map(department -> {
+                        DepartmentResponse departmentResponse = new DepartmentResponse();
+                        departmentResponse.setDepartmentId(department.getDepartmentId());
+                        departmentResponse.setDepartmentName(department.getDepartmentName());
 
-        return departmentResponses;
+                        return departmentResponse;
+                    }).toList();
+
+            return departmentResponses;
+        } else if (currentUserRole.equals("HEAD")) {
+            Head head = headRepository.findById(currentUserId)
+                    .orElseThrow(()-> new ResourceNotFoundException("Head not found with id : "+currentUserId));
+
+            Department currentHeadDeaprtment = head.getDepartment();
+
+            DepartmentResponse departmentResponse = new DepartmentResponse();
+            departmentResponse.setDepartmentId(currentHeadDeaprtment.getDepartmentId());
+            departmentResponse.setDepartmentName(currentHeadDeaprtment.getDepartmentName());
+
+            return List.of(departmentResponse);
+        }
+
+        throw new UnauthorizedException("Get all department only access by head and admin");
      }
 
      public DepartmentResponse getDepartmentById(Long departmentId){

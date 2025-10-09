@@ -7,6 +7,7 @@ import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,6 +27,8 @@ public class Task {
 
     private LocalDate dueDate;
 
+    private LocalTime dueTime;
+
     private Long creatorId;
 
      @Enumerated(EnumType.STRING)
@@ -44,12 +47,13 @@ public class Task {
     public Task() {
     }
 
-    public Task(Long taskId, String taskName, String taskDescription, TaskPriority taskPriority, LocalDate dueDate, Long creatorId, TaskCreatorType taskCreatorType, Department department, List<TaskAssignment> assignments, LocalDateTime createdAt) {
+    public Task(Long taskId, String taskName, String taskDescription, TaskPriority taskPriority, LocalDate dueDate, LocalTime dueTime, Long creatorId, TaskCreatorType taskCreatorType, Department department, List<TaskAssignment> assignments, LocalDateTime createdAt) {
         this.taskId = taskId;
         this.taskName = taskName;
         this.taskDescription = taskDescription;
         this.taskPriority = taskPriority;
         this.dueDate = dueDate;
+        this.dueTime = dueTime;
         this.creatorId = creatorId;
         this.taskCreatorType = taskCreatorType;
         this.department = department;
@@ -135,5 +139,13 @@ public class Task {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public LocalTime getDueTime() {
+        return dueTime;
+    }
+
+    public void setDueTime(LocalTime dueTime) {
+        this.dueTime = dueTime;
     }
 }

@@ -15,7 +15,7 @@ public class Transaction {
       @GeneratedValue(strategy = GenerationType.IDENTITY)
       private Long transactionId;
 
-     private BigDecimal amount;
+     private Double amount;
 
      @Enumerated(EnumType.STRING)
      private TransactionType transactionType;
@@ -33,8 +33,9 @@ public class Transaction {
 
      private String documentUrl;
 
-     private String bankName;
-
+     @ManyToOne
+     @JoinColumn(name = "bank_id")
+     private BankDetails bankDetails;
 
      @ManyToOne
      @JoinColumn(name = "party_id")
@@ -44,7 +45,7 @@ public class Transaction {
      public Transaction() {
      }
 
-     public Transaction(Long transactionId, BigDecimal amount, TransactionType transactionType, TransactionMode transactionMode, LocalDate transactionDate, String checkNo, String onlineTransactionId, String remark, String documentUrl, String bankName, Party party) {
+     public Transaction(Long transactionId, Double amount, TransactionType transactionType, TransactionMode transactionMode, LocalDate transactionDate, String checkNo, String onlineTransactionId, String remark, String documentUrl, BankDetails bankDetails, Party party) {
           this.transactionId = transactionId;
           this.amount = amount;
           this.transactionType = transactionType;
@@ -54,7 +55,7 @@ public class Transaction {
           this.onlineTransactionId = onlineTransactionId;
           this.remark = remark;
           this.documentUrl = documentUrl;
-          this.bankName = bankName;
+          this.bankDetails = bankDetails;
           this.party = party;
      }
 
@@ -66,11 +67,11 @@ public class Transaction {
           this.transactionId = transactionId;
      }
 
-     public BigDecimal getAmount() {
+     public Double getAmount() {
           return amount;
      }
 
-     public void setAmount(BigDecimal amount) {
+     public void setAmount(Double amount) {
           this.amount = amount;
      }
 
@@ -130,19 +131,19 @@ public class Transaction {
           this.documentUrl = documentUrl;
      }
 
+     public BankDetails getBankDetails() {
+          return bankDetails;
+     }
+
+     public void setBankDetails(BankDetails bankDetails) {
+          this.bankDetails = bankDetails;
+     }
+
      public Party getParty() {
           return party;
      }
 
      public void setParty(Party party) {
           this.party = party;
-     }
-
-     public String getBankName() {
-          return bankName;
-     }
-
-     public void setBankName(String bankName) {
-          this.bankName = bankName;
      }
 }

@@ -39,7 +39,7 @@ public class PartnerNotificationScheduler {
         this.partnerNotificationRepository = partnerNotificationRepository;
     }
 
-    @Scheduled(cron = "0 28 17 * * *")  // run 12 pm daily
+    @Scheduled(cron = "0 0 12 * * *")  // run 12 pm daily
     // @Scheduled(cron = "0 13 17 * * *") // run at 3:00 pm
     public void sendUpcomingPaymentReminder(){
         System.out.println("Reminder task execute at : "+ LocalDateTime.now());

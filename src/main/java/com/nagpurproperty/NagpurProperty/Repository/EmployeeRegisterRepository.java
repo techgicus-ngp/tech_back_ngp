@@ -1,5 +1,6 @@
 package com.nagpurproperty.NagpurProperty.Repository;
 
+import com.nagpurproperty.NagpurProperty.DTO.TaskDto.EmployeeTaskSummary;
 import com.nagpurproperty.NagpurProperty.Entity.EmployeeRegister;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
 import io.micrometer.observation.ObservationFilter;
@@ -37,5 +38,8 @@ public interface EmployeeRegisterRepository extends JpaRepository<EmployeeRegist
     Optional<EmployeeRegister> findByEmailId(String email);
 
     Optional<EmployeeRegister> findByResetToken(String token);
+
+
+
 
 }

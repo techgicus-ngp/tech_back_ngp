@@ -9,6 +9,7 @@ import org.mapstruct.Mapper;
 public interface HeadMapper {
     Head convertHeadRequestIntoHead(HeadRequest headRequest);
 
+
     HeadResponse convertHeadIntoHeadResponse(Head head);
 }
 
