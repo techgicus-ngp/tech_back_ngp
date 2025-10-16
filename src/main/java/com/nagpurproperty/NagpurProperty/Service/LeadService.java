@@ -424,6 +424,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -541,11 +544,19 @@ public class LeadService {
                             .findFirst();
 
                     if (optionalLog.isPresent()) {
+
+                        ZoneId istZone = ZoneId.of("Asia/Kolkata");
+
+                        LocalDateTime nextFollowUpLocal = logDto.getNextFollowUpDate()
+                                .atTime(logDto.getNextFollowUpTime());
+
+                        ZonedDateTime nextFollowUpZoned = nextFollowUpLocal.atZone(istZone);
+
                         LeadLog existingLog = optionalLog.get();
                         existingLog.setLogDate(logDto.getLogDate());
                         existingLog.setStatus(logDto.getStatus());
                         existingLog.setRemark(logDto.getRemark());
-                        existingLog.setNextFollowUpDateTime(logDto.getNextFollowUpDate().atTime(logDto.getNextFollowUpTime()));
+                        existingLog.setNextFollowUpDateTime(nextFollowUpZoned);
                         existingLog.setNextFollowUpType(logDto.getFollowUpType());
 
                         try {

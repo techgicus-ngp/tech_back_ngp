@@ -8,6 +8,7 @@ import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,12 +43,12 @@ public class Task {
     @OneToMany(mappedBy = "task",cascade = CascadeType.ALL,orphanRemoval = true)
     private List<TaskAssignment> assignments = new ArrayList<>();
 
-    private LocalDateTime createdAt;
+    private ZonedDateTime createdAt;
 
     public Task() {
     }
 
-    public Task(Long taskId, String taskName, String taskDescription, TaskPriority taskPriority, LocalDate dueDate, LocalTime dueTime, Long creatorId, TaskCreatorType taskCreatorType, Department department, List<TaskAssignment> assignments, LocalDateTime createdAt) {
+    public Task(Long taskId, String taskName, String taskDescription, TaskPriority taskPriority, LocalDate dueDate, LocalTime dueTime, Long creatorId, TaskCreatorType taskCreatorType, Department department, List<TaskAssignment> assignments, ZonedDateTime createdAt) {
         this.taskId = taskId;
         this.taskName = taskName;
         this.taskDescription = taskDescription;
@@ -133,11 +134,11 @@ public class Task {
         this.taskCreatorType = taskCreatorType;
     }
 
-    public LocalDateTime getCreatedAt() {
+    public ZonedDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
+    public void setCreatedAt(ZonedDateTime createdAt) {
         this.createdAt = createdAt;
     }
 

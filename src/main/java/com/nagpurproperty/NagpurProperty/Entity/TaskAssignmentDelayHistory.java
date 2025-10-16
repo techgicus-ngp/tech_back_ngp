@@ -4,6 +4,7 @@ import com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskStatus;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 
 
 @Entity
@@ -22,12 +23,12 @@ public class TaskAssignmentDelayHistory {
 
       private String delayReason;
 
-      private LocalDateTime createdAt;
+      private ZonedDateTime createdAt;
 
     public TaskAssignmentDelayHistory() {
     }
 
-    public TaskAssignmentDelayHistory(Long taskAssignmentDelayHistoryId, TaskAssignment taskAssignment, TaskStatus taskStatus, String delayReason, LocalDateTime createdAt) {
+    public TaskAssignmentDelayHistory(Long taskAssignmentDelayHistoryId, TaskAssignment taskAssignment, TaskStatus taskStatus, String delayReason, ZonedDateTime createdAt) {
         this.taskAssignmentDelayHistoryId = taskAssignmentDelayHistoryId;
         this.taskAssignment = taskAssignment;
         this.taskStatus = taskStatus;
@@ -67,11 +68,11 @@ public class TaskAssignmentDelayHistory {
         this.delayReason = delayReason;
     }
 
-    public LocalDateTime getCreatedAt() {
+    public ZonedDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(LocalDateTime createdAt) {
+    public void setCreatedAt(ZonedDateTime createdAt) {
         this.createdAt = createdAt;
     }
 }
