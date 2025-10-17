@@ -295,8 +295,6 @@ public class EmployeeRegister {
     private String resetToken;
     private LocalDateTime tokenExpiry;
 
-
-
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinTable(name = "USER_ROLE", joinColumns = {
             @JoinColumn(name = "USER_ID", referencedColumnName = "emailId")

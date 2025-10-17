@@ -11,6 +11,8 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Timestamp;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Date;
 import java.util.Set;
@@ -26,18 +28,28 @@ public class LeadQuartzSchedulerService {
 
     private Logger logger = LoggerFactory.getLogger(LeadQuartzSchedulerService.class);
 
+    private static final ZoneId IST_ZONE = ZoneId.of("Asia/Kolkata");
+
     public void scheduleFollowUpJob(Long leadId, String leadName,
                                     Long ownerId, String ownerType,
-                                    LocalDateTime nextFollowUp,
+                                    ZonedDateTime nextFollowUp,
                                     FollowUpType followUpType,Long leadLogId,String projectName)throws SchedulerException {
 
-        // Schedule 30 minutes before follow-up time
-        Date startTime = Timestamp.valueOf(nextFollowUp.minusMinutes(30));
+//        // Convert LocalDateTime to ZonedDateTime in IST
+//        ZonedDateTime nextFollowUpZoned = nextFollowUp.atZone(IST_ZONE);
+
+        // 30 minutes before follow-up
+        ZonedDateTime triggerTimeZoned = nextFollowUp.minusMinutes(30);
+
+        // Convert to java.util.Date for Quartz
+        Date startTime = Date.from(triggerTimeZoned.toInstant());
 
 
         logger.info("LeadLogId is : "+leadLogId);
         logger.info("ownerId is : "+ownerId);
         logger.info("owner type : "+ownerType);
+        logger.info("Next FollowUp (IST): {}", nextFollowUp
+                .format(DateTimeFormatter.ofPattern("dd MMM yyyy 'at' hh:mm a")));
 
         // This tells Quartz what job to run, and with what parameter
         // withIdentity created unique job name
@@ -105,7 +117,7 @@ public class LeadQuartzSchedulerService {
 
     public void updateFollowUpJob(Long leadId, String leadName,
                                   Long ownerId, String ownerType,
-                                  LocalDateTime nextFollowUp,
+                                  ZonedDateTime nextFollowUp,
                                   FollowUpType followUpType,Long leadLogId,String projectName) throws SchedulerException{
 
         deleteFollowUpJob(leadId,leadLogId);

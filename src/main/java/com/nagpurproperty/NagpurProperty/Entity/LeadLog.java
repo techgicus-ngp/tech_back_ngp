@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZonedDateTime;
 
 @Entity
 public class LeadLog {
@@ -23,7 +24,7 @@ public class LeadLog {
     private Lead lead;
 
 
-    private LocalDateTime nextFollowUpDateTime;
+    private ZonedDateTime nextFollowUpDateTime;
 
     @Enumerated(EnumType.STRING)
     private FollowUpType nextFollowUpType;
@@ -69,11 +70,11 @@ public class LeadLog {
         this.logDate = logDate;
     }
 
-    public LocalDateTime getNextFollowUpDateTime() {
+    public ZonedDateTime getNextFollowUpDateTime() {
         return nextFollowUpDateTime;
     }
 
-    public void setNextFollowUpDateTime(LocalDateTime nextFollowUpDateTime) {
+    public void setNextFollowUpDateTime(ZonedDateTime nextFollowUpDateTime) {
         this.nextFollowUpDateTime = nextFollowUpDateTime;
     }
 

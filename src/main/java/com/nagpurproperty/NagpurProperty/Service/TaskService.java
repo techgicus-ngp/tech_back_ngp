@@ -20,9 +20,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
@@ -71,7 +69,7 @@ public class TaskService {
         task.setDueDate(taskRequest.getDueDate());
         task.setCreatorId(currentUserId);
         task.setDepartment(department);
-        task.setCreatedAt(LocalDateTime.now());
+        task.setCreatedAt(ZonedDateTime.now(ZoneId.of("Asia/Kolkata")));
         task.setDueTime(taskRequest.getDueTime());
 
         List<TaskAssignment> assignments = new ArrayList<>();
@@ -126,9 +124,15 @@ public class TaskService {
 
             try {
 
+                // IST timezone
+                ZoneId istZone = ZoneId.of("Asia/Kolkata");
+
+// Current date & time in IST
+                ZonedDateTime nowIST = ZonedDateTime.now(istZone);
+
                 // send notification to assigned that task assigned to you.
                 taskNotificationService.sendNotificationToUser(taskAssignment.getAssignedId(),
-                        taskAssignment.getAssigneeType().toString(),title,body,LocalDateTime.now(),taskAssignment.getTask().getTaskId());
+                        taskAssignment.getAssigneeType().toString(),title,body,nowIST.toLocalDateTime(),taskAssignment.getTask().getTaskId());
 
                 String assignedName = "";
 
@@ -454,13 +458,20 @@ public class TaskService {
             taskAssignment.setCompletedDate(LocalDate.parse(updateTaskAssign.getCompletedDate()));
 
             try {
+
+                // IST timezone
+                ZoneId istZone = ZoneId.of("Asia/Kolkata");
+
+               // Current date & time in IST
+                ZonedDateTime nowIST = ZonedDateTime.now(istZone);
+
                 taskNotificationService.sendNotificationToUser(
                         task.getCreatorId(),
                         String.valueOf(task.getTaskCreatorType()),
                         "Task Successfully Completed",
                         "The task "+task.getTaskName()+" has been completed by "+taskAssignedEmplName+" on "+updateTaskAssign.getCompletedDate()+" "+
-                                LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")),
-                        LocalDateTime.now(),
+                                nowIST.format(DateTimeFormatter.ofPattern("HH:mm")),
+                        nowIST.toLocalDateTime(),
                         task.getTaskId());
             } catch (FirebaseMessagingException e) {
                 logger.error("Failed to send task completed notification for Task ID {} to Assignee ID {}",
@@ -486,7 +497,7 @@ public class TaskService {
          taskAssignmentDelayHistory.setTaskAssignment(taskAssignment);
          taskAssignmentDelayHistory.setTaskStatus(updateTaskAssign.getTaskStatus());
          taskAssignmentDelayHistory.setDelayReason(updateTaskAssign.getDelayReason());
-         taskAssignmentDelayHistory.setCreatedAt(LocalDateTime.now());
+         taskAssignmentDelayHistory.setCreatedAt(ZonedDateTime.now(ZoneId.of("Asia/Kolkata")));
 
           taskAssignmentDelayHistoryRepository.save(taskAssignmentDelayHistory);
         }

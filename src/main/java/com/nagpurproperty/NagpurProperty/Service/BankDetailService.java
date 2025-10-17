@@ -85,7 +85,7 @@ public class BankDetailService {
         bankDetails.setBankName(bankDetailRequest.getBankName());
         bankDetails.setAccountNumber(bankDetailRequest.getAccountNumber());
         bankDetails.setIfscCode(bankDetailRequest.getIfscCode());
-        bankDetails.setBranchName(bankDetails.getBranchName());
+        bankDetails.setBranchName(bankDetailRequest.getBranchName());
 
        BankDetails saveBankDetails =  bankDetailsRepository.save(bankDetails);
 

@@ -24,7 +24,7 @@ public interface HeadRepository extends JpaRepository<Head,Long> {
 
     List<Head> findAllByDepartmentAndEmployeeStatusAndHeadIdNotIn(Department department, EmployeeStatus employeeStatus, Set<Long> excludedIds);
 
-    @Query(value = "SELECT COUNT(*) > 0 FROM USER_ROLE WHERE USER_ID = :email", nativeQuery = true)
+    @Query(value = "SELECT COUNT(*) > 0 FROM user_role WHERE user_id = :email", nativeQuery = true)
     Long existsByUserEmailInUserRole(@Param("email") String email);
 
     List<Head> findAllByEmployeeStatus(EmployeeStatus employeeStatus);

@@ -7,6 +7,7 @@ import com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskStatus;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
+import java.time.ZonedDateTime;
 
 public class HeadCreatedTaskWithHeadNameResponse {
 
@@ -21,7 +22,7 @@ public class HeadCreatedTaskWithHeadNameResponse {
     // private LocalDate assignedDate;
     // private LocalDate completedDate;
     private String headName;
-    private LocalDateTime taskCreatedAt;
+    private ZonedDateTime taskCreatedAt;
 
     public HeadCreatedTaskWithHeadNameResponse() {
     }
@@ -40,7 +41,7 @@ public class HeadCreatedTaskWithHeadNameResponse {
 //    }
 
 
-    public HeadCreatedTaskWithHeadNameResponse(Long taskId, String taskName, String taskDescription, TaskPriority priority, LocalDate dueDate, LocalTime dueTime, String headName, LocalDateTime taskCreatedAt) {
+    public HeadCreatedTaskWithHeadNameResponse(Long taskId, String taskName, String taskDescription, TaskPriority priority, LocalDate dueDate, LocalTime dueTime, String headName, ZonedDateTime taskCreatedAt) {
         this.taskId = taskId;
         this.taskName = taskName;
         this.taskDescription = taskDescription;
@@ -100,11 +101,11 @@ public class HeadCreatedTaskWithHeadNameResponse {
         this.headName = headName;
     }
 
-    public LocalDateTime getTaskCreatedAt() {
+    public ZonedDateTime getTaskCreatedAt() {
         return taskCreatedAt;
     }
 
-    public void setTaskCreatedAt(LocalDateTime taskCreatedAt) {
+    public void setTaskCreatedAt(ZonedDateTime taskCreatedAt) {
         this.taskCreatedAt = taskCreatedAt;
     }
 
