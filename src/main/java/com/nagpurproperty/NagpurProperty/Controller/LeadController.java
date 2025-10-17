@@ -1,5 +1,6 @@
 package com.nagpurproperty.NagpurProperty.Controller;
 
+import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.AddLeadLogRequest;
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.LeadResquestDto;
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.UpdateLeadRequestDto;
 import com.nagpurproperty.NagpurProperty.Entity.Lead;
@@ -56,9 +57,17 @@ public class LeadController {
 //    }
 
 
+//    @PostMapping("/{id}/addLogs")
+//    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+//    public ResponseEntity<Lead> addLogsToLead(@PathVariable Long id, @RequestBody LeadLog leadLogs) {
+//        logger.info("Inside the lead log");
+//        Lead updatedLead = leadService.addLogsToLead(id, leadLogs);
+//        return ResponseEntity.ok(updatedLead);
+//    }
+
     @PostMapping("/{id}/addLogs")
     @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
-    public ResponseEntity<Lead> addLogsToLead(@PathVariable Long id, @RequestBody LeadLog leadLogs) {
+    public ResponseEntity<Lead> addLogsToLead(@PathVariable Long id, @RequestBody AddLeadLogRequest leadLogs) {
         logger.info("Inside the lead log");
         Lead updatedLead = leadService.addLogsToLead(id, leadLogs);
         return ResponseEntity.ok(updatedLead);

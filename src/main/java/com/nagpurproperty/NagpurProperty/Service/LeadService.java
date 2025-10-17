@@ -404,6 +404,7 @@
 
 package com.nagpurproperty.NagpurProperty.Service;
 
+import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.AddLeadLogRequest;
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.LeadResquestDto;
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.UpdateLeadLogRequestDto;
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.UpdateLeadRequestDto;
@@ -412,6 +413,7 @@ import com.nagpurproperty.NagpurProperty.Entity.LeadLog;
 import com.nagpurproperty.NagpurProperty.Entity.Project;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.LeadCreatorType;
 import com.nagpurproperty.NagpurProperty.Exception.ResourceNotFoundException;
+import com.nagpurproperty.NagpurProperty.Mapper.LeadLogMapper;
 import com.nagpurproperty.NagpurProperty.Mapper.LeadMapper;
 import com.nagpurproperty.NagpurProperty.Repository.LeadLogRespository;
 import com.nagpurproperty.NagpurProperty.Repository.LeadRespository;
@@ -446,6 +448,9 @@ public class LeadService {
     private LeadMapper leadMapper;
 
     @Autowired
+    private LeadLogMapper leadLogMapper;
+
+    @Autowired
     private NotificationService notificationService;
 
     public Lead createlead(LeadResquestDto dto, Long currentUserId,String currentUserRole) {
@@ -478,14 +483,59 @@ public class LeadService {
     }
 
 
+//    @Transactional
+//    public Lead addLogsToLead(Long id, LeadLog leadLogs) {
+//        Lead lead = leadRespository.findById(id)
+//                .orElseThrow(() -> new EntityNotFoundException("Lead not found with ID: " + id));
+//        lead.setStatus(leadLogs.getStatus());
+//        lead.setRemark(leadLogs.getRemark());
+//
+//        leadLogs.setLead(lead);
+//
+//        lead.getLeadLogs().add(leadLogs);
+//
+//        Lead saveLead =  leadRespository.save(lead);
+//
+//        leadLogRespository.save(leadLogs);
+//
+//        try {
+//            leadQuartzSchedulerService.scheduleFollowUpJob(
+//                    lead.getId(),
+//                    lead.getName(),
+//                    lead.getCreatorId(),
+//                    lead.getCreatorType().toString(),
+//                    leadLogs.getNextFollowUpDateTime(),
+//                    leadLogs.getNextFollowUpType(),
+//                    leadLogs.getId(), // Now the ID is not null
+//                    lead.getProject().getName()
+//            );
+//
+//        } catch (SchedulerException e) {
+//            throw new RuntimeException(e);
+//        }
+//
+//        return lead;
+//
+//    }
+
+
     @Transactional
-    public Lead addLogsToLead(Long id, LeadLog leadLogs) {
+    public Lead addLogsToLead(Long id, AddLeadLogRequest leadLogRequest) {
         Lead lead = leadRespository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Lead not found with ID: " + id));
-        lead.setStatus(leadLogs.getStatus());
-        lead.setRemark(leadLogs.getRemark());
+        lead.setStatus(leadLogRequest.getStatus());
+        lead.setRemark(leadLogRequest.getRemark());
 
+        LeadLog leadLogs = leadLogMapper.convertRequestToEntity(leadLogRequest);
         leadLogs.setLead(lead);
+
+        LocalDateTime nextFollowUpDateTime = leadLogRequest.getNextFollowUpDate().atTime(leadLogRequest.getNextFollowUpTime());
+
+        ZoneId zone = ZoneId.of("Asia/Kolkata");
+
+        ZonedDateTime zoneNextFollowUpDateTime = nextFollowUpDateTime.atZone(zone);
+
+        leadLogs.setNextFollowUpDateTime(zoneNextFollowUpDateTime);
 
         lead.getLeadLogs().add(leadLogs);
 

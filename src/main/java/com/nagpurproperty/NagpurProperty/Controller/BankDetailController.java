@@ -4,6 +4,7 @@ package com.nagpurproperty.NagpurProperty.Controller;
 
 import com.nagpurproperty.NagpurProperty.DTO.BankDetailDto.BankDetailRequest;
 import com.nagpurproperty.NagpurProperty.DTO.BankDetailDto.BankDetailResponse;
+import com.nagpurproperty.NagpurProperty.DTO.BankDetailDto.BankDetailResponseWithTodayTrasactionSummary;
 import com.nagpurproperty.NagpurProperty.Service.BankDetailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -27,22 +28,23 @@ public class BankDetailController {
 
     @PostMapping("/add/bank-detail")
     @PreAuthorize("hasRole('Admin')")
-    public ResponseEntity<BankDetailResponse> addBankDetail(@RequestBody BankDetailRequest bankDetailRequest){
+    public ResponseEntity<BankDetailResponseWithTodayTrasactionSummary> addBankDetail(@RequestBody BankDetailRequest bankDetailRequest){
         return ResponseEntity.status(HttpStatus.CREATED).body(bankDetailService.addBankDetails(bankDetailRequest));
     }
 
 
     @GetMapping("/bank-detail/{bankDetailId}")
     @PreAuthorize("hasRole('Admin')")
-    public ResponseEntity<BankDetailResponse> getBankDetailById(@PathVariable Long bankDetailId){
+    public ResponseEntity<BankDetailResponseWithTodayTrasactionSummary> getBankDetailById(@PathVariable Long bankDetailId){
         return ResponseEntity.ok(bankDetailService.getBankDetailsById(bankDetailId));
     }
 
 
+
     @PutMapping("/bank-detail/{bankDetailId}")
     @PreAuthorize("hasRole('Admin')")
-    public ResponseEntity<BankDetailResponse> updaeBankDetailById(@PathVariable Long bankDetailId,
-                                                                  @RequestBody BankDetailRequest bankDetailRequest){
+    public ResponseEntity<BankDetailResponseWithTodayTrasactionSummary> updaeBankDetailById(@PathVariable Long bankDetailId,
+                                                                                            @RequestBody BankDetailRequest bankDetailRequest){
         return ResponseEntity.ok(bankDetailService.updateBankDetailById(bankDetailId,bankDetailRequest));
     }
 
@@ -55,7 +57,14 @@ public class BankDetailController {
 
     @GetMapping("/get/all/bank-detail/with/today-transaction/summary")
     @PreAuthorize("hasRole('Admin')")
-    public ResponseEntity<List<BankDetailResponse>> getAllBankDetailWithTodayTransactionSummary(){
+    public ResponseEntity<List<BankDetailResponseWithTodayTrasactionSummary>> getAllBankDetailWithTodayTransactionSummary(){
         return ResponseEntity.ok(bankDetailService.getAllBankDetailWithTodayTransactionSummary());
+    }
+
+
+    @GetMapping("/get/bank-details/list")
+    @PreAuthorize("hasRole('Admin')")
+    public List<BankDetailResponse> gelAllBankDetailList(){
+        return bankDetailService.getAllBankDetails();
     }
 }
