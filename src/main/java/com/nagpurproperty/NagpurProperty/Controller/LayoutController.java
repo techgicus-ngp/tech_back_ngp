@@ -30,7 +30,7 @@ public class LayoutController {
     }
 
     @GetMapping("/show-layout")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
     ResponseEntity<List<Layout>> showlayout(){
         List<Layout> showlayout=layoutService.showLayout();
         return ResponseEntity.ok(showlayout);

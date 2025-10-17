@@ -71,7 +71,7 @@ public interface BankDetailsRepository extends JpaRepository<BankDetails,Long> {
             else 0 end) AS todayClosingAmount
             from nagpurpropp .bank_details b
             left join nagpurpropp.transaction t on b.bank_details_id = t.bank_id
-            group by 
+            group by
             b.bank_details_id,
             bank_name,
             b.account_number,
