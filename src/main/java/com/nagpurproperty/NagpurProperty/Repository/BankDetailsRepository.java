@@ -73,7 +73,7 @@ public interface BankDetailsRepository extends JpaRepository<BankDetails,Long> {
             left join nagpurpropp.transaction t on b.bank_details_id = t.bank_id
             group by
             b.bank_details_id,
-            bank_name,
+            b.bank_name,
             b.account_number,
             b.ifsc_code,
             b.branch_name,
