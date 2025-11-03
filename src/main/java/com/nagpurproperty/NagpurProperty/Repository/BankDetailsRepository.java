@@ -69,8 +69,8 @@ public interface BankDetailsRepository extends JpaRepository<BankDetails,Long> {
             when t.transaction_date <= :todayDate
             and t.transaction_type = 'DEBIT' then -amount
             else 0 end) AS todayClosingAmount
-            from nagpurpropp .bank_details b
-            left join nagpurpropp.transaction t on b.bank_details_id = t.bank_id
+            from bank_details b
+            left join transaction t on b.bank_details_id = t.bank_id
             group by
             b.bank_details_id,
             b.bank_name,
