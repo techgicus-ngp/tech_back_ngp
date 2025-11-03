@@ -408,6 +408,8 @@ import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.AddLeadLogReques
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.LeadResquestDto;
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.UpdateLeadLogRequestDto;
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.UpdateLeadRequestDto;
+import com.nagpurproperty.NagpurProperty.DTO.LeadDto.ResponseDto.LeadLogResponse;
+import com.nagpurproperty.NagpurProperty.DTO.LeadDto.ResponseDto.LeadResponse;
 import com.nagpurproperty.NagpurProperty.Entity.Lead;
 import com.nagpurproperty.NagpurProperty.Entity.LeadLog;
 import com.nagpurproperty.NagpurProperty.Entity.Project;
@@ -569,8 +571,22 @@ public class LeadService {
         return leadRespository.findAll();
     }
 
-    public Lead getLeadById(Long id) {
-        return leadRespository.findById(id).orElseThrow(()-> new EntityNotFoundException("lead Id is not found"+id));
+    public LeadResponse getLeadById(Long id) {
+        Lead lead = leadRespository.findById(id).orElseThrow(()-> new EntityNotFoundException("lead Id is not found"+id));
+
+        List<LeadLogResponse> leadLogResponses = lead.getLeadLogs()
+                .stream()
+                .map(leadLog -> {
+                    LeadLogResponse leadLogResponse = leadLogMapper.convertEntityToResponse(leadLog);
+                    leadLogResponse.setNextFollowUpDate(leadLog.getNextFollowUpDateTime().toLocalDate());
+                    leadLogResponse.setNextFollowUpTime(leadLog.getNextFollowUpDateTime().toLocalTime());
+                    return leadLogResponse;
+                }).toList();
+
+        LeadResponse leadResponse = leadMapper.convertEntityToResponse(lead);
+        leadResponse.setLeadLogResponses(leadLogResponses);
+        return leadResponse;
+
     }
 
 
@@ -665,13 +681,29 @@ public class LeadService {
     }
 
 
-    public List<Lead> getLeadsByUserIdAndUserRole(Long userId,LeadCreatorType userRole,Long projectId){
+    public List<LeadResponse> getLeadsByUserIdAndUserRole(Long userId, LeadCreatorType userRole, Long projectId){
 
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(()-> new ResourceNotFoundException("Project is not found with id : "+projectId));
 
         List<Lead> leads = leadRespository.findAllByCreatorIdAndCreatorTypeAndProject(userId,userRole,project);
-        return leads;
+
+        List<LeadResponse> leadResponses = leads.stream()
+                .map(lead -> {
+                    List<LeadLogResponse> leadLogResponses = lead.getLeadLogs()
+                            .stream()
+                            .map(leadLog -> {
+                                LeadLogResponse leadLogResponse = leadLogMapper.convertEntityToResponse(leadLog);
+                                leadLogResponse.setNextFollowUpDate(leadLog.getNextFollowUpDateTime().toLocalDate());
+                                leadLogResponse.setNextFollowUpTime(leadLog.getNextFollowUpDateTime().toLocalTime());
+                                return leadLogResponse;
+                            }).toList();
+                   LeadResponse leadResponse =  leadMapper.convertEntityToResponse(lead);
+                   leadResponse.setLeadLogResponses(leadLogResponses);
+                   return leadResponse;
+                }).toList();
+
+        return leadResponses;
     }
 
 

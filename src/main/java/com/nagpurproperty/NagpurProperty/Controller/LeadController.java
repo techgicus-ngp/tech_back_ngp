@@ -3,6 +3,7 @@ package com.nagpurproperty.NagpurProperty.Controller;
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.AddLeadLogRequest;
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.LeadResquestDto;
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.UpdateLeadRequestDto;
+import com.nagpurproperty.NagpurProperty.DTO.LeadDto.ResponseDto.LeadResponse;
 import com.nagpurproperty.NagpurProperty.Entity.Lead;
 import com.nagpurproperty.NagpurProperty.Entity.LeadLog;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.LeadCreatorType;
@@ -89,8 +90,8 @@ public class LeadController {
 
     @GetMapping("/AllLeadById/{id}")
     @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
-    public ResponseEntity<Lead> getLeadById(@PathVariable Long id){
-        Lead leadById= leadService.getLeadById(id);
+    public ResponseEntity<LeadResponse> getLeadById(@PathVariable Long id){
+        LeadResponse leadById= leadService.getLeadById(id);
         return ResponseEntity.ok(leadById);
     }
 
@@ -125,8 +126,8 @@ public class LeadController {
 
     @GetMapping("/get-all-lead/by/project/{projectId}/user/{userId}/and/{userRole}")
     @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
-    public ResponseEntity<List<Lead>> getLeadsByUserIdAndUserRole(@PathVariable Long projectId,@PathVariable Long userId,
-                                                                  @PathVariable LeadCreatorType userRole){
+    public ResponseEntity<List<LeadResponse>> getLeadsByUserIdAndUserRole(@PathVariable Long projectId, @PathVariable Long userId,
+                                                                          @PathVariable LeadCreatorType userRole){
         logger.info("project id : "+projectId);
         logger.info("user id : "+userId);
         logger.info("user role : "+userRole);
