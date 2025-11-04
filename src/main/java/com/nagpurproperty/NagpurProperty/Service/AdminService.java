@@ -488,7 +488,7 @@ public class AdminService {
     }
 
     public Engineer registerEngineer(EngineerDto dto) {
-        Long emailExists = engineerRepository.existsByUserEmailInUserRole(dto.getEmail());
+        int emailExists = engineerRepository.existsByUserEmailInUserRole(dto.getEmail());
         if (emailExists == 1) {
             throw new RuntimeException("Email already exists");
         }
