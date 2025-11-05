@@ -15,8 +15,6 @@ public class ProjectViseBookingSummaryRespond {
     private String address;
     private String city;
     private String state;
-
-
     private Double plotno;
     private String khNo;
     private String mouza;

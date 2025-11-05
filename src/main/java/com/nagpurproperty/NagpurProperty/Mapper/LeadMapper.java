@@ -3,6 +3,7 @@ package com.nagpurproperty.NagpurProperty.Mapper;
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.LeadResquestDto;
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.RequestDto.UpdateLeadRequestDto;
 import com.nagpurproperty.NagpurProperty.DTO.LeadDto.ResponseDto.LeadLogResponseDto;
+import com.nagpurproperty.NagpurProperty.DTO.LeadDto.ResponseDto.LeadResponse;
 import com.nagpurproperty.NagpurProperty.Entity.Lead;
 import com.nagpurproperty.NagpurProperty.Entity.LeadLog;
 import org.mapstruct.Mapper;
@@ -25,7 +26,9 @@ public interface LeadMapper {
 
     // Optional: mapping from dto to entity
     Lead toEntity(LeadResquestDto dto);
+
     // Convert log DTO to entity
 
+    LeadResponse convertEntityToResponse(Lead lead);
 
 }

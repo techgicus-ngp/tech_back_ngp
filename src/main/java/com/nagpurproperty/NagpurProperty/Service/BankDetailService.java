@@ -4,6 +4,7 @@ package com.nagpurproperty.NagpurProperty.Service;
 import com.nagpurproperty.NagpurProperty.DTO.BankDetailDto.BankDetailInterface;
 import com.nagpurproperty.NagpurProperty.DTO.BankDetailDto.BankDetailRequest;
 import com.nagpurproperty.NagpurProperty.DTO.BankDetailDto.BankDetailResponse;
+import com.nagpurproperty.NagpurProperty.DTO.BankDetailDto.BankDetailResponseWithTodayTrasactionSummary;
 import com.nagpurproperty.NagpurProperty.Entity.BankDetails;
 import com.nagpurproperty.NagpurProperty.Entity.Transaction;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.TransactionMode;
@@ -34,7 +35,7 @@ public class BankDetailService {
     }
 
     @Transactional
-    public BankDetailResponse addBankDetails(BankDetailRequest bankDetailRequest){
+    public BankDetailResponseWithTodayTrasactionSummary addBankDetails(BankDetailRequest bankDetailRequest){
         BankDetails bankDetails = bankDetailMapper.convertBankDetailRequestIntoBankDetails(bankDetailRequest);
 
         BankDetails saveBankDetail = bankDetailsRepository.save(bankDetails);
@@ -49,23 +50,23 @@ public class BankDetailService {
 
         transactionRepository.save(transaction);
 
-        BankDetailResponse bankDetailResponse = bankDetailMapper.convertBankDetailIntoBankDetailResponse(saveBankDetail);
+        BankDetailResponseWithTodayTrasactionSummary bankDetailResponseWithTodayTrasactionSummary = bankDetailMapper.convertBankDetailIntoBankDetailResponse(saveBankDetail);
 
-        return bankDetailResponse;
+        return bankDetailResponseWithTodayTrasactionSummary;
     }
 
 
-    public BankDetailResponse getBankDetailsById(Long bankDetailId){
+    public BankDetailResponseWithTodayTrasactionSummary getBankDetailsById(Long bankDetailId){
         BankDetails bankDetails = bankDetailsRepository.findById(bankDetailId)
                 .orElseThrow(()-> new ResourceNotFoundException("Bank detail not found with id : "+bankDetailId));
 
-        BankDetailResponse bankDetailResponse = bankDetailMapper.convertBankDetailIntoBankDetailResponse(bankDetails);
+        BankDetailResponseWithTodayTrasactionSummary bankDetailResponseWithTodayTrasactionSummary = bankDetailMapper.convertBankDetailIntoBankDetailResponse(bankDetails);
 
-        return bankDetailResponse;
+        return bankDetailResponseWithTodayTrasactionSummary;
     }
 
 
-    public BankDetailResponse updateBankDetailById(Long bankDetailId,BankDetailRequest bankDetailRequest){
+    public BankDetailResponseWithTodayTrasactionSummary updateBankDetailById(Long bankDetailId, BankDetailRequest bankDetailRequest){
         BankDetails bankDetails = bankDetailsRepository.findById(bankDetailId)
                 .orElseThrow(()-> new ResourceNotFoundException("Bank detail not found with id : "+bankDetailId));
 
@@ -77,9 +78,9 @@ public class BankDetailService {
 
             BankDetails saveBankDetail =  bankDetailsRepository.save(bankDetails);
 
-            BankDetailResponse bankDetailResponse = bankDetailMapper.convertBankDetailIntoBankDetailResponse(saveBankDetail);
+            BankDetailResponseWithTodayTrasactionSummary bankDetailResponseWithTodayTrasactionSummary = bankDetailMapper.convertBankDetailIntoBankDetailResponse(saveBankDetail);
 
-            return bankDetailResponse;
+            return bankDetailResponseWithTodayTrasactionSummary;
         }
 
         bankDetails.setBankName(bankDetailRequest.getBankName());
@@ -89,9 +90,9 @@ public class BankDetailService {
 
        BankDetails saveBankDetails =  bankDetailsRepository.save(bankDetails);
 
-       BankDetailResponse bankDetailResponse = bankDetailMapper.convertBankDetailIntoBankDetailResponse(saveBankDetails);
+       BankDetailResponseWithTodayTrasactionSummary bankDetailResponseWithTodayTrasactionSummary = bankDetailMapper.convertBankDetailIntoBankDetailResponse(saveBankDetails);
 
-       return bankDetailResponse;
+       return bankDetailResponseWithTodayTrasactionSummary;
     }
 
 
@@ -105,28 +106,37 @@ public class BankDetailService {
     }
 
 
-    public List<BankDetailResponse> getAllBankDetailWithTodayTransactionSummary(){
+    public List<BankDetailResponse> getAllBankDetails(){
+        List<BankDetails> bankDetailsList = bankDetailsRepository.findAll();
+
+        List<BankDetailResponse> bankDetailResponses = bankDetailMapper.convertEntityListToResponseList(bankDetailsList);
+
+        return bankDetailResponses;
+    }
+
+
+    public List<BankDetailResponseWithTodayTrasactionSummary> getAllBankDetailWithTodayTransactionSummary(){
         List< BankDetailInterface> bankDetailInterfaces = bankDetailsRepository
                 .findAllBankDetailWithTodayTransactionSummary(LocalDate.now());
 
 
-        List<BankDetailResponse> bankDetailResponses = bankDetailInterfaces.stream()
+        List<BankDetailResponseWithTodayTrasactionSummary> bankDetailResponsWithTodayTrasactionSummaries = bankDetailInterfaces.stream()
                 .map(bankDetailInterface -> {
-                    BankDetailResponse bankDetailResponse = new BankDetailResponse();
-                    bankDetailResponse.setBankDetailsId(bankDetailInterface.getBankDetailsId());
-                    bankDetailResponse.setBankName(bankDetailInterface.getBankName());
-                    bankDetailResponse.setAccountNumber(bankDetailInterface.getAccountNumber());
-                    bankDetailResponse.setIfscCode(bankDetailInterface.getIfscCode());
-                    bankDetailResponse.setBranchName(bankDetailInterface.getBranchName());
-                    bankDetailResponse.setCurrentBalance(bankDetailInterface.getCurrentBalance());
-                    bankDetailResponse.setTodayOpeningAmount(bankDetailInterface.getTodayOpeningAmount());
-                    bankDetailResponse.setTodayClosingAmount(bankDetailInterface.getTodayClosingAmount());
-                    bankDetailResponse.setTodaySendAmount(bankDetailInterface.getTodaySendAmount());
-                    bankDetailResponse.setTodayReceiveAmount(bankDetailInterface.getTodayReceiveAmount());
-                    return bankDetailResponse;
+                    BankDetailResponseWithTodayTrasactionSummary bankDetailResponseWithTodayTrasactionSummary = new BankDetailResponseWithTodayTrasactionSummary();
+                    bankDetailResponseWithTodayTrasactionSummary.setBankDetailsId(bankDetailInterface.getBankDetailsId());
+                    bankDetailResponseWithTodayTrasactionSummary.setBankName(bankDetailInterface.getBankName());
+                    bankDetailResponseWithTodayTrasactionSummary.setAccountNumber(bankDetailInterface.getAccountNumber());
+                    bankDetailResponseWithTodayTrasactionSummary.setIfscCode(bankDetailInterface.getIfscCode());
+                    bankDetailResponseWithTodayTrasactionSummary.setBranchName(bankDetailInterface.getBranchName());
+                    bankDetailResponseWithTodayTrasactionSummary.setCurrentBalance(bankDetailInterface.getCurrentBalance());
+                    bankDetailResponseWithTodayTrasactionSummary.setTodayOpeningAmount(bankDetailInterface.getTodayOpeningAmount());
+                    bankDetailResponseWithTodayTrasactionSummary.setTodayClosingAmount(bankDetailInterface.getTodayClosingAmount());
+                    bankDetailResponseWithTodayTrasactionSummary.setTodaySendAmount(bankDetailInterface.getTodaySendAmount());
+                    bankDetailResponseWithTodayTrasactionSummary.setTodayReceiveAmount(bankDetailInterface.getTodayReceiveAmount());
+                    return bankDetailResponseWithTodayTrasactionSummary;
                 }).toList();
 
-        return bankDetailResponses;
+        return bankDetailResponsWithTodayTrasactionSummaries;
 
     }
 }
