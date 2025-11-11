@@ -51,6 +51,8 @@ public class AdminService {
 
     @Autowired
     private EmployeeRegisterRepository employeeRegisterRepository;
+    @Autowired
+    private SuperEnginnerRepository superEnginnerRepository;
 
     private static final Logger logger = LoggerFactory.getLogger(AdminService.class);
 
@@ -98,6 +100,12 @@ public class AdminService {
             driverRole.setRoleDescription("Driver role");
             roleDao.save(driverRole);
         }
+        if(!roleDao.existsById("SuperEngineer")){
+            Role superEngineerRole=new Role();
+            superEngineerRole.setRoleName("SuperEngineer");
+            superEngineerRole.setRoleDescription("SuperEngineerr role");
+            roleDao.save(superEngineerRole);
+        }
     }
     public Admin registerAdmin(Admin admin) {
       Long userEmailexit=  adminDao.existsByUserEmailInUserRole(admin.getEmail());
@@ -115,7 +123,7 @@ public class AdminService {
     }
 
     public Driver registerDriver(Driver driver) {
-        Long userEmailexit=  driverRepository.existsByUserEmailInUserRole(driver.getEmail());
+        int userEmailexit=  driverRepository.existsByUserEmailInUserRole(driver.getEmail());
         if(userEmailexit==1){
             throw new RuntimeException("Email AllReady exit");
         }
@@ -134,7 +142,7 @@ public class AdminService {
     }
 
     public Accountant registerAccountant(Accountant accountant) {
-        Long userEmailexit= accountantRepository.existsByUserEmailInUserRole(accountant.getEmail());
+        int userEmailexit= accountantRepository.existsByUserEmailInUserRole(accountant.getEmail());
         if(userEmailexit==1){
             throw new RuntimeException("Email AllReady exit");
         }
@@ -529,4 +537,19 @@ public class AdminService {
     }
 
 
+    public SuperEnginner registerSuperEnginner(SuperEnginner superEnginner) {
+        int emailExists = superEnginnerRepository.existsByUserEmailInUserRole(superEnginner.getEmail());
+        if (emailExists == 1) {
+            throw new RuntimeException("Email already exists");
+        }
+
+        Role role = roleDao.findById("SuperEngineer").get();
+        Set<Role> userRoles = new HashSet<>();
+        userRoles.add(role);
+        superEnginner.setRole(userRoles);
+        superEnginner.setPassword(getEncodedPassword(superEnginner.getPassword()));
+        superEnginner.setGender(superEnginner.getGender());
+        superEnginnerRepository.save(superEnginner);
+        return superEnginner;
+    }
 }

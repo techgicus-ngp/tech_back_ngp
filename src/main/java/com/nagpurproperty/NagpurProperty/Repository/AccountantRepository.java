@@ -11,7 +11,8 @@ import java.util.Optional;
 public interface AccountantRepository extends JpaRepository<Accountant,Long> {
     Optional<Accountant> findByEmail(String email);
     Optional<Accountant> findByResetToken(String resetToken);
-    @Query(value = "SELECT COUNT(*) > 0 FROM USER_ROLE WHERE USER_ID = :email", nativeQuery = true)
-    Long existsByUserEmailInUserRole(@Param("email") String email);
+    @Query(value = "SELECT COUNT(*) FROM user_role WHERE user_id = :email", nativeQuery = true)
+    int existsByUserEmailInUserRole(@Param("email") String email);
+
 
 }
