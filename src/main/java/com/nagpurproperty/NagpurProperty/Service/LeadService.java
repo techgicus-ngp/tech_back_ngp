@@ -530,6 +530,7 @@ public class LeadService {
 
         LeadLog leadLogs = leadLogMapper.convertRequestToEntity(leadLogRequest);
         leadLogs.setLead(lead);
+        leadLogs.setNextFollowUpType(leadLogRequest.getFollowUpType());
 
         LocalDateTime nextFollowUpDateTime = leadLogRequest.getNextFollowUpDate().atTime(leadLogRequest.getNextFollowUpTime());
 
