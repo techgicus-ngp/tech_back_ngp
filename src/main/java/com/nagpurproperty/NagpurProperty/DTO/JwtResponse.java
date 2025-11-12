@@ -6,92 +6,99 @@ import com.nagpurproperty.NagpurProperty.Entity.*;
 
 public class JwtResponse {
 
-	private Admin admin;
-	private String jwtToken;
-	private Accountant accountant;
+    private Admin admin;
+    private String jwtToken;
+    private Accountant accountant;
     private EmployeeRegister employee;
-//	private Engineer engineer;
-
-	private EngineerLoginResponse engineerResponse;
-	private PartnerLoginResponse partner;
-	private Head head;
+    private EngineerLoginResponse engineerResponse;
+    private PartnerLoginResponse partner;
+    private Head head;
     private Driver driver;
+    private SuperEnginner superEnginner;
 
 
 
-	public JwtResponse(Admin admin, String jwtToken, Accountant accountant, EmployeeRegister employee, EngineerLoginResponse engineerResponse, PartnerLoginResponse partner, Head head,Driver driver) {
-		this.admin = admin;
-		this.jwtToken = jwtToken;
-		this.accountant = accountant;
-		this.employee = employee;
-		this.engineerResponse = engineerResponse;
-		this.partner = partner;
-		this.head = head;
-		this.driver=driver;
-	}
+    public JwtResponse(Admin admin, String jwtToken, Accountant accountant, EmployeeRegister employee, EngineerLoginResponse engineerResponse, PartnerLoginResponse partner, Head head,Driver driver,SuperEnginner superEnginner) {
+        this.admin = admin;
+        this.jwtToken = jwtToken;
+        this.accountant = accountant;
+        this.employee = employee;
+        this.engineerResponse = engineerResponse;
+        this.partner = partner;
+        this.head = head;
+        this.driver=driver;
+        this.superEnginner=superEnginner;
+    }
 
-	public Admin getAdmin() {
-		return admin;
-	}
+    public Admin getAdmin() {
+        return admin;
+    }
 
-	public void setAdmin(Admin admin) {
-		this.admin = admin;
-	}
+    public void setAdmin(Admin admin) {
+        this.admin = admin;
+    }
 
-	public String getJwtToken() {
-		return jwtToken;
-	}
+    public String getJwtToken() {
+        return jwtToken;
+    }
 
-	public void setJwtToken(String jwtToken) {
-		this.jwtToken = jwtToken;
-	}
+    public void setJwtToken(String jwtToken) {
+        this.jwtToken = jwtToken;
+    }
 
-	public Accountant getAccountant() {
-		return accountant;
-	}
+    public Accountant getAccountant() {
+        return accountant;
+    }
 
-	public void setAccountant(Accountant accountant) {
-		this.accountant = accountant;
-	}
+    public void setAccountant(Accountant accountant) {
+        this.accountant = accountant;
+    }
 
-	public EmployeeRegister getEmployee() {
-		return employee;
-	}
+    public EmployeeRegister getEmployee() {
+        return employee;
+    }
 
-	public void setEmployee(EmployeeRegister employee) {
-		this.employee = employee;
-	}
+    public void setEmployee(EmployeeRegister employee) {
+        this.employee = employee;
+    }
 
-	public PartnerLoginResponse getPartner() {
-		return partner;
-	}
+    public PartnerLoginResponse getPartner() {
+        return partner;
+    }
 
-	public void setPartner(PartnerLoginResponse partner) {
-		this.partner = partner;
-	}
+    public void setPartner(PartnerLoginResponse partner) {
+        this.partner = partner;
+    }
 
 
-	public EngineerLoginResponse getEngineerResponse() {
-		return engineerResponse;
-	}
+    public EngineerLoginResponse getEngineerResponse() {
+        return engineerResponse;
+    }
 
-	public void setEngineerResponse(EngineerLoginResponse engineerResponse) {
-		this.engineerResponse = engineerResponse;
-	}
+    public void setEngineerResponse(EngineerLoginResponse engineerResponse) {
+        this.engineerResponse = engineerResponse;
+    }
 
-	public Head getHead() {
-		return head;
-	}
+    public Head getHead() {
+        return head;
+    }
 
-	public void setHead(Head head) {
-		this.head = head;
-	}
+    public void setHead(Head head) {
+        this.head = head;
+    }
 
-	public Driver getDriver() {
-		return driver;
-	}
+    public Driver getDriver() {
+        return driver;
+    }
 
-	public void setDriver(Driver driver) {
-		this.driver = driver;
-	}
-}
+    public void setDriver(Driver driver) {
+        this.driver = driver;
+    }
+
+    public SuperEnginner getSuperEnginner() {
+        return superEnginner;
+    }
+
+    public void setSuperEnginner(SuperEnginner superEnginner) {
+        this.superEnginner = superEnginner;
+    } }
