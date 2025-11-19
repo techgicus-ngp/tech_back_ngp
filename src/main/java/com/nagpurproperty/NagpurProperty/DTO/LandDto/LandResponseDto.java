@@ -8,6 +8,7 @@ import com.nagpurproperty.NagpurProperty.DTO.PartnerDto.PartnerDto;
 import com.nagpurproperty.NagpurProperty.DTO.PartnerDto.PartnerResponseDto;
 import com.nagpurproperty.NagpurProperty.DTO.PurchaserDto.PurchaserRequestDto;
 import com.nagpurproperty.NagpurProperty.DTO.PurchaserDto.PurchaserResponseDto;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.LandFor;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.LandType;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -28,6 +29,7 @@ public class LandResponseDto {
 //    private Double soldAmount;
     private Double reamingAmount;
     private LandType landType;
+    private LandFor landFor;
     private AddressRequestDto address;
     private PurchaserResponseDto purchaser;
     private OwnerResponseDto owner;
@@ -155,5 +157,13 @@ public class LandResponseDto {
 
     public void setLandType(LandType landType) {
         this.landType = landType;
+    }
+
+    public LandFor getLandFor() {
+        return landFor;
+    }
+
+    public void setLandFor(LandFor landFor) {
+        this.landFor = landFor;
     }
 }

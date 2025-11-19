@@ -166,6 +166,7 @@ public class LandHepler {
         dto.setTotalAmount(land.getTotalAmount());
         dto.setReamingAmount(land.getReamingAmount());
         dto.setLandType(land.getLandType());
+        dto.setLandFor(land.getLandFor());
 
         dto.setAddress(convertToAddressDto(land.getAddress()));
         dto.setPurchaser(convertToPurchaserDto(land.getPurchaser()));

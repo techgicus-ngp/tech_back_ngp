@@ -62,6 +62,7 @@ public class PurchaseOrderService {
 
         PurchaseOrder po = new PurchaseOrder();
         po.setPoNumber(poNumber);
+        po.setPoName(request.getPoName());
         po.setSupplierName(request.getSupplierName());
         po.setSiteName(request.getSiteName());
         po.setTodayDate(today);
@@ -283,88 +284,188 @@ public class PurchaseOrderService {
         return orderItemRepository.save(item);
     }
 
-    public PurchaseOrder updatePurchaseOrder(Long id, PurchaseOrderRequest purchaseOrderRequest) {
-        PurchaseOrder purchaseOrder = purchaseOrderRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("PurchaseOrder not found with id " + id));
+//    public PurchaseOrder updatePurchaseOrder(Long id, PurchaseOrderRequest purchaseOrderRequest) {
+//        PurchaseOrder purchaseOrder = purchaseOrderRepository.findById(id)
+//                .orElseThrow(() -> new RuntimeException("PurchaseOrder not found with id " + id));
+//
+//        // Update basic fields
+//        purchaseOrder.setNote(purchaseOrderRequest.getNote());
+//        purchaseOrder.setExpectDate(purchaseOrderRequest.getExpectDate());
+//
+//        // Create case-insensitive maps for efficient lookups
+//        Map<String, OrderItem> existingItemMap = purchaseOrder.getOrderItems().stream()
+//                .collect(Collectors.toMap(
+//                        item -> item.getMaterialName().toLowerCase(),
+//                        Function.identity()
+//                ));
+//
+//        Map<String, OrderItemRequest> requestItemMap = purchaseOrderRequest.getOrderItems().stream()
+//                .collect(Collectors.toMap(
+//                        item -> item.getMaterialName().toLowerCase(),
+//                        Function.identity(),
+//                        (existing, duplicate) -> existing
+//                ));
+//
+//        Set<String> requestMaterialNames = requestItemMap.keySet();
+//
+//        // 1. Handle deletions
+//        List<OrderItem> itemsToRemove = new ArrayList<>();
+//        for (OrderItem existingItem : purchaseOrder.getOrderItems()) {
+//            String materialKey = existingItem.getMaterialName().toLowerCase();
+//            if (!requestMaterialNames.contains(materialKey)) {
+//                itemsToRemove.add(existingItem);
+//                updateSiteMaterialStock(
+//                        purchaseOrder.getSiteName(),
+//                        existingItem.getMaterialName(),
+//                        -existingItem.getOrderQty()  // Subtract deleted quantity
+//                );
+//            }
+//        }
+//        purchaseOrder.getOrderItems().removeAll(itemsToRemove);
+//
+//        // 2. Handle updates and additions
+//        for (OrderItemRequest requestItem : purchaseOrderRequest.getOrderItems()) {
+//            String materialName = requestItem.getMaterialName();
+//            String materialKey = materialName.toLowerCase();
+//
+//            if (existingItemMap.containsKey(materialKey)) {
+//                // Update existing item
+//                OrderItem existingOrderItem = existingItemMap.get(materialKey);
+//                int oldQty = existingOrderItem.getOrderQty();
+//
+//                int netChange = requestItem.getOrderQty() - oldQty;
+//
+//                existingOrderItem.setOrderQty(requestItem.getOrderQty());
+//                existingOrderItem.setUnitCost(requestItem.getUnitCost());
+//                existingOrderItem.setTotalCost(requestItem.getOrderQty() * requestItem.getUnitCost());
+//
+//                updateSiteMaterialStock(
+//                        purchaseOrder.getSiteName(),
+//                        materialName,
+//                        netChange
+//                );
+//            } else {
+//                // Add new item
+//                OrderItem newOrderItem = new OrderItem();
+//                newOrderItem.setMaterialName(materialName);
+//                newOrderItem.setOrderQty(requestItem.getOrderQty());
+//                newOrderItem.setUnitCost(requestItem.getUnitCost());
+//                newOrderItem.setTotalCost(requestItem.getOrderQty() * requestItem.getUnitCost());
+//                newOrderItem.setOrderItemStatus(OrderItemStatus.PENDING);
+//                newOrderItem.setPurchaseOrder(purchaseOrder);
+//
+//                purchaseOrder.getOrderItems().add(newOrderItem);
+//
+//                updateSiteMaterialStock(
+//                        purchaseOrder.getSiteName(),
+//                        materialName,
+//                        requestItem.getOrderQty()
+//                );
+//            }
+//        }
+//
+//        return purchaseOrderRepository.save(purchaseOrder);
+//    }
+@Transactional
+public PurchaseOrder updatePurchaseOrder(Long id, PurchaseOrderRequest purchaseOrderRequest) {
 
-        // Update basic fields
-        purchaseOrder.setNote(purchaseOrderRequest.getNote());
-        purchaseOrder.setExpectDate(purchaseOrderRequest.getExpectDate());
+    PurchaseOrder purchaseOrder = purchaseOrderRepository.findById(id)
+            .orElseThrow(() -> new RuntimeException("PurchaseOrder not found with id " + id));
 
-        // Create case-insensitive maps for efficient lookups
-        Map<String, OrderItem> existingItemMap = purchaseOrder.getOrderItems().stream()
-                .collect(Collectors.toMap(
-                        item -> item.getMaterialName().toLowerCase(),
-                        Function.identity()
-                ));
+    // Update main fields
+    purchaseOrder.setPoName(purchaseOrderRequest.getPoName());
+    purchaseOrder.setSupplierName(purchaseOrderRequest.getSupplierName());
+    purchaseOrder.setSiteName(purchaseOrderRequest.getSiteName());
+    purchaseOrder.setNote(purchaseOrderRequest.getNote());
+    purchaseOrder.setExpectDate(purchaseOrderRequest.getExpectDate());
 
-        Map<String, OrderItemRequest> requestItemMap = purchaseOrderRequest.getOrderItems().stream()
-                .collect(Collectors.toMap(
-                        item -> item.getMaterialName().toLowerCase(),
-                        Function.identity(),
-                        (existing, duplicate) -> existing
-                ));
+    // Convert existing items into a lookup map
+    Map<String, OrderItem> existingItemMap = purchaseOrder.getOrderItems().stream()
+            .collect(Collectors.toMap(
+                    item -> item.getMaterialName().toLowerCase(),
+                    Function.identity()
+            ));
 
-        Set<String> requestMaterialNames = requestItemMap.keySet();
+    // Convert incoming items into lookup map
+    Map<String, OrderItemRequest> requestItemMap = purchaseOrderRequest.getOrderItems().stream()
+            .collect(Collectors.toMap(
+                    item -> item.getMaterialName().toLowerCase(),
+                    Function.identity(),
+                    (a, b) -> a  // ignore duplicates
+            ));
 
-        // 1. Handle deletions
-        List<OrderItem> itemsToRemove = new ArrayList<>();
-        for (OrderItem existingItem : purchaseOrder.getOrderItems()) {
-            String materialKey = existingItem.getMaterialName().toLowerCase();
-            if (!requestMaterialNames.contains(materialKey)) {
-                itemsToRemove.add(existingItem);
-                updateSiteMaterialStock(
-                        purchaseOrder.getSiteName(),
-                        existingItem.getMaterialName(),
-                        -existingItem.getOrderQty()  // Subtract deleted quantity
-                );
-            }
+    Set<String> requestMaterialNames = requestItemMap.keySet();
+
+    // ⭐ 1. Handle deleted items
+    List<OrderItem> itemsToRemove = new ArrayList<>();
+    for (OrderItem existingItem : purchaseOrder.getOrderItems()) {
+
+        String key = existingItem.getMaterialName().toLowerCase();
+
+        if (!requestMaterialNames.contains(key)) {
+
+            itemsToRemove.add(existingItem);
+
+            // Adjust stock: subtract removed qty
+            updateSiteMaterialStock(
+                    purchaseOrder.getSiteName(),
+                    existingItem.getMaterialName(),
+                    -existingItem.getOrderQty()
+            );
         }
-        purchaseOrder.getOrderItems().removeAll(itemsToRemove);
-
-        // 2. Handle updates and additions
-        for (OrderItemRequest requestItem : purchaseOrderRequest.getOrderItems()) {
-            String materialName = requestItem.getMaterialName();
-            String materialKey = materialName.toLowerCase();
-
-            if (existingItemMap.containsKey(materialKey)) {
-                // Update existing item
-                OrderItem existingOrderItem = existingItemMap.get(materialKey);
-                int oldQty = existingOrderItem.getOrderQty();
-
-                int netChange = requestItem.getOrderQty() - oldQty;
-
-                existingOrderItem.setOrderQty(requestItem.getOrderQty());
-                existingOrderItem.setUnitCost(requestItem.getUnitCost());
-                existingOrderItem.setTotalCost(requestItem.getOrderQty() * requestItem.getUnitCost());
-
-                updateSiteMaterialStock(
-                        purchaseOrder.getSiteName(),
-                        materialName,
-                        netChange
-                );
-            } else {
-                // Add new item
-                OrderItem newOrderItem = new OrderItem();
-                newOrderItem.setMaterialName(materialName);
-                newOrderItem.setOrderQty(requestItem.getOrderQty());
-                newOrderItem.setUnitCost(requestItem.getUnitCost());
-                newOrderItem.setTotalCost(requestItem.getOrderQty() * requestItem.getUnitCost());
-                newOrderItem.setOrderItemStatus(OrderItemStatus.PENDING);
-                newOrderItem.setPurchaseOrder(purchaseOrder);
-
-                purchaseOrder.getOrderItems().add(newOrderItem);
-
-                updateSiteMaterialStock(
-                        purchaseOrder.getSiteName(),
-                        materialName,
-                        requestItem.getOrderQty()
-                );
-            }
-        }
-
-        return purchaseOrderRepository.save(purchaseOrder);
     }
+
+    purchaseOrder.getOrderItems().removeAll(itemsToRemove);
+
+    // ⭐ 2. Handle updates + additions
+    for (OrderItemRequest requestItem : purchaseOrderRequest.getOrderItems()) {
+
+        String material = requestItem.getMaterialName();
+        String key = material.toLowerCase();
+
+        if (existingItemMap.containsKey(key)) {
+            // UPDATE EXISTING
+
+            OrderItem existing = existingItemMap.get(key);
+            int oldQty = existing.getOrderQty();
+            int newQty = requestItem.getOrderQty();
+            int difference = newQty - oldQty;
+
+            existing.setOrderQty(newQty);
+            existing.setUnitCost(requestItem.getUnitCost());
+            existing.setTotalCost(newQty * requestItem.getUnitCost());
+
+            // Stock update
+            updateSiteMaterialStock(
+                    purchaseOrder.getSiteName(),
+                    material,
+                    difference
+            );
+
+        } else {
+            // ADD NEW ITEM
+
+            OrderItem newItem = new OrderItem();
+            newItem.setMaterialName(material);
+            newItem.setOrderQty(requestItem.getOrderQty());
+            newItem.setUnitCost(requestItem.getUnitCost());
+            newItem.setTotalCost(requestItem.getOrderQty() * requestItem.getUnitCost());
+            newItem.setOrderItemStatus(OrderItemStatus.PENDING);
+            newItem.setPurchaseOrder(purchaseOrder);
+
+            purchaseOrder.getOrderItems().add(newItem);
+
+            updateSiteMaterialStock(
+                    purchaseOrder.getSiteName(),
+                    material,
+                    requestItem.getOrderQty()
+            );
+        }
+    }
+
+    return purchaseOrderRepository.save(purchaseOrder);
+}
+
 
     private void updateSiteMaterialStock(String siteName, String materialName, int quantityChange) {
         // Case-insensitive search for matching stock

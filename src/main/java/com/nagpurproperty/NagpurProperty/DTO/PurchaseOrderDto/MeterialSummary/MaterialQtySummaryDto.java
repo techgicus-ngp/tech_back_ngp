@@ -2,11 +2,12 @@ package com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.MeterialSummary;
 
 public class MaterialQtySummaryDto {
     private String materialName;
-    private int totalReceivedQty;
+    //  private int totalReceivedQty;
+    private int remainingQty;
 
-    public MaterialQtySummaryDto(String materialName, int totalReceivedQty) {
+    public MaterialQtySummaryDto(String materialName, int remainingQty) {
         this.materialName = materialName;
-        this.totalReceivedQty = totalReceivedQty;
+        this.remainingQty = remainingQty;
     }
 
     public String getMaterialName() {
@@ -17,11 +18,11 @@ public class MaterialQtySummaryDto {
         this.materialName = materialName;
     }
 
-    public int getTotalReceivedQty() {
-        return totalReceivedQty;
+    public int getRemainingQty() {
+        return remainingQty;
     }
 
-    public void setTotalReceivedQty(int totalReceivedQty) {
-        this.totalReceivedQty = totalReceivedQty;
+    public void setRemainingQty(int remainingQty) {
+        this.remainingQty = remainingQty;
     }
 }

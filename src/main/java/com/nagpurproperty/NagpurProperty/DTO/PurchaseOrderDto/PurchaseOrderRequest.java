@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 public class PurchaseOrderRequest {
+    private String poName;
     private String supplierName;
     private String siteName;
     private LocalDate expectDate;
@@ -11,6 +12,14 @@ public class PurchaseOrderRequest {
     private List<OrderItemRequest> orderItems;
     // Getters and setters
 
+
+    public String getPoName() {
+        return poName;
+    }
+
+    public void setPoName(String poName) {
+        this.poName = poName;
+    }
 
     public String getSupplierName() {
         return supplierName;
