@@ -14,6 +14,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -83,51 +84,7 @@ public class OfficeExpensesService {
         officeExpensesRepository.deleteById(id);
     }
 
-//    public DashboardResponse getDashboard() {
-//        List<OfficeExpenses> expenses = officeExpensesRepository.findAll();
-//        List<AmountReceived> received = amountReceivedRepository.findAll();
-//
-//        double totalAmount = received.stream()
-//                .mapToDouble(r -> r.getAmountReceived() != null ? r.getAmountReceived() : 0.0)
-//                .sum();
-//
-//        double usedAmount = expenses.stream()
-//                .mapToDouble(e -> e.getAmount() != null ? e.getAmount() : 0.0)
-//                .sum();
-//
-//        double balance = totalAmount - usedAmount;
-//
-//        // Convert AmountReceived -> DTO
-//        List<AmountReceivedDTO> receivedDTOs = received.stream().map(r -> {
-//            AmountReceivedDTO dto = new AmountReceivedDTO();
-//            dto.setId(r.getId());
-//            dto.setRemark(r.getRemark());
-//            dto.setAmountReceived(r.getAmountReceived());
-//            dto.setDate(r.getDate());
-//            return dto;
-//        }).toList();
-//
-//        // Convert OfficeExpenses -> DTO
-//        List<OfficeExpensesDTO> expensesDTOs = expenses.stream().map(e -> {
-//            OfficeExpensesDTO dto = new OfficeExpensesDTO();
-//            dto.setId(e.getId());
-//            dto.setDate(e.getDate().toString()); // LocalDate -> String
-//            dto.setReciverName(e.getReciverName());
-//            dto.setGiverName(e.getGiverName());
-//            dto.setAmount(e.getAmount());
-//            dto.setRemark(e.getRemark());
-//            return dto;
-//        }).toList();
-//
-//        DashboardResponse response = new DashboardResponse();
-//        response.setTotalAmount(totalAmount);
-//        response.setUsedAmount(usedAmount);
-//        response.setBalanceAmount(balance);
-//        response.setAmountReceived(receivedDTOs);
-//        response.setOfficeExpenses(expensesDTOs);
-//
-//        return response;
-//    }
+
 
 
     public DashboardResponse getDashboard() {
@@ -155,7 +112,7 @@ public class OfficeExpensesService {
             dto.setDate(r.getDate());
          //   dto.setStatus(r.getStatus());
             return dto;
-        }).toList();
+        }).sorted(Comparator.comparing(AmountReceivedDTO::getDate).reversed()).toList();
 
         // Convert OfficeExpenses -> DTO
         List<OfficeExpensesDTO> expensesDTOs = expenses.stream().map(e -> {
@@ -167,7 +124,7 @@ public class OfficeExpensesService {
             dto.setAmount(e.getAmount());
             dto.setRemark(e.getRemark());
             return dto;
-        }).toList();
+        }).sorted(Comparator.comparing(OfficeExpensesDTO::getDate).reversed()).toList();
 
         DashboardResponse response = new DashboardResponse();
         response.setTotalAmount(totalAmount);
@@ -180,13 +137,6 @@ public class OfficeExpensesService {
     }
 
 
-//    public AmountReceived addReciveAmount(AmountReceivedDTO amountReceivedDTO) {
-//        AmountReceived amountReceived= new AmountReceived();
-//        amountReceived.setRemark(amountReceivedDTO.getRemark());
-//        amountReceived.setAmountReceived(amountReceivedDTO.getAmountReceived());
-//        amountReceived.setDate(amountReceivedDTO.getDate());
-//        return amountReceivedRepository.save(amountReceived);
-//    }
 
     public AmountReceived addReciveAmount(AmountReceivedDTO amountReceivedDTO) {
         AmountReceived amountReceived = new AmountReceived();
