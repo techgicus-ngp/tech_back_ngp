@@ -1,7 +1,9 @@
 package com.nagpurproperty.NagpurProperty.quartz;
 
+import com.google.firebase.messaging.FirebaseMessagingException;
 import com.nagpurproperty.NagpurProperty.Entity.*;
 import com.nagpurproperty.NagpurProperty.Repository.*;
+import com.nagpurproperty.NagpurProperty.Service.FirebaseMessagingService;
 import com.nagpurproperty.NagpurProperty.Service.NotificationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.EnableScheduling;
@@ -33,8 +35,15 @@ public class EmiNotificationScheduler {
     @Autowired
     private EMINotificationService taskNotificationService;
 
+    @Autowired
+    private DeviceTokenRepository deviceTokenRepository;
+
+    @Autowired
+    private FirebaseMessagingService firebaseMessagingService;
+
     @Scheduled(cron = "0 0 9 * * *")  // everyday at 09:00 AM
-    public void sendEmiReminder() {
+      //@Scheduled(cron = "0 24 14 * * *")
+    public void sendEmiReminder() throws FirebaseMessagingException {
 
         List<MachineEmi> emiList = machineEmiRepository.findAll();
         LocalDate today = LocalDate.now();
@@ -61,16 +70,31 @@ public class EmiNotificationScheduler {
         }
     }
 
-    private <T> void notifyUsers(List<T> users, String role, String message) {
+    private <T> void notifyUsers(List<T> users, String role, String message) throws FirebaseMessagingException {
         for (T user : users) {
             Long userId = null;
 
             if (user instanceof SuperEnginner) {
                 userId = ((SuperEnginner) user).getId();
+             List<DeviceToken> deviceTokens =   deviceTokenRepository.findByOwnerIdAndOwnerType(userId,role);
+             for (DeviceToken deviceToken1 : deviceTokens){
+                 firebaseMessagingService.sendNotification(deviceToken1.getFcmToken(),"EMI Reminder",
+                         message);
+             }
             } else if (user instanceof Admin) {
                 userId = ((Admin) user).getId();
+                List<DeviceToken> deviceTokens =   deviceTokenRepository.findByOwnerIdAndOwnerType(userId,role);
+                for (DeviceToken deviceToken1 : deviceTokens){
+                    firebaseMessagingService.sendNotification(deviceToken1.getFcmToken(),"EMI Reminder",
+                            message);
+                }
             } else if (user instanceof Head) {
                 userId = ((Head) user).getHeadId();
+                List<DeviceToken> deviceTokens =   deviceTokenRepository.findByOwnerIdAndOwnerType(userId,role);
+                for (DeviceToken deviceToken1 : deviceTokens){
+                    firebaseMessagingService.sendNotification(deviceToken1.getFcmToken(),"EMI Reminder",
+                            message);
+                }
             }
 
             if (userId != null) {

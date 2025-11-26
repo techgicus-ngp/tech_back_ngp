@@ -1,7 +1,9 @@
 package com.nagpurproperty.NagpurProperty.quartz;
 
+import com.google.firebase.messaging.FirebaseMessagingException;
 import com.nagpurproperty.NagpurProperty.Entity.Notification;
 import com.nagpurproperty.NagpurProperty.Repository.NotificationRepository;
+import com.nagpurproperty.NagpurProperty.Service.FirebaseMessagingService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -11,12 +13,17 @@ public class EMINotificationService {
     @Autowired
     private NotificationRepository notificationRepository;
 
+    @Autowired
+    private FirebaseMessagingService firebaseMessagingService;
+
 
     public void sendNotificationToUser(Long userId,
                                        String role,
                                        String title,
                                        String message,
                                        LocalDateTime dateTime) {
+
+
 
         Notification notification = new Notification();
 
