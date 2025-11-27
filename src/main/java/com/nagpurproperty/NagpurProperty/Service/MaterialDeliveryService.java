@@ -152,70 +152,7 @@ public class MaterialDeliveryService {
         return "Stock usage recorded and remark saved.";
     }
 
-//    public ResponseEntity<String> useStock(UseItemRequest request) {
-//        Optional<SiteMaterialStock> optionalStock = siteMaterialStockRepository
-//                .findBySiteNameAndMaterialName(request.getSiteName(), request.getMaterialName());
-//
-//        if (optionalStock.isEmpty()) {
-//            return ResponseEntity.badRequest().body("No stock found for site and material.");
-//        }
-//
-//        SiteMaterialStock stock = optionalStock.get();
-//
-//        int totalReceivedQty = Optional.ofNullable(stock.getTotalReceivedQty()).orElse(0);
-//        int usedQty = request.getUsedQty();
-//
-//        if (usedQty > totalReceivedQty) {
-//            return ResponseEntity.badRequest().body("Insufficient stock available.");
-//        }
-//
-//        int currentUsed = Optional.ofNullable(stock.getUsedQty()).orElse(0);
-//        stock.setUsedQty(currentUsed + usedQty);
-//
-//        stock.setTotalReceivedQty(totalReceivedQty - usedQty);
-//     //  stock.setRemainingQty(stock.getTotalReceivedQty() - stock.getUsedQty());
-//
-//        siteMaterialStockRepository.save(stock);
-//
-//        return ResponseEntity.ok("Stock usage recorded and totalReceivedQty updated.");
-//    }
 
-
-    // payal code
-//    public ResponseEntity<String> useStock( UseItemRequest request) {
-//        // Fetch item by material name
-//        List<OrderItem> items = orderItemRepo.findByMaterialNameAndPurchaseOrder_SiteName(request.getMaterialName(), request.getSiteName());
-//
-//        List<SiteStockUsage> siteStockUsages = siteStockUsageRepository.findBySiteNameAndMaterialName(request.getSiteName(),request.getMaterialName());
-//
-//        int totalItemUsages = 0;
-//
-//        int totalAvailableItemForUsages = 0;
-//
-//            for (OrderItem orderItem : items) {
-//                totalAvailableItemForUsages = orderItem.getRecivedQty() + totalAvailableItemForUsages;
-//            }
-//
-//            if (!siteStockUsages.isEmpty() || siteStockUsages != null) {
-//                for (SiteStockUsage siteStockUsage : siteStockUsages) {
-//                    totalItemUsages = siteStockUsage.getUsedQty() + totalItemUsages;
-//                }
-//            }
-//
-//            totalAvailableItemForUsages = totalAvailableItemForUsages - totalItemUsages;
-//
-//            if (totalAvailableItemForUsages < request.getUsedQty()) {
-//                throw new RuntimeException("Request quatity is not avalable you only have this " + totalAvailableItemForUsages + " quantity.");
-//            }
-//
-//            SiteStockUsage siteStockUsage = new SiteStockUsage();
-//            siteStockUsage.setSiteName(request.getSiteName());
-//            siteStockUsage.setMaterialName(request.getMaterialName());
-//            siteStockUsage.setUsedQty(request.getUsedQty());
-//            siteStockUsage.setUsedDate(LocalDate.now());
-//            siteStockUsageRepository.save(siteStockUsage);
-//            return ResponseEntity.ok("Stock used successfully");
-//    }
     public List<SiteMaterialSummaryDto> getSiteMaterialSummary(String siteName) {
         List<OrderItem> items = orderItemRepo.findDeliveredItemsBySiteName(siteName);
         Map<String, SiteMaterialSummaryDto> materialSummaryMap = new HashMap<>();
@@ -241,79 +178,6 @@ public class MaterialDeliveryService {
         return new ArrayList<>(materialSummaryMap.values());
     }
 
-
-
-//    public List<SiteMaterialSummaryDto> getSiteMaterialSummary(String siteName) {
-//        List<OrderItem> items = orderItemRepo.findDeliveredItemsBySiteName(siteName);
-//        Map<String, SiteMaterialSummaryDto> materialSummaryMap = new HashMap<>();
-//
-//        for (OrderItem item : items) {
-//            String materialName = item.getMaterialName();
-//
-//            SiteMaterialSummaryDto dto = materialSummaryMap.getOrDefault(materialName, new SiteMaterialSummaryDto());
-//            dto.setSiteName(siteName);
-//            dto.setMaterialName(materialName);
-//            dto.setOrderQty(dto.getOrderQty() + item.getOrderQty());
-//            dto.setRecivedQty(dto.getRecivedQty() + item.getRecivedQty());
-//            dto.setReamingQty(dto.getReamingQty() + item.getReamingQty()); // temp, we'll recalc below
-//            materialSummaryMap.put(materialName, dto);
-//        }
-//
-//        for (SiteMaterialSummaryDto dto : materialSummaryMap.values()) {
-//            String material = dto.getMaterialName();
-//
-//            int usedQty = siteStockUsageRepository.getTotalUsedQtyBySiteAndMaterial(siteName, material) != null
-//                    ? siteStockUsageRepository.getTotalUsedQtyBySiteAndMaterial(siteName, material)
-//                    : 0;
-//
-//            int transferredQty = siteStockTransferRepository.getTransferredQtyFromSite(siteName, material) != null
-//                    ? siteStockTransferRepository.getTransferredQtyFromSite(siteName, material)
-//                    : 0;
-//
-//            dto.setUsedQty(usedQty);
-//            dto.setReamingQty(dto.getRecivedQty() - usedQty - transferredQty);
-//        }
-//
-//        return new ArrayList<>(materialSummaryMap.values());
-//    }
-
-//    public List<MaterialSummaryDtos> getSimpleMaterialSummary() {
-//        List<OrderItem> items = orderItemRepo.findByOrderItemStatusIn(
-//                List.of(OrderItemStatus.DELIVERED, OrderItemStatus.IN_PROGRESS));
-//
-//        Map<String, MaterialSummaryDtos> materialMap = new HashMap<>();
-//
-//        for (OrderItem item : items) {
-//            String materialName = item.getMaterialName();
-//            int receivedQty = item.getRecivedQty(); // <-- replaced here
-//
-//            // Get or create DTO
-//            MaterialSummaryDtos dto = materialMap.getOrDefault(materialName, new MaterialSummaryDtos());
-//            dto.setMaterialName(materialName);
-//
-//            // Accumulate total received quantity
-//            int totalReceivedQty = dto.getTotalOrderQty() != null
-//                    ? Integer.parseInt(dto.getTotalOrderQty()) + receivedQty
-//                    : receivedQty;
-//
-//            dto.setTotalOrderQty(String.valueOf(totalReceivedQty)); // Label stays same, value changes
-//
-//            // Add site distribution (receivedQty per site)
-//            List<SiteDistributionDto> siteList = dto.getSiteDistribution() != null
-//                    ? dto.getSiteDistribution()
-//                    : new ArrayList<>();
-//
-//            SiteDistributionDto siteDto = new SiteDistributionDto();
-//            siteDto.setSiteName(item.getPurchaseOrder().getSiteName());
-//            siteDto.setQuantity(String.valueOf(receivedQty)); // <-- replaced here
-//            siteList.add(siteDto);
-//
-//            dto.setSiteDistribution(siteList);
-//            materialMap.put(materialName, dto);
-//        }
-//
-//        return new ArrayList<>(materialMap.values());
-//    }
 
 
     public List<SiteMaterialSummaryDto> getSiteMaterialSummarySiteNameOrMaterialName(String siteName, String materialNameFilter) {
@@ -397,44 +261,6 @@ public class MaterialDeliveryService {
     }
 
 
-//    @Transactional
-//    public void updateDeliveryLog(Long logId, DeliveryRequestDto dto) {
-//        MaterialDeliveryLog log = deliveryLogRepo.findById(logId)
-//                .orElseThrow(() -> new RuntimeException("Delivery log not found"));
-//
-//        OrderItem item = log.getOrderItem();
-//
-//        // Revert the previous delivery qty
-//        int previousDeliveredQty = log.getDeliveredQty();
-//        int currentReceivedQty = item.getRecivedQty();
-//
-//        // Calculate remaining after removing old and adding new
-//        int updatedReceivedQty = currentReceivedQty - previousDeliveredQty + dto.getDeliveredQty();
-//
-//        if (updatedReceivedQty > item.getOrderQty()) {
-//            throw new RuntimeException("Updated delivery exceeds total ordered quantity.");
-//        }
-//
-//        item.setRecivedQty(updatedReceivedQty);
-//        item.setReamingQty(item.getOrderQty() - updatedReceivedQty);
-//
-//        if (updatedReceivedQty == 0) {
-//            item.setOrderItemStatus(OrderItemStatus.PENDING);
-//        } else if (updatedReceivedQty == item.getOrderQty()) {
-//            item.setOrderItemStatus(OrderItemStatus.DELIVERED);
-//        } else {
-//            item.setOrderItemStatus(OrderItemStatus.IN_PROGRESS);
-//        }
-//
-//        // Update the log
-//        log.setDeliveredQty(dto.getDeliveredQty());
-//        log.setVehicleNo(dto.getVehicleNo());
-//        log.setDeliveredDate(LocalDate.now());
-//        log.setDeliveredTime(LocalTime.now());
-//
-//        deliveryLogRepo.save(log);
-//        orderItemRepo.save(item);
-//    }
 
     @Transactional
     public void updateDeliveryLog(Long logId, DeliveryRequestDto dto) {

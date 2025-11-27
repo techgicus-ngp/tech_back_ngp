@@ -1,6 +1,7 @@
 package com.nagpurproperty.NagpurProperty.Entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.LandFor;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.LandType;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Cache;
@@ -51,6 +52,8 @@ public class Land implements Serializable {
     @Enumerated(EnumType.STRING)
     private LandType landType;
 
+    @Enumerated(EnumType.STRING)
+    private LandFor landFor;
 
     @JsonIgnoreProperties(value = { "land" }, allowSetters = true)
     @OneToOne(cascade = CascadeType.ALL)
@@ -182,6 +185,14 @@ public class Land implements Serializable {
 
     public void setLandType(LandType landType) {
         this.landType = landType;
+    }
+
+    public LandFor getLandFor() {
+        return landFor;
+    }
+
+    public void setLandFor(LandFor landFor) {
+        this.landFor = landFor;
     }
 
     public Address getAddress() {
