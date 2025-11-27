@@ -19,7 +19,6 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api")
-@PreAuthorize("hasAnyRole('Admin','Head')")
 public class TaskController {
 
     private TaskService taskService;

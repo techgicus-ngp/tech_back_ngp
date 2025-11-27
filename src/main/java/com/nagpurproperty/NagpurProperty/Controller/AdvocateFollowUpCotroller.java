@@ -1,0 +1,118 @@
+package com.nagpurproperty.NagpurProperty.Controller;
+
+
+import com.nagpurproperty.NagpurProperty.DTO.AdvocateAssignmentFollowUpDto.*;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.WorkStatus;
+import com.nagpurproperty.NagpurProperty.Security.MyUserDetails;
+import com.nagpurproperty.NagpurProperty.Service.AdvocateFollowUpService;
+import io.swagger.v3.oas.annotations.Operation;
+import jakarta.validation.Valid;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.*;
+
+import java.time.LocalDate;
+
+@RestController
+@RequestMapping("/api")
+public class AdvocateFollowUpCotroller {
+
+    private AdvocateFollowUpService advocateFollowUpService;
+
+    @Autowired
+    public AdvocateFollowUpCotroller(AdvocateFollowUpService advocateFollowUpService) {
+        this.advocateFollowUpService = advocateFollowUpService;
+    }
+
+
+    @Operation(summary = "add follow-up in the assignment")
+    @PostMapping("/advocate-assignment/{assignmentId}/add/follow-up")
+    @PreAuthorize("hasAnyRole('Admin','Employee')")
+    public ResponseEntity<AdvocateFollowUpResponse> addFollowUp(@PathVariable Long assignmentId, @Valid @RequestBody AdvocateFollowUpRequest advocateFollowUpRequest,
+                                                                Authentication authentication){
+        MyUserDetails userDetails = (MyUserDetails) authentication.getPrincipal();
+        Long currentUserId = userDetails.getId();
+        return ResponseEntity.status(HttpStatus.CREATED).body(advocateFollowUpService.addFollowUp(assignmentId,advocateFollowUpRequest,currentUserId));
+    }
+
+
+    @Operation(summary = "get assignment follow-up list")
+    @GetMapping("/advocate-assignment/{assignmentId}/follow-up/list")
+    @PreAuthorize("hasAnyRole('Admin','Employee')")
+    public Page<AdvocateFollowUpResponse> getFollowUpListByAssignmentId(@PathVariable Long assignmentId,
+                                                                        @RequestParam(defaultValue = "0") int page,
+                                                                        @RequestParam(defaultValue = "10") int size){
+        return advocateFollowUpService.getFollowUpListByAssignment(assignmentId,page,size);
+    }
+
+
+    @Operation(summary = "get follow-up by id")
+    @GetMapping("/follow-up/{followUpId}")
+    @PreAuthorize("hasAnyRole('Admin','Employee')")
+    public AdvocateFollowUpResponse getFollowUpById(@PathVariable Long followUpId){
+        return advocateFollowUpService.getFollowUpById(followUpId);
+    }
+
+
+    @Operation(summary = "update follow-up by id")
+    @PutMapping("/follow-up/{followUpId}")
+    @PreAuthorize("hasRole('Admin')")
+    public AdvocateFollowUpResponse updateFollowUpById(@PathVariable Long followUpId,@Valid @RequestBody AdvocateFollowUpRequest followUpRequest){
+        return advocateFollowUpService.updateFollowUpById(followUpId,followUpRequest);
+    }
+
+
+    @Operation(summary = "delete follow-up by id")
+    @DeleteMapping("/follow-up/{followUpId}")
+    @PreAuthorize("hasRole('Admin')")
+    public ResponseEntity<String> deleteFollowUpById(@PathVariable Long followUpId){
+        return ResponseEntity.ok(advocateFollowUpService.deleteFollowUpById(followUpId));
+    }
+
+
+    @Operation(summary = "get upcoming follow list")
+    @GetMapping("/upcoming-follow-ups")
+    @PreAuthorize("hasAnyRole('Admin','Employee')")
+    public ResponseEntity<Page<UpcomingFollowUpResponse>> getUpcomingFollowUps(
+            @RequestParam(required = false,defaultValue = "TODAY") String period,
+            @RequestParam(required = false) Long employeeId,
+            @RequestParam(required = false) Long advocateId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate toDate,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size){
+        return ResponseEntity.ok(advocateFollowUpService.getUpcomingFollowUps(period,employeeId,advocateId,toDate,page,size));
+    }
+
+
+    @Operation(summary = "get past follow up list")
+    @GetMapping("/past-follow-ups")
+    @PreAuthorize("hasAnyRole('Admin','Employee')")
+    public ResponseEntity<Page<PastFollowUpResponse>> getPastFollowUps(
+            @RequestParam(required = false,defaultValue = "TODAY") String period,
+            @RequestParam(required = false) Long employeeId,
+            @RequestParam(required = false) Long advocateId,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate fromDate,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+            LocalDate toDate,
+            @RequestParam(required = false)WorkStatus status,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size){
+        return ResponseEntity.ok(advocateFollowUpService.getPastFollowUps(period,employeeId,advocateId,fromDate,toDate,page,size,status));
+    }
+
+
+
+//    @PatchMapping("/transfer-follow-up")
+//    @PreAuthorize("hasRole('Admin')")
+//    public void transferFollowUps(@RequestBody FollowUpTransferRequest request){
+//         advocateFollowUpService.transferFollowUps(request);
+//    }
+
+}

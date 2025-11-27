@@ -16,7 +16,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api")
-@PreAuthorize("hasRole('Admin')")
 public class FuelLogController {
     private final FuelLogService fuelLogService;
     @Autowired
@@ -33,6 +32,7 @@ public class FuelLogController {
 //        }
 
     @PostMapping(value = "/add", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('Admin')")
     public FuelLog addFuelLog(
             @RequestPart("fuelLog") FuelLog fuelLog,
             @RequestPart(value = "odometerReadingImage", required = false) MultipartFile odometerImage,
@@ -54,17 +54,20 @@ public class FuelLogController {
 
     // 📜 Get All Logs for a Vehicle
     @GetMapping("/logs/{vehicleId}")
+    @PreAuthorize("hasRole('Admin')")
     public List<FuelLogResponseDto> getLogs(@PathVariable Long vehicleId) {
         return fuelLogService.getLogsByVehicle(vehicleId);
     }
     // 📊 Get Average Fuel Consumption (Mileage)
     @GetMapping("/average/{vehicleId}")
+    @PreAuthorize("hasRole('Admin')")
     public Double getAverage(@PathVariable Long vehicleId) {
         return fuelLogService.calculateAverage(vehicleId);
     }
 
 
     @GetMapping("/average/history/{vehicleId}")
+    @PreAuthorize("hasRole('Admin')")
     public List<AverageHistoryDTO> getAverageHistory(@PathVariable Long vehicleId) {
         return fuelLogService.getAverageHistory(vehicleId);
     }

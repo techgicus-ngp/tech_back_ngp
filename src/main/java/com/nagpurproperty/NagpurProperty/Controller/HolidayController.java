@@ -13,7 +13,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api")
-@PreAuthorize("hasAnyRole('Admin','Head')")
 public class HolidayController {
 
        private HolidayService holidayService;
@@ -26,24 +25,28 @@ public class HolidayController {
 
 
     @PostMapping("/add-holiday")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public ResponseEntity<HolidayResponse> addHoliday(@RequestBody HolidayRequest holidayRequest){
         return ResponseEntity.ok(holidayService.addHoliday(holidayRequest));
     }
 
 
     @PutMapping("/update/holiday/{holidayId}")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public ResponseEntity<HolidayResponse> updateHoliday(@PathVariable Long holidayId,@RequestBody HolidayRequest holidayRequest){
         return ResponseEntity.ok(holidayService.updateHoliday(holidayId,holidayRequest));
     }
 
 
     @DeleteMapping("/delete/holiday/{holidayId}")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public ResponseEntity<?> deleteHoliday(@PathVariable Long holidayId){
         return ResponseEntity.ok(holidayService.deleteHoliday(holidayId));
     }
 
 
     @GetMapping("/get/holiday/{holidayId}")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public ResponseEntity<HolidayResponse> getHolidayById(@PathVariable Long holidayId){
         return ResponseEntity.ok(holidayService.getHolidayById(holidayId));
     }
@@ -51,16 +54,19 @@ public class HolidayController {
 
     //add month like 2025-01
     @GetMapping("/holiday/month/{yearMonth}")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public ResponseEntity<List<HolidayResponse>> getHolidaysByMonth(@PathVariable String yearMonth){
         return ResponseEntity.ok(holidayService.getHolidaysByMonth(yearMonth));
     }
 
 
     @GetMapping("/holiday/year/{year}")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public ResponseEntity<List<HolidayResponse>> getHolidaysByYear(@PathVariable int year){
         return ResponseEntity.ok(holidayService.getHolidayByYear(year));
     }
     @GetMapping("/All/holiday")
+    @PreAuthorize("hasAnyRole('Admin','Head')")
     public ResponseEntity<List<Holiday>> getAllHolidays(){
         return ResponseEntity.ok(holidayService.getAllHolidays());
     }

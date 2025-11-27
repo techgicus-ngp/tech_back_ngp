@@ -538,7 +538,7 @@ public class LeadService {
 
         ZonedDateTime zoneNextFollowUpDateTime = nextFollowUpDateTime.atZone(zone);
 
-        leadLogs.setNextFollowUpDateTime(zoneNextFollowUpDateTime);
+        leadLogs.setNextFollowUpDateTime(nextFollowUpDateTime);
 
         lead.getLeadLogs().add(leadLogs);
 
@@ -552,7 +552,7 @@ public class LeadService {
                     lead.getName(),
                     lead.getCreatorId(),
                     lead.getCreatorType().toString(),
-                    leadLogs.getNextFollowUpDateTime(),
+                    zoneNextFollowUpDateTime,
                     leadLogs.getNextFollowUpType(),
                     leadLogs.getId(), // Now the ID is not null
                     lead.getProject().getName()
@@ -623,12 +623,12 @@ public class LeadService {
                         existingLog.setLogDate(logDto.getLogDate());
                         existingLog.setStatus(logDto.getStatus());
                         existingLog.setRemark(logDto.getRemark());
-                        existingLog.setNextFollowUpDateTime(nextFollowUpZoned);
+                        existingLog.setNextFollowUpDateTime(nextFollowUpLocal);
                         existingLog.setNextFollowUpType(logDto.getFollowUpType());
 
                         try {
                             leadQuartzSchedulerService.updateFollowUpJob(lead.getId(), lead.getName(), lead.getCreatorId(), lead.getCreatorType().toString(),
-                                    existingLog.getNextFollowUpDateTime(), existingLog.getNextFollowUpType(), existingLog.getId(),lead.getProject().getName());
+                                    nextFollowUpZoned, existingLog.getNextFollowUpType(), existingLog.getId(),lead.getProject().getName());
                         }
                         catch (SchedulerException e) {
                             throw new RuntimeException(e);

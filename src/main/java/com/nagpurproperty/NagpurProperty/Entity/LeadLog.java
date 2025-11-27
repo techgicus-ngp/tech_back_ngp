@@ -25,7 +25,9 @@ public class LeadLog {
     private Lead lead;
 
 
-    private ZonedDateTime nextFollowUpDateTime;
+  //  private ZonedDateTime nextFollowUpDateTime;
+
+    private LocalDateTime nextFollowUpDateTime;
 
     @Enumerated(EnumType.STRING)
     private FollowUpType nextFollowUpType;
@@ -71,11 +73,20 @@ public class LeadLog {
         this.logDate = logDate;
     }
 
-    public ZonedDateTime getNextFollowUpDateTime() {
+//    public ZonedDateTime getNextFollowUpDateTime() {
+//        return nextFollowUpDateTime;
+//    }
+//
+//    public void setNextFollowUpDateTime(ZonedDateTime nextFollowUpDateTime) {
+//        this.nextFollowUpDateTime = nextFollowUpDateTime;
+//    }
+
+
+    public LocalDateTime getNextFollowUpDateTime() {
         return nextFollowUpDateTime;
     }
 
-    public void setNextFollowUpDateTime(ZonedDateTime nextFollowUpDateTime) {
+    public void setNextFollowUpDateTime(LocalDateTime nextFollowUpDateTime) {
         this.nextFollowUpDateTime = nextFollowUpDateTime;
     }
 
