@@ -12,7 +12,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/machines")
-@PreAuthorize("hasRole('Admin')")
 public class MachineController {
 
 
@@ -25,26 +24,31 @@ public class MachineController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('Admin')")
     public ResponseEntity<List<AddMachineDto>> getAll() {
         return ResponseEntity.ok(service.getAll());
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('Admin')")
     public ResponseEntity<AddMachineDto> getById(@PathVariable Long id) {
         return ResponseEntity.ok(service.getById(id));
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('Admin')")
     public ResponseEntity<AddMachineDto> update(@PathVariable Long id, @RequestBody AddMachineDto dto) {
         return ResponseEntity.ok(service.update(id, dto));
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('Admin')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
     @GetMapping("/singleMechine")
+    @PreAuthorize("hasRole('Admin')")
     public List<MachineDTO> getAllMachinesBasic() {
         return service.getAllMachines();
     }

@@ -50,6 +50,7 @@ public class LeadQuartzSchedulerService {
         logger.info("owner type : "+ownerType);
         logger.info("Next FollowUp (IST): {}", nextFollowUp
                 .format(DateTimeFormatter.ofPattern("dd MMM yyyy 'at' hh:mm a")));
+        logger.info("follow up type : "+followUpType);
 
         // This tells Quartz what job to run, and with what parameter
         // withIdentity created unique job name

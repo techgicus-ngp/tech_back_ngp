@@ -12,7 +12,7 @@ public class AddLeadLogRequest {
     private String remark;
     private LocalDate nextFollowUpDate;
     private LocalTime nextFollowUpTime;
-    private FollowUpType nextFollowUpType;
+    private FollowUpType followUpType;
 
     public LocalDate getLogDate() {
         return logDate;
@@ -54,11 +54,11 @@ public class AddLeadLogRequest {
         this.nextFollowUpTime = nextFollowUpTime;
     }
 
-    public FollowUpType getNextFollowUpType() {
-        return nextFollowUpType;
+    public FollowUpType getFollowUpType() {
+        return followUpType;
     }
 
-    public void setNextFollowUpType(FollowUpType nextFollowUpType) {
-        this.nextFollowUpType = nextFollowUpType;
+    public void setFollowUpType(FollowUpType followUpType) {
+        this.followUpType = followUpType;
     }
 }

@@ -23,7 +23,6 @@ public class LayoutController {
 
     @PostMapping("/createLayout")
     @PreAuthorize("hasRole('Admin')")
-
     ResponseEntity<Layout> createLayout(@RequestBody LayoutRequestDto layoutRequestDto){
         Layout createLayout=layoutService.createLayout(layoutRequestDto);
         return ResponseEntity.ok(createLayout);

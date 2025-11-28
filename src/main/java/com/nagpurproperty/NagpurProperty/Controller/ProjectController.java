@@ -36,7 +36,7 @@ public class ProjectController {
 
 
     @GetMapping("/show-AllProject")
-    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','Head','Employee','SuperEngineer','Engineer')")
     public ResponseEntity<List<ProjectResponseDto>> showAllProject() {
         List<ProjectResponseDto> allProjects = projectService.showAllProject();
         return ResponseEntity.ok(allProjects);

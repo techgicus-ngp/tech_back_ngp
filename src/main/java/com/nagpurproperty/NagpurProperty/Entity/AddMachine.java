@@ -27,6 +27,9 @@ public class AddMachine {
     @OneToMany(mappedBy = "machine", cascade = CascadeType.ALL)
     private List<Trip> trips; // A machine can be used in many trips
 
+    @OneToMany(mappedBy = "machine", cascade = CascadeType.ALL)
+    private List<MachineEmi> emis;
+
     public Long getId() {
         return id;
     }
@@ -129,5 +132,21 @@ public class AddMachine {
 
     public void setDescription(String description) {
         Description = description;
+    }
+
+    public List<Trip> getTrips() {
+        return trips;
+    }
+
+    public void setTrips(List<Trip> trips) {
+        this.trips = trips;
+    }
+
+    public List<MachineEmi> getEmis() {
+        return emis;
+    }
+
+    public void setEmis(List<MachineEmi> emis) {
+        this.emis = emis;
     }
 }

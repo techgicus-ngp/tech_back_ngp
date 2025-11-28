@@ -30,12 +30,12 @@ public class TaskDeadlineJob extends QuartzJobBean {
     @Autowired
     private NotificationService notificationService;
 
-    private static final Logger logger = LoggerFactory.getLogger(TaskDeadlineJob.class);
+    private static final Logger log = LoggerFactory.getLogger(TaskDeadlineJob.class);
 
     @Override
     protected void executeInternal(JobExecutionContext context) throws JobExecutionException {
 
-        logger.info("Inside the task deadline.");
+        log.info("Inside the task deadline.");
 
         JobDataMap dataMap = context.getMergedJobDataMap();
 
@@ -47,7 +47,7 @@ public class TaskDeadlineJob extends QuartzJobBean {
         String dueDate = dataMap.getString("dueDate");
         String dueTime = dataMap.getString("duetime");
 
-        logger.info("due time is : "+dueTime);
+        log.info("due time is : "+dueTime);
 
         //get List of token of task creator
         List<DeviceToken> deviceTokens = deviceTokenRepository.findByOwnerIdAndOwnerType(taskCreatorId,taskCreatorType);
@@ -60,14 +60,12 @@ public class TaskDeadlineJob extends QuartzJobBean {
         for (DeviceToken deviceToken : deviceTokens){
 
             if (deviceToken !=null && deviceToken.getFcmToken()!=null){
-                try {
+
                     firebaseMessagingService.sendNotification(
                             deviceToken.getFcmToken(),
                             title,
                             message);
-                } catch (FirebaseMessagingException e) {
-                    throw new RuntimeException(e);
-                }
+
             }
         }
 

@@ -17,6 +17,8 @@ public class PurchaseOrder {
     @Column(unique = true)
     private String poNumber;
 
+    private String poName;
+
     private String supplierName;
 
     private String siteName;
@@ -48,6 +50,14 @@ public class PurchaseOrder {
 
     public void setPoNumber(String poNumber) {
         this.poNumber = poNumber;
+    }
+
+    public String getPoName() {
+        return poName;
+    }
+
+    public void setPoName(String poName) {
+        this.poName = poName;
     }
 
     public String getSupplierName() {

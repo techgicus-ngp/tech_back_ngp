@@ -467,4 +467,17 @@ public class EmployeeRegisterService {
     }
 
 
+    public List<EmployeeRegisterResponse> getAllWorkingEmployee(){
+        List<EmployeeRegister> employeeRegisters = employeeRepository.findAllByEmployeeStatus(EmployeeStatus.WORKING);
+
+        List<EmployeeRegisterResponse> employeeRegisterResponses = employeeRegisters.stream()
+                .map(emp-> employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(emp))
+                .toList();
+
+        return employeeRegisterResponses;
+
+
+    }
+
+
 }

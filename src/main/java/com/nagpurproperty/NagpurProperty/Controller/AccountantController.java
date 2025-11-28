@@ -23,6 +23,8 @@ public class AccountantController {
     public void initRoleAndUser() {
         adminService.initRoleAndUser();
     }
+
+
     @PostMapping({"/registerAccountant"})
     public Accountant registerAccountant(@RequestBody Accountant accountant) {
         return adminService.registerAccountant(accountant);

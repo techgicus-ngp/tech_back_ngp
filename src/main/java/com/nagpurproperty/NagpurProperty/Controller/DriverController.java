@@ -16,8 +16,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/Driver")
-@PreAuthorize("hasRole('Admin')")
+@RequestMapping("/api")
+//@PreAuthorize("hasRole('Admin')")
 public class DriverController {
 
     @Autowired
@@ -37,7 +37,8 @@ public class DriverController {
         adminService.initRoleAndUser();
     }
 
-    @PostMapping({"/registerDriver"})
+    @PostMapping({"/Driver/registerDriver"})
+    @PreAuthorize("hasRole('Admin')")
     public Driver registerNewDriver(@RequestBody Driver driver) {
         return adminService.registerDriver(driver);
     }
@@ -49,6 +50,7 @@ public class DriverController {
 //
 //    }
 @GetMapping("/show-All")
+@PreAuthorize("hasRole('Admin')")
 public List<DriverResponse> getDrivers() {
     return driverRepository.findAll().stream()
             .map(driver -> new DriverResponse(
@@ -61,6 +63,7 @@ public List<DriverResponse> getDrivers() {
 }
 
     @PutMapping("/{id}/status")
+    @PreAuthorize("hasRole('Admin')")
     public Driver updateDriverStatus(@PathVariable Long id, @RequestParam String status) {
         return driverService.updateDriverStatus(id, status);
     }

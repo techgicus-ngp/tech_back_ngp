@@ -147,7 +147,7 @@ public class LeadFollowUpNotificationJob extends QuartzJobBean {
     @Autowired
     private NotificationService notificationService;
 
-    private final static Logger logger = LoggerFactory.getLogger(LeadFollowUpNotificationJob.class);
+    private final static Logger log = LoggerFactory.getLogger(LeadFollowUpNotificationJob.class);
 
 
     @Override
@@ -161,7 +161,7 @@ public class LeadFollowUpNotificationJob extends QuartzJobBean {
         // JobDataMap used to pass data like (leadId, deviceToken) to the job
         JobDataMap dataMap = context.getMergedJobDataMap();
 
-        logger.info("The quart shedulaer should be run ");
+        log.info("The quart shedulaer should be run ");
 
         Long leadId = dataMap.getLong("leadId");
         String leadName = dataMap.getString("leadName");
@@ -172,8 +172,8 @@ public class LeadFollowUpNotificationJob extends QuartzJobBean {
         Long leadLogId = dataMap.getLong("leadLogId");
         String projectName = dataMap.getString("projectName");
 
-        logger.info("Owner id : "+ownerId);
-        logger.info("owner type is : "+ownerType);
+        log.info("Owner id : "+ownerId);
+        log.info("owner type is : "+ownerType);
 
         try {
             // Get FCM Token from your device token repo
@@ -195,21 +195,16 @@ public class LeadFollowUpNotificationJob extends QuartzJobBean {
 
             for (DeviceToken deviceToken : deviceTokens) {
 
-                logger.info("device token is : "+deviceToken.getFcmToken());
+                log.info("device token is : "+deviceToken.getFcmToken());
 
                 if (deviceToken !=null && deviceToken.getFcmToken()!= null) {
 
-                    try {
 
                         firebaseMessagingService.sendNotification(
                                 deviceToken.getFcmToken(),
                                 title,
                                 message
                         );
-                    }
-                    catch (FirebaseMessagingException exception){
-                        exception.printStackTrace();
-                    }
 
 
                 }

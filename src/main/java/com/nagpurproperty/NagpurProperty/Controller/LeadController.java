@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 @RestController
 @RequestMapping("/api")
-@PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+//@PreAuthorize("hasAnyRole('Admin','Head','Employee')")
 public class LeadController {
     @Autowired
     private LeadService leadService;

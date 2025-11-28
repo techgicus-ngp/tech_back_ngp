@@ -2,6 +2,7 @@
 package com.nagpurproperty.NagpurProperty.Service;
 
 
+import com.google.firebase.FirebaseApp;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.google.firebase.messaging.FirebaseMessagingException;
 import com.google.firebase.messaging.Message;
@@ -21,9 +22,14 @@ public class FirebaseMessagingService {
     private final static Logger logger = LoggerFactory.getLogger(FirebaseMessagingService.class);
 
 
-    public void sendNotification(String token, String title, String body) throws FirebaseMessagingException {
+    public void sendNotification(String token, String title, String body)  {
 
         logger.info("inside the send notification ");
+
+        logger.info("Sending push to token: " + token);
+
+//        FirebaseMessaging firebaseMessaging = FirebaseMessaging.getInstance();
+//        logger.info("Backend Project ID: " + FirebaseApp.getInstance().getOptions().getProjectId());
 
         Notification notification = Notification.builder()
                 .setTitle(title)
@@ -35,7 +41,13 @@ public class FirebaseMessagingService {
                 .setNotification(notification)
                 .build();
 
-        firebaseMessaging.send(message); // Send to FCM
+        try {
+            firebaseMessaging.send(message); // Send to FCM
+        } catch (FirebaseMessagingException e) {
+           // throw new RuntimeException(e);
+            logger.error("error : "+e.getMessage());
+            logger.error("exception in details : "+e);
+        }
     }
 
 

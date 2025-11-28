@@ -122,7 +122,7 @@ public class TaskService {
             String body = "You have been assigned the task : "+taskAssignment.getTask().getTaskName()+
                     ".Plaese complete it by "+taskAssignment.getTask().getDueDate()+" "+taskAssignment.getTask().getDueTime();
 
-            try {
+
 
                 // IST timezone
                 ZoneId istZone = ZoneId.of("Asia/Kolkata");
@@ -171,11 +171,7 @@ public class TaskService {
                             savedTask.getTaskId(), taskAssignment.getAssignedId(), e);
                 }
 
-            } catch (FirebaseMessagingException e) {
-               // throw new RuntimeException(e);
-                logger.error("Failed to send notification for Task ID {} to Assignee ID {}",
-                        savedTask.getTaskId(), taskAssignment.getAssignedId(), e);
-            }
+
 
         }
 
@@ -457,8 +453,6 @@ public class TaskService {
             taskAssignment.setStatus(TaskStatus.COMPLETED);
             taskAssignment.setCompletedDate(LocalDate.parse(updateTaskAssign.getCompletedDate()));
 
-            try {
-
                 // IST timezone
                 ZoneId istZone = ZoneId.of("Asia/Kolkata");
 
@@ -473,10 +467,7 @@ public class TaskService {
                                 nowIST.format(DateTimeFormatter.ofPattern("HH:mm")),
                         nowIST.toLocalDateTime(),
                         task.getTaskId());
-            } catch (FirebaseMessagingException e) {
-                logger.error("Failed to send task completed notification for Task ID {} to Assignee ID {}",
-                        task.getTaskId(), taskAssignment.getAssignedId(), e);
-            }
+
 
 
             try {

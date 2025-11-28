@@ -126,8 +126,9 @@ public class LandService {
         existingLand.setTokenAmount(tokenAmount);
         existingLand.setRegistryAmount(registryAmount);
         existingLand.setReamingAmount(reamingAmount);
-
-            existingLand.setLandType(landRequestDto.getLandType());
+        existingLand.setLandType(landRequestDto.getLandType());
+        existingLand.setLandFor(landRequestDto.getLandFor());
+        existingLand.setArea(landRequestDto.getArea());
 
 
         Set<Partner> updatedPartners = Optional.ofNullable(landRequestDto.getPartners())

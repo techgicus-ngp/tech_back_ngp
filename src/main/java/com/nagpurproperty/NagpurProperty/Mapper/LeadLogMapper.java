@@ -12,10 +12,17 @@ import java.util.List;
 public interface LeadLogMapper {
 
 //    LeadLog convertRequestToEntity(AddLeadLogRequest addLeadLogRequest);
-LeadLog convertRequestToEntity(AddLeadLogRequest addLeadLogRequest);
+//LeadLog convertRequestToEntity(AddLeadLogRequest addLeadLogRequest);
+//
+//LeadLogResponse convertEntityToResponse(LeadLog leadLog);
+//
+//    List<LeadLogResponse> convertEntityListToResponseList(List<LeadLog> leadLogList);
 
-LeadLogResponse convertEntityToResponse(LeadLog leadLog);
+    LeadLog convertRequestToEntity(AddLeadLogRequest addLeadLogRequest);
+
+    LeadLogResponse convertEntityToResponse(LeadLog leadLog);
 
     List<LeadLogResponse> convertEntityListToResponseList(List<LeadLog> leadLogList);
+
 
 }

@@ -32,6 +32,7 @@ public interface EmployeeRegisterRepository extends JpaRepository<EmployeeRegist
             EmployeeStatus employeeStatus,
             LocalDate attendanceDate
     );
+
     List<EmployeeRegister> findAllByEmployeeStatus(EmployeeStatus employeeStatus);
 
 
@@ -40,6 +41,6 @@ public interface EmployeeRegisterRepository extends JpaRepository<EmployeeRegist
     Optional<EmployeeRegister> findByResetToken(String token);
 
 
-
+     Optional<EmployeeRegister> findByEmployeeIdAndEmployeeStatus(Long id,EmployeeStatus status);
 
 }

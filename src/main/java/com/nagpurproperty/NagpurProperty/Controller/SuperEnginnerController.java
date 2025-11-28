@@ -12,7 +12,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api")
-@PreAuthorize("hasRole('Admin')")
 public class SuperEnginnerController {
 
     @Autowired
@@ -24,6 +23,7 @@ public class SuperEnginnerController {
         adminService.initRoleAndUser();
     }
     @PostMapping({"/register-SuperEnginner"})
+    @PreAuthorize("hasRole('Admin')")
     public SuperEnginner registerSuperEnginner(@RequestBody SuperEnginner superEnginner) {
         return adminService.registerSuperEnginner(superEnginner);
     }

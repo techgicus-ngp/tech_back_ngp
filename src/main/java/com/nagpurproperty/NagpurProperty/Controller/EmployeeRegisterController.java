@@ -185,4 +185,12 @@ public class EmployeeRegisterController {
     public EmployeeRegisterResponse updateEmployeeZone(@PathVariable Long employeeId,@RequestParam EmployeeZone employeeZone){
         return employeeService.updateEmployeeZone(employeeId,employeeZone);
     }
+
+
+    @GetMapping("/get/working/employee-list")
+    @PreAuthorize("hasRole('Admin')")
+    public List<EmployeeRegisterResponse> getAllWorkingEmployee(){
+        return employeeService.getAllWorkingEmployee();
+    }
+
 }

@@ -8,6 +8,8 @@ import com.nagpurproperty.NagpurProperty.Entity.PartnerNotification;
 import com.nagpurproperty.NagpurProperty.Repository.LandTransactionRepository;
 import com.nagpurproperty.NagpurProperty.Repository.PartnerFcmTokenRepository;
 import com.nagpurproperty.NagpurProperty.Repository.PartnerNotificationRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,8 @@ public class PartnerNotificationScheduler {
     private FcmTokenService fcmTokenService;
 
     private PartnerNotificationRepository partnerNotificationRepository;
+
+    private static final Logger log = LoggerFactory.getLogger(PartnerNotificationScheduler.class);
 
     @Autowired
     public PartnerNotificationScheduler(LandTransactionRepository landTransactionRepository, PartnerFcmTokenRepository partnerFcmTokenRepository, FirebaseMessagingService firebaseMessagingService, FcmTokenService fcmTokenService, PartnerNotificationRepository partnerNotificationRepository) {
@@ -73,11 +77,8 @@ public class PartnerNotificationScheduler {
             }
             for (String token : partnerFcmTokens){
 
-                try {
                     firebaseMessagingService.sendNotification(token,title,message);
-                }catch (FirebaseMessagingException exception){
-                    throw new RuntimeException(exception);
-                }
+
             }
 
             PartnerNotification partnerNotification = new PartnerNotification();
