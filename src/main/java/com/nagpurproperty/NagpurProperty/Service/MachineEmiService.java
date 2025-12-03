@@ -90,4 +90,15 @@ public class MachineEmiService {
 
         return dto;
     }
+
+    public List<MachineEmiResponseDTO> getEmiByMachineId(Long machineId) {
+
+        List<MachineEmi> emis = machineEmiRepository.findByMachineId(machineId);
+
+        return emis.stream()
+                .map(this::convertToDTO)
+                .toList();
+    }
+
+
 }
