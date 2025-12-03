@@ -59,5 +59,14 @@ public class MachineEmiController {
         machineEmiService.deleteEmi(id);
         return ResponseEntity.ok("EMI Deleted Successfully");
     }
+    @GetMapping("/machine/{machineId}")
+    public ResponseEntity<List<MachineEmiResponseDTO>> getEmiByMachineId(
+            @PathVariable Long machineId) {
+
+        List<MachineEmiResponseDTO> response = machineEmiService.getEmiByMachineId(machineId);
+
+        return ResponseEntity.ok(response);
+    }
+
 
 }
