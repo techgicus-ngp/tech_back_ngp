@@ -11,6 +11,7 @@ public class AdvocateFollowUpResponse {
     private WorkStatus status;
     private LocalDate nextFollowUpDate;
     private String outCome;
+    private String img;
 
     public Long getAdvocateFollowUpId() {
         return advocateFollowUpId;
@@ -58,5 +59,13 @@ public class AdvocateFollowUpResponse {
 
     public void setOutCome(String outCome) {
         this.outCome = outCome;
+    }
+
+    public String getImg() {
+        return img;
+    }
+
+    public void setImg(String img) {
+        this.img = img;
     }
 }

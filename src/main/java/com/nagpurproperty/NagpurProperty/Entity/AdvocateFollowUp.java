@@ -44,6 +44,9 @@ public class AdvocateFollowUp {
     @Column(name = "transfer_type", nullable = false)
     private FollowupTransferType transferType = FollowupTransferType.NONE;
 
+
+    private String img;
+
     public Long getAdvocateFollowUpId() {
         return advocateFollowUpId;
     }
@@ -116,7 +119,15 @@ public class AdvocateFollowUp {
         this.transferType = transferType;
     }
 
-//    public EmployeeRegister getTransferredToEmployee() {
+    public String getImg() {
+        return img;
+    }
+
+    public void setImg(String img) {
+        this.img = img;
+    }
+
+    //    public EmployeeRegister getTransferredToEmployee() {
 //        return transferredToEmployee;
 //    }
 //

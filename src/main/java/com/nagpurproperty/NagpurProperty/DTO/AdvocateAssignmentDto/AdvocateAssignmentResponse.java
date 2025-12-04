@@ -15,6 +15,7 @@ public class AdvocateAssignmentResponse {
   //  private LocalDate nextFollowUpDate;
     private WorkStatus status;
     private LocalDate completedDate;
+    private String img;
 
     public Long getEmployeeId() {
         return employeeId;
@@ -94,5 +95,13 @@ public class AdvocateAssignmentResponse {
 
     public void setCompletedDate(LocalDate completedDate) {
         this.completedDate = completedDate;
+    }
+
+    public String getImg() {
+        return img;
+    }
+
+    public void setImg(String img) {
+        this.img = img;
     }
 }

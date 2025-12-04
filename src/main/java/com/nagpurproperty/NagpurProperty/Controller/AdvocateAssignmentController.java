@@ -22,7 +22,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -41,10 +43,12 @@ public class AdvocateAssignmentController {
 
 
     @Operation(summary = "assign advocate worked to employee")
-    @PostMapping("/assign-advocate")
+    @PostMapping(value = "/assign-advocate",consumes = {"multipart/form-data", "application/json"})
     @PreAuthorize("hasRole('Admin')")
-    public ResponseEntity<AdvocateAssignmentResponse> assignAdvocate(@RequestBody AdvocateAssignmentRequest assignmentRequest){
-        return ResponseEntity.status(HttpStatus.CREATED).body(advocateAssignmentService.assignAdvocate(assignmentRequest));
+    public ResponseEntity<AdvocateAssignmentResponse> assignAdvocate(
+            @RequestPart(value = "data") AdvocateAssignmentRequest assignmentRequest,
+            @RequestPart(value = "img",required = false)MultipartFile img) throws IOException {
+        return ResponseEntity.status(HttpStatus.CREATED).body(advocateAssignmentService.assignAdvocate(assignmentRequest,img));
     }
 
     // filter by work status -> PENDING, IN_PROGRESS, COMPLETED
@@ -70,10 +74,12 @@ public class AdvocateAssignmentController {
     }
 
     @Operation(summary = "update assignment by id")
-    @PutMapping("/advocate-assignment/{advocateAssignmentId}")
+    @PutMapping(value = "/advocate-assignment/{advocateAssignmentId}",consumes = {"multipart/form-data", "application/json"})
     @PreAuthorize("hasRole('Admin')")
-    public AdvocateAssignmentResponse updateAdvocateAssignmentById(@PathVariable Long advocateAssignmentId,@RequestParam String workDescription){
-        return advocateAssignmentService.updateAdvocateAssignmentById(advocateAssignmentId,workDescription);
+    public AdvocateAssignmentResponse updateAdvocateAssignmentById(@PathVariable Long advocateAssignmentId,
+                                                                   @RequestPart(value = "workDescription") String workDescription,
+                                                                   @RequestPart(value = "img",required = false)MultipartFile img) throws IOException {
+        return advocateAssignmentService.updateAdvocateAssignmentById(advocateAssignmentId,workDescription,img);
     }
 
     @Operation(summary = "delete assignment by id")

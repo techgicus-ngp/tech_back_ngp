@@ -18,6 +18,7 @@ public class UpcomingFollowUpResponse {
     private String previousFollowUpRemark;
     private String previousFollowUpOutcome;
     private WorkStatus status;
+    private String img;
 
 
     public Long getAssignmentId() {
@@ -114,5 +115,13 @@ public class UpcomingFollowUpResponse {
 
     public void setPreviousFollowUpOutcome(String previousFollowUpOutcome) {
         this.previousFollowUpOutcome = previousFollowUpOutcome;
+    }
+
+    public String getImg() {
+        return img;
+    }
+
+    public void setImg(String img) {
+        this.img = img;
     }
 }

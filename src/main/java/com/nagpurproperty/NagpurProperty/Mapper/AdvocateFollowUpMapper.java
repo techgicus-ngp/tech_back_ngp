@@ -11,6 +11,14 @@ import org.mapstruct.NullValuePropertyMappingStrategy;
 @Mapper(componentModel = "spring")
 public interface AdvocateFollowUpMapper {
 
+//    AdvocateFollowUp convertRequestIntoEntity(AdvocateFollowUpRequest request);
+//
+//    AdvocateFollowUpResponse convertEntityToResponse(AdvocateFollowUp advocateFollowUp);
+//
+//
+//    @BeanMapping(nullValuePropertyMappingStrategy = NullValuePropertyMappingStrategy.IGNORE)
+//    void updateFollowUp(AdvocateFollowUpRequest followUpRequest, @MappingTarget AdvocateFollowUp advocateFollowUp);
+
     AdvocateFollowUp convertRequestIntoEntity(AdvocateFollowUpRequest request);
 
     AdvocateFollowUpResponse convertEntityToResponse(AdvocateFollowUp advocateFollowUp);

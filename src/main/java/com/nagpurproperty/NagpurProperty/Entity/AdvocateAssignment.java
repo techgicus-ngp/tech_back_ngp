@@ -42,6 +42,9 @@ public class AdvocateAssignment {
 
     private LocalDate completedDate;
 
+
+    private String img;
+
     public Long getAdvocateAssignmentId() {
         return advocateAssignmentId;
     }
@@ -112,5 +115,13 @@ public class AdvocateAssignment {
 
     public void setCompletedDate(LocalDate completedDate) {
         this.completedDate = completedDate;
+    }
+
+    public String getImg() {
+        return img;
+    }
+
+    public void setImg(String img) {
+        this.img = img;
     }
 }

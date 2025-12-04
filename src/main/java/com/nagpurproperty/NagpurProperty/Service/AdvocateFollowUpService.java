@@ -23,7 +23,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 
@@ -36,18 +38,21 @@ public class AdvocateFollowUpService {
     private AdvocateFollowUpMapper advocateFollowUpMapper;
     private EmployeeRegisterRepository employeeRegisterRepository;
     private AdvocateFollowUpTransferHistoryRepository followUpTransferHistoryRepository;
+    private FileService fileService;
+
 
     @Autowired
-    public AdvocateFollowUpService(AdvocateAssignmentRepository advocateAssignmentRepository, AdvocateFollowUpRepository advocateFollowUpRepository, AdvocateFollowUpMapper advocateFollowUpMapper, EmployeeRegisterRepository employeeRegisterRepository, AdvocateFollowUpTransferHistoryRepository followUpTransferHistoryRepository) {
+    public AdvocateFollowUpService(AdvocateAssignmentRepository advocateAssignmentRepository, AdvocateFollowUpRepository advocateFollowUpRepository, AdvocateFollowUpMapper advocateFollowUpMapper, EmployeeRegisterRepository employeeRegisterRepository, AdvocateFollowUpTransferHistoryRepository followUpTransferHistoryRepository, FileService fileService) {
         this.advocateAssignmentRepository = advocateAssignmentRepository;
         this.advocateFollowUpRepository = advocateFollowUpRepository;
         this.advocateFollowUpMapper = advocateFollowUpMapper;
         this.employeeRegisterRepository = employeeRegisterRepository;
         this.followUpTransferHistoryRepository = followUpTransferHistoryRepository;
+        this.fileService = fileService;
     }
 
     @Transactional
-    public AdvocateFollowUpResponse addFollowUp(Long advocateAssignmentId, AdvocateFollowUpRequest advocateFollowUpRequest, Long currentUserId){
+    public AdvocateFollowUpResponse addFollowUp(Long advocateAssignmentId, AdvocateFollowUpRequest advocateFollowUpRequest, Long currentUserId, MultipartFile img) throws IOException {
         AdvocateAssignment advocateAssignment = advocateAssignmentRepository.findById(advocateAssignmentId)
                 .orElseThrow(()-> new ResourceNotFoundException("Advocate Assignment not found with id  : "+advocateAssignmentId));
 
@@ -58,12 +63,14 @@ public class AdvocateFollowUpService {
         LocalDate nextFollowUpDate = advocateFollowUpRequest.getNextFollowUpDate();
 
         // check if the nextFollowUp date is lesser than the followUp Date
-        if(nextFollowUpDate.isBefore(followUpDate)){
-            throw new IllegalArgumentException(
-                    "Next follow-up date cannot be earlier than the follow-up date. " +
-                            "Follow-up date is: " + followUpDate +
-                            ", but next follow-up date is: " + nextFollowUpDate + "."
-            );
+        if (nextFollowUpDate !=null) {
+            if (nextFollowUpDate.isBefore(followUpDate)) {
+                throw new IllegalArgumentException(
+                        "Next follow-up date cannot be earlier than the follow-up date. " +
+                                "Follow-up date is: " + followUpDate +
+                                ", but next follow-up date is: " + nextFollowUpDate + "."
+                );
+            }
         }
 
         //  assignment is already completed -> cannot add the followUp
@@ -112,6 +119,15 @@ public class AdvocateFollowUpService {
         if (advocateFollowUpRequest.getStatus().equals(WorkStatus.COMPLETED)){
             advocateFollowUp.setNextFollowUpDate(null);
         }
+
+        String uploadImg = null;
+
+        if (img !=null && !img.isEmpty()){
+           uploadImg = fileService.uploadFile(img);
+        }
+
+        advocateFollowUp.setImg(uploadImg);
+
         advocateFollowUpRepository.save(advocateFollowUp);
 
         AdvocateFollowUpResponse advocateFollowUpResponse = advocateFollowUpMapper.convertEntityToResponse(advocateFollowUp);
@@ -142,7 +158,7 @@ public class AdvocateFollowUpService {
         return advocateFollowUpResponse;
     }
 
-    public AdvocateFollowUpResponse updateFollowUpById(Long followUpId,AdvocateFollowUpRequest request){
+    public AdvocateFollowUpResponse updateFollowUpById(Long followUpId,AdvocateFollowUpRequest request,MultipartFile img) throws IOException {
         AdvocateFollowUp advocateFollowUp = advocateFollowUpRepository.findById(followUpId)
                 .orElseThrow(()-> new ResourceNotFoundException("Follow Up not found by id : "+followUpId));
 
@@ -157,14 +173,6 @@ public class AdvocateFollowUpService {
         LocalDate assignedDate = advocateAssignment.getAssignedDate();
         LocalDate nextFollowUpDate = request.getNextFollowUpDate();
 
-        // check if the nextFollowUp date is lesser than the followUp Date
-        if(nextFollowUpDate.isBefore(followUpDate)){
-            throw new IllegalArgumentException(
-                    "Next follow-up date cannot be earlier than the follow-up date. " +
-                            "Follow-up date is: " + followUpDate +
-                            ", but next follow-up date is: " + nextFollowUpDate + "."
-            );
-        }
 
         // RULE 1 : Follow-up date cannot be earlier than assigned date
         if (followUpDate.isBefore(assignedDate)){
@@ -176,6 +184,17 @@ public class AdvocateFollowUpService {
             throw new IllegalArgumentException("Follow-up date cannot be in the future.");
         }
 
+
+        // check if the nextFollowUp date is lesser than the followUp Date
+        if (nextFollowUpDate !=null) {
+            if (nextFollowUpDate.isBefore(followUpDate)) {
+                throw new IllegalArgumentException(
+                        "Next follow-up date cannot be earlier than the follow-up date. " +
+                                "Follow-up date is: " + followUpDate +
+                                ", but next follow-up date is: " + nextFollowUpDate + "."
+                );
+            }
+        }
 
         // RULE 2 :  If marking COMPLETED → date must be valid
         if(request.getStatus().equals(WorkStatus.COMPLETED)){
@@ -206,6 +225,14 @@ public class AdvocateFollowUpService {
         if (request.getStatus().equals(WorkStatus.COMPLETED)){
             advocateFollowUp.setNextFollowUpDate(null);
         }
+
+        String uploadImg = null;
+
+        if (img !=null && !img.isEmpty()){
+            uploadImg = fileService.uploadFile(img);
+        }
+
+        advocateFollowUp.setImg(uploadImg);
 
         advocateFollowUpRepository.save(advocateFollowUp);
 
@@ -377,6 +404,7 @@ public class AdvocateFollowUpService {
         upcomingFollowUpResponse.setStatus(followUp.getStatus());
         upcomingFollowUpResponse.setPreviousFollowUpRemark(followUp.getRemark());
         upcomingFollowUpResponse.setPreviousFollowUpOutcome(followUp.getOutCome());
+        upcomingFollowUpResponse.setImg(followUp.getImg());
 
         return upcomingFollowUpResponse;
     }
@@ -398,6 +426,7 @@ public class AdvocateFollowUpService {
         pastFollowUpResponse.setStatus(followUp.getStatus());
         pastFollowUpResponse.setRemark(followUp.getRemark());
         pastFollowUpResponse.setOutcome(followUp.getOutCome());
+        pastFollowUpResponse.setImg(followUp.getImg());
 
         return pastFollowUpResponse;
     }

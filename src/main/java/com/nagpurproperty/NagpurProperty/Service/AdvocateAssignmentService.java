@@ -23,7 +23,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.lang.module.ResolutionException;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -43,9 +45,10 @@ public class AdvocateAssignmentService {
        private AdvocateAssignmnetMapper advocateAssignmnetMapper;
        private AdvocateFollowUpMapper advocateFollowUpMapper;
        private AssignmentHistoryRepository assignmentHistoryRepository;
+       private FileService fileService;
 
     @Autowired
-    public AdvocateAssignmentService(AdvocateRepository advocateRepository, AdvocateMapper advocateMapper, EmployeeRegisterRepository employeeRegisterRepository, AdvocateAssignmentRepository advocateAssignmentRepository, AdvocateFollowUpRepository advocateFollowUpRepository, AdvocateAssignmnetMapper advocateAssignmnetMapper, AdvocateFollowUpMapper advocateFollowUpMapper, AssignmentHistoryRepository assignmentHistoryRepository) {
+    public AdvocateAssignmentService(AdvocateRepository advocateRepository, AdvocateMapper advocateMapper, EmployeeRegisterRepository employeeRegisterRepository, AdvocateAssignmentRepository advocateAssignmentRepository, AdvocateFollowUpRepository advocateFollowUpRepository, AdvocateAssignmnetMapper advocateAssignmnetMapper, AdvocateFollowUpMapper advocateFollowUpMapper, AssignmentHistoryRepository assignmentHistoryRepository, FileService fileService) {
         this.advocateRepository = advocateRepository;
         this.advocateMapper = advocateMapper;
         this.employeeRegisterRepository = employeeRegisterRepository;
@@ -54,9 +57,10 @@ public class AdvocateAssignmentService {
         this.advocateAssignmnetMapper = advocateAssignmnetMapper;
         this.advocateFollowUpMapper = advocateFollowUpMapper;
         this.assignmentHistoryRepository = assignmentHistoryRepository;
+        this.fileService = fileService;
     }
 
-    public AdvocateAssignmentResponse assignAdvocate(AdvocateAssignmentRequest request){
+    public AdvocateAssignmentResponse assignAdvocate(AdvocateAssignmentRequest request, MultipartFile img) throws IOException {
         Advocate advocate = advocateRepository.findById(request.getAdvocateId())
                 .orElseThrow(()-> new ResolutionException("Advocate not found with id : "+request.getAdvocateId()));
 
@@ -67,6 +71,14 @@ public class AdvocateAssignmentService {
         AdvocateAssignment advocateAssignment = new AdvocateAssignment();
         advocateAssignment = setAdvocateFields(advocateAssignment,
                 employee,advocate, request.getWorkDescription(),LocalDate.now(),WorkStatus.PENDING);
+
+        String uploadUrl =null;
+
+        if (img !=null && !img.isEmpty()){
+             uploadUrl = fileService.uploadFile(img);
+        }
+
+        advocateAssignment.setImg(uploadUrl);
 
         advocateAssignmentRepository.save(advocateAssignment);
 
@@ -116,12 +128,20 @@ public class AdvocateAssignmentService {
     }
 
 
-    public AdvocateAssignmentResponse updateAdvocateAssignmentById(Long advocateAssignmentId,String workDescription){
+    public AdvocateAssignmentResponse updateAdvocateAssignmentById(Long advocateAssignmentId,String workDescription,MultipartFile img) throws IOException {
         AdvocateAssignment advocateAssignment = advocateAssignmentRepository.findById(advocateAssignmentId)
                 .orElseThrow(()-> new ResourceNotFoundException("Advocate Assignment not found with id  : "+advocateAssignmentId));
 
          advocateAssignment.setWorkDescription(workDescription);
         // advocateAssignment.setStatus(status);
+
+        String uploadUrl =null;
+
+        if (img !=null && !img.isEmpty()){
+             uploadUrl = fileService.uploadFile(img);
+        }
+
+        advocateAssignment.setImg(uploadUrl);
 
         advocateAssignmentRepository.save(advocateAssignment);
 

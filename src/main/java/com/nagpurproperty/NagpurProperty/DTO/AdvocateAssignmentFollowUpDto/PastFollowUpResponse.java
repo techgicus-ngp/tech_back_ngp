@@ -16,6 +16,7 @@ public class PastFollowUpResponse {
     private String outcome;
     private String remark;
     private WorkStatus status;
+    private String img;
 
 
     public Long getAssignmentId() {
@@ -104,5 +105,13 @@ public class PastFollowUpResponse {
 
     public void setWorkDescription(String workDescription) {
         this.workDescription = workDescription;
+    }
+
+    public String getImg() {
+        return img;
+    }
+
+    public void setImg(String img) {
+        this.img = img;
     }
 }

@@ -15,17 +15,19 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api")
-public class AdvocateFollowUpCotroller {
+public class AdvocateFollowUpController {
 
     private AdvocateFollowUpService advocateFollowUpService;
 
     @Autowired
-    public AdvocateFollowUpCotroller(AdvocateFollowUpService advocateFollowUpService) {
+    public AdvocateFollowUpController(AdvocateFollowUpService advocateFollowUpService) {
         this.advocateFollowUpService = advocateFollowUpService;
     }
 
@@ -33,11 +35,13 @@ public class AdvocateFollowUpCotroller {
     @Operation(summary = "add follow-up in the assignment")
     @PostMapping("/advocate-assignment/{assignmentId}/add/follow-up")
     @PreAuthorize("hasAnyRole('Admin','Employee')")
-    public ResponseEntity<AdvocateFollowUpResponse> addFollowUp(@PathVariable Long assignmentId, @Valid @RequestBody AdvocateFollowUpRequest advocateFollowUpRequest,
-                                                                Authentication authentication){
+    public ResponseEntity<AdvocateFollowUpResponse> addFollowUp(@PathVariable Long assignmentId,
+                                                                @Valid @RequestPart(value = "data") AdvocateFollowUpRequest advocateFollowUpRequest,
+                                                                @RequestPart(value = "img") MultipartFile img,
+                                                                Authentication authentication) throws IOException {
         MyUserDetails userDetails = (MyUserDetails) authentication.getPrincipal();
         Long currentUserId = userDetails.getId();
-        return ResponseEntity.status(HttpStatus.CREATED).body(advocateFollowUpService.addFollowUp(assignmentId,advocateFollowUpRequest,currentUserId));
+        return ResponseEntity.status(HttpStatus.CREATED).body(advocateFollowUpService.addFollowUp(assignmentId,advocateFollowUpRequest,currentUserId,img));
     }
 
 
@@ -62,8 +66,10 @@ public class AdvocateFollowUpCotroller {
     @Operation(summary = "update follow-up by id")
     @PutMapping("/follow-up/{followUpId}")
     @PreAuthorize("hasRole('Admin')")
-    public AdvocateFollowUpResponse updateFollowUpById(@PathVariable Long followUpId,@Valid @RequestBody AdvocateFollowUpRequest followUpRequest){
-        return advocateFollowUpService.updateFollowUpById(followUpId,followUpRequest);
+    public AdvocateFollowUpResponse updateFollowUpById(@PathVariable Long followUpId,
+                                                       @Valid @RequestPart(value = "data") AdvocateFollowUpRequest followUpRequest,
+                                                       @RequestPart(value = "img",required = false)MultipartFile img) throws IOException {
+        return advocateFollowUpService.updateFollowUpById(followUpId,followUpRequest,img);
     }
 
 
