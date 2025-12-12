@@ -11,5 +11,6 @@ public interface AdvocateAssignmnetMapper {
 
      AdvocateAssignment convertRequestToEntity(AdvocateAssignmentRequest request);
 
-     AdvocateAssignmentResponse convertEntityToResponse(AdvocateAssignment advocateAssignment);
+    AdvocateAssignmentResponse convertEntityToResponse(AdvocateAssignment advocateAssignment);
+
 }

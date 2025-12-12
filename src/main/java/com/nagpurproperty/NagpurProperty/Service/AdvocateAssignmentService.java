@@ -86,7 +86,7 @@ public class AdvocateAssignmentService {
         Advocate getAssignmentAdvocate = advocateAssignment.getAdvocate();
 
         AdvocateAssignmentResponse advocateAssignmentResponse = advocateAssignmnetMapper.convertEntityToResponse(advocateAssignment);
-        advocateAssignmentResponse = setEmpAndAdvocate(advocateAssignmentResponse,getAssignmentEmployee,getAssignmentAdvocate);
+        advocateAssignmentResponse =  setEmpAndAdvocate(advocateAssignmentResponse,getAssignmentEmployee,getAssignmentAdvocate);
 
       return advocateAssignmentResponse;
     }
