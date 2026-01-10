@@ -111,20 +111,45 @@ public class DailyMaterialController {
         return ResponseEntity.ok(Map.of("message", "Material deleted successfully"));
     }
 
+//    @PutMapping(value = "/update/{id}", consumes = {"multipart/form-data", "application/json"})
+//    @PreAuthorize("hasAnyRole('Admin', 'Engineer','SuperEngineer')")
+//    public ResponseEntity<?> updateDailyMaterial(
+//            @PathVariable Long id,
+//            @RequestPart(value = "data", required = false) DailyMaterialRequestDTO dto,
+//            @RequestPart(value = "vehicalImg", required = false) MultipartFile vehicalImg,
+//            @AuthenticationPrincipal UserDetails userDetails) {
+//
+//        boolean isAdmin = userDetails.getAuthorities().stream()
+//                .anyMatch(a -> a.getAuthority().equals("ROLE_Admin"));
+//
+//        DailyMaterial updated = dailyMaterialService.updateDailyMaterial(id, dto, userDetails.getUsername(), isAdmin, vehicalImg);
+//        return ResponseEntity.ok(updated);
+//    }
+
     @PutMapping(value = "/update/{id}", consumes = {"multipart/form-data", "application/json"})
-    @PreAuthorize("hasAnyRole('Admin', 'Engineer','SuperEngineer')")
-    public ResponseEntity<?> updateDailyMaterial(
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    public ResponseEntity<DailyMaterial> updateDailyMaterial(
             @PathVariable Long id,
             @RequestPart(value = "data", required = false) DailyMaterialRequestDTO dto,
             @RequestPart(value = "vehicalImg", required = false) MultipartFile vehicalImg,
-            @AuthenticationPrincipal UserDetails userDetails) {
+            @AuthenticationPrincipal UserDetails userDetails
+    ) throws IOException, FirebaseMessagingException {
 
         boolean isAdmin = userDetails.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_Admin"));
 
-        DailyMaterial updated = dailyMaterialService.updateDailyMaterial(id, dto, userDetails.getUsername(), isAdmin, vehicalImg);
-        return ResponseEntity.ok(updated);
+        return ResponseEntity.ok(
+                dailyMaterialService.updateDailyMaterial(
+                        id,
+                        dto,
+                        userDetails.getUsername(),
+                        isAdmin,
+                        vehicalImg
+                )
+        );
     }
+
+
 
     @PutMapping("/items/prices")
     @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
