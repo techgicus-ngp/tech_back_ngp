@@ -1,13 +1,16 @@
 package com.nagpurproperty.NagpurProperty.Controller;
 
 import com.google.firebase.messaging.FirebaseMessagingException;
-import com.nagpurproperty.NagpurProperty.DTO.DailyMaterialDto.DailyMaterialRequestDTO;
-import com.nagpurproperty.NagpurProperty.DTO.DailyMaterialDto.DailyMaterialResponseDTO;
-import com.nagpurproperty.NagpurProperty.DTO.DailyMaterialDto.UpdateDailyMaterialPriceDTO;
+import com.nagpurproperty.NagpurProperty.DTO.DailyMaterialDto.*;
+import com.nagpurproperty.NagpurProperty.DTO.VendorDto.VendorMaterialResponseDTO;
+import com.nagpurproperty.NagpurProperty.DTO.VendorDto.VendorPaymentRequest;
+import com.nagpurproperty.NagpurProperty.DTO.VendorDto.VendorPaymentResponsed;
 import com.nagpurproperty.NagpurProperty.Entity.DailyMaterial;
 import com.nagpurproperty.NagpurProperty.Entity.DailyMaterialitem;
+import com.nagpurproperty.NagpurProperty.Entity.MaterialPayment;
 import com.nagpurproperty.NagpurProperty.Repository.DailyMaterialItemRepository;
 import com.nagpurproperty.NagpurProperty.Service.DailyMaterialService;
+import com.nagpurproperty.NagpurProperty.Service.MaterialAccountService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -18,6 +21,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -32,30 +36,48 @@ public class DailyMaterialController {
     @Autowired
     private DailyMaterialItemRepository dailyMaterialItemRepository;
 
+    @Autowired
+    private MaterialAccountService materialAccountService;
+
+
+
 
     @PostMapping(value = "/add", consumes = {"multipart/form-data", "application/json"})
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer', 'Engineer')")
-    public ResponseEntity<?> addDailyMaterial(
-            @RequestPart(value = "data", required = false) DailyMaterialRequestDTO dto,
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    public ResponseEntity<DailyMaterial> addDailyMaterial(
+            @RequestPart(value = "data",required = false) DailyMaterialRequestDTO dto,
             @RequestPart(value = "vehicalImg", required = false) MultipartFile vehicalImg,
-            @AuthenticationPrincipal UserDetails userDetails) throws FirebaseMessagingException, IOException {
+            @AuthenticationPrincipal UserDetails userDetails
+    ) throws FirebaseMessagingException, IOException {
 
         boolean isAdmin = userDetails.getAuthorities().stream()
                 .anyMatch(a -> a.getAuthority().equals("ROLE_Admin"));
 
-        DailyMaterial saved = dailyMaterialService. addDailyMaterial(dto, userDetails.getUsername(), isAdmin, vehicalImg);
-        return ResponseEntity.ok(saved);
+        return ResponseEntity.ok(
+                dailyMaterialService.addDailyMaterial(
+                        dto,
+                        userDetails.getUsername(),
+                        isAdmin,
+                        vehicalImg
+                )
+        );
     }
 
+
+
+
+
     @GetMapping("/my-materials")
-    @PreAuthorize("hasAnyRole('Admin', 'SuperEngineer')")
-    public ResponseEntity<?> getAllMaterials(
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer')")
+    public ResponseEntity<MaterialAccountResponseDTO> getAllMaterials(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
 
-        Page<DailyMaterial> materials = dailyMaterialService.getAllMaterials(page, size);
-        return ResponseEntity.ok(materials);
+        return ResponseEntity.ok(
+                dailyMaterialService.getMaterialAccountWithMaterials(page, size)
+        );
     }
+
 
 
     @GetMapping("/my-materials-forEngineer")
@@ -104,26 +126,88 @@ public class DailyMaterialController {
         return ResponseEntity.ok(updated);
     }
 
-    @PutMapping("/{id}/price")
-    public ResponseEntity<?> updatePrice(@PathVariable("id") Long dailyMaterialItemId,
-                                         @RequestBody UpdateDailyMaterialPriceDTO dto) {
+    @PutMapping("/items/prices")
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    public ResponseEntity<?> updateMultipleItemPrices(
+            @RequestBody BulkMaterialItemPriceUpdateDTO dto) {
 
-        DailyMaterialitem item = dailyMaterialItemRepository.findById(dailyMaterialItemId)
-                .orElseThrow(() -> new RuntimeException("DailyMaterialitem not found with id: " + dailyMaterialItemId));
-
-        item.setPrice(dto.getPrice());
-        dailyMaterialItemRepository.save(item);
-
-        return ResponseEntity.ok(item);
+        return ResponseEntity.ok(
+                dailyMaterialService.updateMultipleItemPrices(dto)
+        );
     }
+
 
 
     @GetMapping("/get/{id}")
     @PreAuthorize("hasAnyRole('Admin', 'Engineer','SuperEngineer')")
     public ResponseEntity<?> getDailyMaterialById(@PathVariable Long id) {
-        DailyMaterial dailyMaterial = dailyMaterialService.getDailyMaterialById(id);
+        DailyMaterial dailyMaterial = dailyMaterialService. getDailyMaterialById(id);
         return ResponseEntity.ok(dailyMaterial);
     }
+
+    //----------------------------//new api dilly material---------
+
+    @GetMapping("/{vendorId}/materials")
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    public ResponseEntity<VendorMaterialResponseDTO> getVendorMaterials(
+            @PathVariable Long vendorId) {
+
+        return ResponseEntity.ok(
+                dailyMaterialService.getVendorWithMaterials(vendorId)
+        );
+    }
+
+//--------------------------paymemet-Section------------
+
+
+
+    @PostMapping("/vendor/payment")
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    public ResponseEntity<VendorPaymentResponsed> addVendorPayment(
+            @RequestBody VendorPaymentRequest request) {
+
+        return ResponseEntity.ok(
+                materialAccountService.addVendorPayment(request)
+        );
+    }
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    public ResponseEntity<List<VendorPaymentResponsed>> getAllPayments() {
+        return ResponseEntity.ok(materialAccountService.getAllPayments());
+    }
+
+    @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    public ResponseEntity<VendorPaymentResponsed> getPaymentById(@PathVariable Long id) {
+        return ResponseEntity.ok(materialAccountService.getPaymentById(id));
+    }
+
+    @GetMapping("/vendor/{vendorId}")
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    public ResponseEntity<List<VendorPaymentResponsed>> getPaymentsByVendor(
+            @PathVariable Long vendorId) {
+        return ResponseEntity.ok(materialAccountService.getPaymentsByVendor(vendorId));
+    }
+
+    @PutMapping("/edit/{id}")
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    public ResponseEntity<VendorPaymentResponsed> updatePayment(
+            @PathVariable Long id,
+            @RequestBody VendorPaymentRequest request) {
+
+        return ResponseEntity.ok(
+                materialAccountService.updatePayment(id, request)
+        );
+    }
+
+    @DeleteMapping("/delete-payment/{id}")
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    public ResponseEntity<Void> deletePayment(@PathVariable Long id) {
+        materialAccountService.deletePayment(id);
+        return ResponseEntity.noContent().build();
+    }
+
 
 
 }

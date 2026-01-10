@@ -14,6 +14,7 @@ public class DailyMaterialResponseDTO {
     private LocalTime time;
     private String vehicalImg;
     private String remark;
+    private String DmNo;
     private List<DailyMaterialItemDTO> materialItems;
 
     public Long getDailyMaterialId() {
@@ -94,5 +95,13 @@ public class DailyMaterialResponseDTO {
 
     public void setMaterialItems(List<DailyMaterialItemDTO> materialItems) {
         this.materialItems = materialItems;
+    }
+
+    public String getDmNo() {
+        return DmNo;
+    }
+
+    public void setDmNo(String dmNo) {
+        DmNo = dmNo;
     }
 }

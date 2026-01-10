@@ -1,6 +1,7 @@
 package com.nagpurproperty.NagpurProperty.Entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 
 import java.util.List;
@@ -15,11 +16,24 @@ public class Vendor {
 
     private String VendorName;
     private String phoneNo;
+    @Column(nullable = false)
+    private Double totalAmount = 0.0;
 
-    @ManyToOne
-    @JoinColumn(name = "project_id",nullable = true)
-    @JsonBackReference
-    private Project project;
+    @Column(nullable = false)
+    private Double paidAmount = 0.0;
+
+    @Column(nullable = false)
+    private Double balanceAmount = 0.0;
+
+
+    @OneToMany(mappedBy = "vendor", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private List<DailyMaterial> dailyMaterials;
+
+//    @ManyToOne
+//    @JoinColumn(name = "project_id",nullable = true)
+//    @JsonBackReference
+//    private Project project;
 
 //    @OneToMany(mappedBy = "vendor", cascade = CascadeType.ALL)
 //    private List<Material> materials;
@@ -48,11 +62,43 @@ public class Vendor {
         this.phoneNo = phoneNo;
     }
 
-    public Project getProject() {
-        return project;
+//    public Project getProject() {
+//        return project;
+//    }
+//
+//    public void setProject(Project project) {
+//        this.project = project;
+//    }
+
+    public Double getTotalAmount() {
+        return totalAmount;
     }
 
-    public void setProject(Project project) {
-        this.project = project;
+    public void setTotalAmount(Double totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    public Double getPaidAmount() {
+        return paidAmount;
+    }
+
+    public void setPaidAmount(Double paidAmount) {
+        this.paidAmount = paidAmount;
+    }
+
+    public Double getBalanceAmount() {
+        return balanceAmount;
+    }
+
+    public void setBalanceAmount(Double balanceAmount) {
+        this.balanceAmount = balanceAmount;
+    }
+
+    public List<DailyMaterial> getDailyMaterials() {
+        return dailyMaterials;
+    }
+
+    public void setDailyMaterials(List<DailyMaterial> dailyMaterials) {
+        this.dailyMaterials = dailyMaterials;
     }
 }

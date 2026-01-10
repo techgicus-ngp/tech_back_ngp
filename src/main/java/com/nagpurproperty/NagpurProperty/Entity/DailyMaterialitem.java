@@ -4,7 +4,8 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
 @Entity
-public class DailyMaterialitem {
+public class
+DailyMaterialitem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -12,8 +13,10 @@ public class DailyMaterialitem {
 
     private String dailyMaterialName;
     private String unit;
+    private String size;
     private int  materialQty;
     private Double price;
+    private Double total;
 
     @ManyToOne
     @JoinColumn(name = "daily_material_id")
@@ -67,4 +70,22 @@ public class DailyMaterialitem {
     public void setDailyMaterial(DailyMaterial dailyMaterial) {
         this.dailyMaterial = dailyMaterial;
     }
+
+    public String getSize() {
+        return size;
+    }
+
+    public void setSize(String size) {
+        this.size = size;
+    }
+
+    public Double getTotal() {
+        return total;
+    }
+
+    public void setTotal(Double total) {
+        this.total = total;
+    }
+
+
 }

@@ -45,8 +45,8 @@ public class VehicleInsuranceScheduler {
     private EMINotificationService taskNotificationService;
 
 
-    @Scheduled(cron = "0 0 9 * * *")   // Everyday at 9 AM
-//@Scheduled(cron = "0 37 14 * * *")   // Everyday at 9 AM
+//    @Scheduled(cron = "0 0 9 * * *")   // Everyday at 9 AM
+@Scheduled(cron = "0 26 15 * * *")   // Everyday at 9 AM
 public void sendInsuranceExpiryReminder() throws FirebaseMessagingException {
 
         List<VehicleInsurance> list = vehicleInsuranceRepository.findAll();

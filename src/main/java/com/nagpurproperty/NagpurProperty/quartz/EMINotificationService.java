@@ -9,7 +9,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 @Service
-public class EMINotificationService {
+public class  EMINotificationService {
     @Autowired
     private NotificationRepository notificationRepository;
 
@@ -32,6 +32,28 @@ public class EMINotificationService {
         notification.setTitle(title);
         notification.setBody(message);
         notification.setSentAt(dateTime);
+
+
+        notificationRepository.save(notification);
+    }
+
+    public void sendNotificationToUser(Long userId,
+                                       String role,
+                                       String title,
+                                       String message,
+                                       LocalDateTime dateTime,
+                                       Long machineId) {
+
+
+
+        Notification notification = new Notification();
+
+        notification.setOwnerId(userId);
+        notification.setOwnerType(role);
+        notification.setTitle(title);
+        notification.setBody(message);
+        notification.setSentAt(dateTime);
+        notification.setMachineId(machineId);
 
 
         notificationRepository.save(notification);

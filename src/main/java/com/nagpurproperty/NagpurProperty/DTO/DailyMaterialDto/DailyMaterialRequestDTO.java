@@ -3,13 +3,33 @@ package com.nagpurproperty.NagpurProperty.DTO.DailyMaterialDto;
 import java.util.List;
 
 public class DailyMaterialRequestDTO {
+
+
+    private Long vendorId;
     private String supplierName;
     private String vehicleNo;
     private String siteName;
     private String vehicalImg;
     private String engineerName;
     private String remark;
+    private String DmNo;
     private List<DailyMaterialItemDTO> materialItems;
+
+    public Long getVendorId() {
+        return vendorId;
+    }
+
+    public void setVendorId(Long vendorId) {
+        this.vendorId = vendorId;
+    }
+
+    public String getDmNo() {
+        return DmNo;
+    }
+
+    public void setDmNo(String dmNo) {
+        DmNo = dmNo;
+    }
 
     public String getSupplierName() { return supplierName; }
     public void setSupplierName(String supplierName) { this.supplierName = supplierName; }

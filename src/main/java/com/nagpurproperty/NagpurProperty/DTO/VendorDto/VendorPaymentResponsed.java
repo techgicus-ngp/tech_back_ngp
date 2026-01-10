@@ -6,79 +6,96 @@ import com.nagpurproperty.NagpurProperty.Entity.enumeration.ProjectStatus;
 import java.time.LocalDate;
 
 public class VendorPaymentResponsed {
-    private Long id;
+
+private Long paymentId;
+    private Long vendorId;
+    private String vendorName;
     private Double amount;
-    private InstallmentStatus paymentMode;
-    private LocalDate paymentDate;
+    private String paymentMode;
     private String remark;
-    private ProjectSummary project;
-    private VendorSummary vendor;
+    private LocalDate paymentDate;
 
-    // Getters and Setters
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    private Double totalAmount;
+    private Double paidAmount;
+    private Double balanceAmount;
 
-    public Double getAmount() { return amount; }
-    public void setAmount(Double amount) { this.amount = amount; }
+    public Long getVendorId() {
+        return vendorId;
+    }
 
+    public void setVendorId(Long vendorId) {
+        this.vendorId = vendorId;
+    }
 
-    public InstallmentStatus getPaymentMode() {
+    public Double getTotalAmount() {
+        return totalAmount;
+    }
+
+    public void setTotalAmount(Double totalAmount) {
+        this.totalAmount = totalAmount;
+    }
+
+    public Double getPaidAmount() {
+        return paidAmount;
+    }
+
+    public void setPaidAmount(Double paidAmount) {
+        this.paidAmount = paidAmount;
+    }
+
+    public Double getBalanceAmount() {
+        return balanceAmount;
+    }
+
+    public void setBalanceAmount(Double balanceAmount) {
+        this.balanceAmount = balanceAmount;
+    }
+
+    public Long getPaymentId() {
+        return paymentId;
+    }
+
+    public void setPaymentId(Long paymentId) {
+        this.paymentId = paymentId;
+    }
+
+    public String getVendorName() {
+        return vendorName;
+    }
+
+    public void setVendorName(String vendorName) {
+        this.vendorName = vendorName;
+    }
+
+    public Double getAmount() {
+        return amount;
+    }
+
+    public void setAmount(Double amount) {
+        this.amount = amount;
+    }
+
+    public String getPaymentMode() {
         return paymentMode;
     }
 
-    public void setPaymentMode(InstallmentStatus paymentMode) {
+    public void setPaymentMode(String paymentMode) {
         this.paymentMode = paymentMode;
     }
 
-    public LocalDate getPaymentDate() { return paymentDate; }
-    public void setPaymentDate(LocalDate paymentDate) { this.paymentDate = paymentDate; }
-
-    public String getRemark() { return remark; }
-    public void setRemark(String remark) { this.remark = remark; }
-
-    public ProjectSummary getProject() { return project; }
-    public void setProject(ProjectSummary project) { this.project = project; }
-
-    public VendorSummary getVendor() { return vendor; }
-    public void setVendor(VendorSummary vendor) { this.vendor = vendor; }
-
-    // Inner DTOs
-    public static class ProjectSummary {
-        private Long id;
-        private String name;
-        private ProjectStatus status;
-        private String location;
-
-        public Long getId() { return id; }
-        public void setId(Long id) { this.id = id; }
-
-        public String getName() { return name; }
-        public void setName(String name) { this.name = name; }
-
-        public ProjectStatus getStatus() {
-            return status;
-        }
-
-        public void setStatus(ProjectStatus status) {
-            this.status = status;
-        }
-
-        public String getLocation() { return location; }
-        public void setLocation(String location) { this.location = location; }
+    public String getRemark() {
+        return remark;
     }
 
-    public static class VendorSummary {
-        private Long id;
-        private String vendorName;
-        private String phoneNo;
+    public void setRemark(String remark) {
+        this.remark = remark;
+    }
 
-        public Long getId() { return id; }
-        public void setId(Long id) { this.id = id; }
+    public LocalDate getPaymentDate() {
+        return paymentDate;
+    }
 
-        public String getVendorName() { return vendorName; }
-        public void setVendorName(String vendorName) { this.vendorName = vendorName; }
-
-        public String getPhoneNo() { return phoneNo; }
-        public void setPhoneNo(String phoneNo) { this.phoneNo = phoneNo; }
+    public void setPaymentDate(LocalDate paymentDate) {
+        this.paymentDate = paymentDate;
     }
 }

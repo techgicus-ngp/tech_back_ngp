@@ -20,7 +20,7 @@ public class Worker {
     private Double totalAmount = 0.0;
     private Double paidAmount = 0.0;
     private Double balanceAmount = 0.0;
-    private Integer daysWorked = 0;
+    private Double daysWorked = 0.0;
     private String siteName;
 
     @OneToMany(mappedBy = "worker", cascade = CascadeType.ALL, orphanRemoval = true)
@@ -95,11 +95,12 @@ public class Worker {
         this.balanceAmount = balanceAmount;
     }
 
-    public Integer getDaysWorked() {
+
+    public Double getDaysWorked() {
         return daysWorked;
     }
 
-    public void setDaysWorked(Integer daysWorked) {
+    public void setDaysWorked(Double daysWorked) {
         this.daysWorked = daysWorked;
     }
 

@@ -13,13 +13,12 @@ public class VendorPayment {
     private Long id;
 
     private Double amount;
-    private InstallmentStatus paymentMode;
-    private LocalDate paymentDate;
+    private String paymentMode;
     private String remark;
-
-    @ManyToOne
-    @JoinColumn(name = "project_id")
-    private Project project;
+    private LocalDate paymentDate;
+//    @ManyToOne
+//    @JoinColumn(name = "project_id")
+//    private Project project;
 
     @ManyToOne
     @JoinColumn(name = "vendor_id")
@@ -41,20 +40,12 @@ public class VendorPayment {
         this.amount = amount;
     }
 
-    public InstallmentStatus getPaymentMode() {
+    public String getPaymentMode() {
         return paymentMode;
     }
 
-    public void setPaymentMode(InstallmentStatus paymentMode) {
+    public void setPaymentMode(String paymentMode) {
         this.paymentMode = paymentMode;
-    }
-
-    public LocalDate getPaymentDate() {
-        return paymentDate;
-    }
-
-    public void setPaymentDate(LocalDate paymentDate) {
-        this.paymentDate = paymentDate;
     }
 
     public String getRemark() {
@@ -65,12 +56,12 @@ public class VendorPayment {
         this.remark = remark;
     }
 
-    public Project getProject() {
-        return project;
+    public LocalDate getPaymentDate() {
+        return paymentDate;
     }
 
-    public void setProject(Project project) {
-        this.project = project;
+    public void setPaymentDate(LocalDate paymentDate) {
+        this.paymentDate = paymentDate;
     }
 
     public Vendor getVendor() {

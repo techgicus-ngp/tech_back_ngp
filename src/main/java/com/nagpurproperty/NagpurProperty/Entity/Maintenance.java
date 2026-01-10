@@ -1,10 +1,8 @@
 package com.nagpurproperty.NagpurProperty.Entity;
 
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.MachineUsageType;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
@@ -14,12 +12,16 @@ public class Maintenance {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String machineName;
-    private String serviceType;
-    private String description;
-    private LocalDate scheduledDate;
-    private  Double cost;
-    private String technicianName;
+    private Double triggerValue;
+    @Enumerated(EnumType.STRING)
+    private MachineUsageType usageType;
+    private LocalDate serviceDate;
+    private String status;
+    private String billimage;
+
+    @ManyToOne
+    @JoinColumn(name = "machine_id")
+    private AddMachine machine;
 
     public Long getId() {
         return id;
@@ -29,51 +31,52 @@ public class Maintenance {
         this.id = id;
     }
 
-    public String getMachineName() {
-        return machineName;
+    public Double getTriggerValue() {
+        return triggerValue;
     }
 
-    public void setMachineName(String machineName) {
-        this.machineName = machineName;
+    public void setTriggerValue(Double triggerValue) {
+        this.triggerValue = triggerValue;
     }
 
-    public String getServiceType() {
-        return serviceType;
+
+    public MachineUsageType getUsageType() {
+        return usageType;
     }
 
-    public void setServiceType(String serviceType) {
-        this.serviceType = serviceType;
+    public void setUsageType(MachineUsageType usageType) {
+        this.usageType = usageType;
     }
 
-    public String getDescription() {
-        return description;
+    public LocalDate getServiceDate() {
+        return serviceDate;
     }
 
-    public void setDescription(String description) {
-        this.description = description;
+    public void setServiceDate(LocalDate serviceDate) {
+        this.serviceDate = serviceDate;
     }
 
-    public LocalDate getScheduledDate() {
-        return scheduledDate;
+    public String getStatus() {
+        return status;
     }
 
-    public void setScheduledDate(LocalDate scheduledDate) {
-        this.scheduledDate = scheduledDate;
+    public void setStatus(String status) {
+        this.status = status;
     }
 
-    public Double getCost() {
-        return cost;
+    public AddMachine getMachine() {
+        return machine;
     }
 
-    public void setCost(Double cost) {
-        this.cost = cost;
+    public void setMachine(AddMachine machine) {
+        this.machine = machine;
     }
 
-    public String getTechnicianName() {
-        return technicianName;
+    public String getBillimage() {
+        return billimage;
     }
 
-    public void setTechnicianName(String technicianName) {
-        this.technicianName = technicianName;
+    public void setBillimage(String billimage) {
+        this.billimage = billimage;
     }
 }

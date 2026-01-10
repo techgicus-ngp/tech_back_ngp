@@ -7,6 +7,9 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface AddMachineMapper {
 
-AddMachine toEntity(AddMachineDto dto);
+//AddMachine toEntity(AddMachineDto dto);
+//    AddMachineDto toDto(AddMachine entity);
+
+    AddMachine toEntity(AddMachineDto dto);
     AddMachineDto toDto(AddMachine entity);
 }

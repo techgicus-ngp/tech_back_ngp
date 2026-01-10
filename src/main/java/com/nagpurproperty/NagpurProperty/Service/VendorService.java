@@ -29,13 +29,13 @@ public class VendorService {
         vendor.setVendorName(vendorDto.getVendorName());
         vendor.setPhoneNo(vendorDto.getPhoneNo());
 
-        if (vendorDto.getProjectId() != null) {
-            Project project = projectRepository.findById(vendorDto.getProjectId())
-                    .orElseThrow(() -> new EntityNotFoundException("Project not found"));
-            vendor.setProject(project);
-        } else {
-            vendor.setProject(null); // or skip setting
-        }
+//        if (vendorDto.getProjectId() != null) {
+//            Project project = projectRepository.findById(vendorDto.getProjectId())
+//                    .orElseThrow(() -> new EntityNotFoundException("Project not found"));
+//            vendor.setProject(project);
+//        } else {
+//            vendor.setProject(null); // or skip setting
+//        }
 
         return vendorRepository.save(vendor);
     }
@@ -63,27 +63,29 @@ public class VendorService {
 
     }
 
-    public List<VendorResponse> getAllVendorBtProjectId(Long projectId) {
-        List<Vendor> vendorList = vendorRepository.findByProjectId(projectId);
+//    public List<VendorResponse> getAllVendorBtProjectId(Long projectId) {
+//        List<Vendor> vendorList = vendorRepository.findByProjectId(projectId);
+//
+//        return vendorList.stream()
+//                .map(vendor -> {
+//                    VendorResponse response = new VendorResponse();
+//                    response.setId(vendor.getId());
+//                    response.setVendorName(vendor.getVendorName());
+//                    response.setPhoneNo(vendor.getPhoneNo());
+//
+//                  //  Project project = vendor.getProject();
+////if (project != null) {
+////                        response.setProjectId(project.getId());
+////                        response.setProjectName(project.getName());
+////                        response.setProjectLocation(project.getLocation());
+//                    }
+//
+//                    return response;
+//                })
+//                .collect(Collectors.toList());
+//    }
 
-        return vendorList.stream()
-                .map(vendor -> {
-                    VendorResponse response = new VendorResponse();
-                    response.setId(vendor.getId());
-                    response.setVendorName(vendor.getVendorName());
-                    response.setPhoneNo(vendor.getPhoneNo());
 
-                    Project project = vendor.getProject();
-                    if (project != null) {
-//                        response.setProjectId(project.getId());
-//                        response.setProjectName(project.getName());
-//                        response.setProjectLocation(project.getLocation());
-                    }
-
-                    return response;
-                })
-                .collect(Collectors.toList());
-    }
     public Vendor updateVendor(Long id, VendorDto vendorDto) {
         Vendor vendor = vendorRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Vendor not found with ID: " + id));
@@ -94,9 +96,9 @@ public class VendorService {
         if (vendorDto.getProjectId() != null) {
             Project project = projectRepository.findById(vendorDto.getProjectId())
                     .orElseThrow(() -> new EntityNotFoundException("Project not found"));
-            vendor.setProject(project);
+          //  vendor.setProject(project);
         } else {
-            vendor.setProject(null);
+         //   vendor.setProject(null);
         }
 
         return vendorRepository.save(vendor);

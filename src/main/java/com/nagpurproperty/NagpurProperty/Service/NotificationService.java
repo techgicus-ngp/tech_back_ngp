@@ -122,4 +122,13 @@ public class NotificationService {
         }
 
     }
+
+    public boolean existsByUserAndMachine(Long userId,
+                                          String role,
+                                          Long machineId) {
+
+        return notificationRepository
+                .existsByOwnerIdAndOwnerTypeAndMachineId(userId, role, machineId);
+    }
+
 }

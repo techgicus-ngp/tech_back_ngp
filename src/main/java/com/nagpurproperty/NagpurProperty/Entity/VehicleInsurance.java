@@ -1,9 +1,6 @@
 package com.nagpurproperty.NagpurProperty.Entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 
 import java.time.LocalDate;
 
@@ -19,7 +16,14 @@ public class VehicleInsurance {
     private LocalDate endDate;
     private String insuranceType;
     private String images;
+    private String rcimage;
+    private String driverlicenceimage;
     private String forwhom;
+
+    @ManyToOne
+    @JoinColumn(name = "machine_id")
+    private AddMachine machine;
+
 
     public Long getId() {
         return id;
@@ -91,5 +95,29 @@ public class VehicleInsurance {
 
     public void setForwhom(String forwhom) {
         this.forwhom = forwhom;
+    }
+
+    public String getRcimage() {
+        return rcimage;
+    }
+
+    public void setRcimage(String rcimage) {
+        this.rcimage = rcimage;
+    }
+
+    public String getDriverlicenceimage() {
+        return driverlicenceimage;
+    }
+
+    public void setDriverlicenceimage(String driverlicenceimage) {
+        this.driverlicenceimage = driverlicenceimage;
+    }
+
+    public AddMachine getMachine() {
+        return machine;
+    }
+
+    public void setMachine(AddMachine machine) {
+        this.machine = machine;
     }
 }

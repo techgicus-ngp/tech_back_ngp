@@ -14,4 +14,6 @@ public interface NotificationRepository extends JpaRepository<Notification,Long>
     List<Notification> findAllByOwnerIdAndOwnerTypeOrderBySentAtDesc(Long userId, String userType);
 
     void deleteAllByLeadId(Long leadId);
+
+    boolean existsByOwnerIdAndOwnerTypeAndMachineId(Long userId, String role, Long machineId);
 }

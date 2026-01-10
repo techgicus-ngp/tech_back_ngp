@@ -32,6 +32,8 @@ public class Notification {
 
     private Long taskId;
 
+    private Long machineId;
+
     public Notification() {
     }
 
@@ -126,5 +128,13 @@ public class Notification {
 
     public void setTaskId(Long taskId) {
         this.taskId = taskId;
+    }
+
+    public Long getMachineId() {
+        return machineId;
+    }
+
+    public void setMachineId(Long machineId) {
+        this.machineId = machineId;
     }
 }

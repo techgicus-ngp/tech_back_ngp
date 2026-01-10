@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 
 public interface VendorPaymentRepository extends JpaRepository<VendorPayment,Long> {
@@ -14,4 +15,7 @@ public interface VendorPaymentRepository extends JpaRepository<VendorPayment,Lon
     void deleteAllByVendorId(@Param("vendorId") Long vendorId);
 
     List<VendorPayment> findByVendorId(Long vendorId);
+
+
+    // List<VendorPayment> findByVendorId(Long vendorId);
 }

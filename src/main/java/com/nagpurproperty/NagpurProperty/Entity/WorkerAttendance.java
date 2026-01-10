@@ -1,5 +1,6 @@
 package com.nagpurproperty.NagpurProperty.Entity;
 
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.AttendanceType;
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -12,7 +13,11 @@ public class WorkerAttendance {
     private Long id;
 
     private LocalDate date ;
-    private Boolean present; // true = present, false = absent
+//    private Boolean present; // true = present, false = absent
+
+
+    @Enumerated(EnumType.STRING)
+    private AttendanceType attendanceType;
 
     @ManyToOne
     @JoinColumn(name = "worker_id")
@@ -34,12 +39,21 @@ public class WorkerAttendance {
         this.date = date;
     }
 
-    public Boolean getPresent() {
-        return present;
+//    public Boolean getPresent() {
+//        return present;
+//    }
+//
+//    public void setPresent(Boolean present) {
+//        this.present = present;
+//    }
+
+
+    public AttendanceType getAttendanceType() {
+        return attendanceType;
     }
 
-    public void setPresent(Boolean present) {
-        this.present = present;
+    public void setAttendanceType(AttendanceType attendanceType) {
+        this.attendanceType = attendanceType;
     }
 
     public Worker getWorker() {

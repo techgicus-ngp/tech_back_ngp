@@ -1,25 +1,27 @@
 package com.nagpurproperty.NagpurProperty.DTO.WorkerDto;
 
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.AttendanceType;
+
 import java.time.LocalDate;
 
 public class WorkerAttendanceResponseDTO {
     private Long id;
     private LocalDate date;
-    private boolean present;
+    private AttendanceType attendanceType;
     private String workerName;
-    private Integer daysWorked;
+    private Double daysWorked;
     private String siteName;
 
-    public WorkerAttendanceResponseDTO(Long id, LocalDate date, boolean present, String workerName, Integer daysWorked, String siteName) {
+    public WorkerAttendanceResponseDTO(Long id, LocalDate date, AttendanceType attendanceType, String workerName, Double daysWorked, String siteName) {
         this.id = id;
         this.date = date;
-        this.present = present;
+        this.attendanceType = attendanceType;
         this.workerName = workerName;
         this.daysWorked = daysWorked;
         this.siteName = siteName;
     }
 
-    // getters and setters
+// getters and setters
 
 
     public Long getId() {
@@ -38,12 +40,12 @@ public class WorkerAttendanceResponseDTO {
         this.date = date;
     }
 
-    public boolean isPresent() {
-        return present;
+    public AttendanceType getAttendanceType() {
+        return attendanceType;
     }
 
-    public void setPresent(boolean present) {
-        this.present = present;
+    public void setAttendanceType(AttendanceType attendanceType) {
+        this.attendanceType = attendanceType;
     }
 
     public String getWorkerName() {
@@ -54,11 +56,11 @@ public class WorkerAttendanceResponseDTO {
         this.workerName = workerName;
     }
 
-    public Integer getDaysWorked() {
+    public Double getDaysWorked() {
         return daysWorked;
     }
 
-    public void setDaysWorked(Integer daysWorked) {
+    public void setDaysWorked(Double daysWorked) {
         this.daysWorked = daysWorked;
     }
 

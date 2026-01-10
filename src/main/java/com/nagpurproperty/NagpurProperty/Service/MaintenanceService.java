@@ -1,44 +1,155 @@
 package com.nagpurproperty.NagpurProperty.Service;
 
+import com.nagpurproperty.NagpurProperty.DTO.MachineDto.MaintenanceDto.MaintenanceRequest;
+import com.nagpurproperty.NagpurProperty.DTO.MachineDto.MaintenanceDto.MaintenanceResponse;
+import com.nagpurproperty.NagpurProperty.DTO.MachineDto.MaintenanceDto.MaintenanceStatusRequest;
+import com.nagpurproperty.NagpurProperty.Entity.AddMachine;
 import com.nagpurproperty.NagpurProperty.Entity.Maintenance;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.MachineUsageType;
+import com.nagpurproperty.NagpurProperty.Repository.AddMachineRepository;
 import com.nagpurproperty.NagpurProperty.Repository.MaintenanceRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
 public class MaintenanceService {
 
+    @Autowired
+    private FileService fileService;
+
     private final MaintenanceRepository maintenanceRepository;
+    private final AddMachineRepository machineRepository;
 
-    public MaintenanceService(MaintenanceRepository maintenanceRepository) {
+    public MaintenanceService(MaintenanceRepository maintenanceRepository,AddMachineRepository machineRepositor) {
         this.maintenanceRepository = maintenanceRepository;
+        this.machineRepository=machineRepositor;
     }
+    public Maintenance createMaintenance(
+            Long machineId,
+            Double triggerValue,
+            MachineUsageType usageType,
+            LocalDate serviceDate,
+            String status,
+            MultipartFile billimage
+    ) throws IOException {
 
-    public Maintenance createMaintenance(Maintenance maintenance) {
+        AddMachine machine = machineRepository.findById(machineId)
+                .orElseThrow(() -> new RuntimeException("Machine not found"));
+
+        boolean exists = maintenanceRepository
+                .existsByMachine_IdAndTriggerValue(machineId, triggerValue);
+
+        if (exists) {
+            throw new RuntimeException("Maintenance already exists for this value");
+        }
+
+        Maintenance maintenance = new Maintenance();
+        maintenance.setMachine(machine);
+        maintenance.setTriggerValue(triggerValue);
+        maintenance.setUsageType(usageType);
+        maintenance.setServiceDate(serviceDate != null ? serviceDate : LocalDate.now());
+        maintenance.setStatus(status != null ? status : "PENDING");
+
+        if (billimage != null && !billimage.isEmpty()) {
+            maintenance.setBillimage(fileService.uploadFile(billimage));
+        }
+
         return maintenanceRepository.save(maintenance);
     }
 
-    public List<Maintenance> getAllMaintenances() {
-        return maintenanceRepository.findAll();
+
+    public List<MaintenanceResponse> getByMachine(Long machineId) {
+
+        return maintenanceRepository
+                .findByMachine_IdOrderByTriggerValueAsc(machineId)
+                .stream()
+                .map(m -> {
+
+                    MaintenanceResponse r = new MaintenanceResponse();
+                    r.setId(m.getId());
+                    r.setMachineId(m.getMachine().getId());
+                    r.setMachineName(m.getMachine().getMachineName());
+                    r.setUsageType(m.getUsageType());
+                    r.setTriggerValue(m.getTriggerValue());
+                    r.setServiceDate(m.getServiceDate());
+                    r.setStatus(m.getStatus());
+                    r.setBillimage(m.getBillimage());
+
+                    return r;
+                })
+                .toList();
     }
 
-    public Maintenance getMaintenanceById(Long id) {
-        return maintenanceRepository.findById(id).orElseThrow(() -> new RuntimeException("Maintenance not found"));
+
+    public Maintenance updateStatus(
+            Long id,
+            String status,
+            MultipartFile billimage
+    ) throws IOException {
+
+        Maintenance maintenance = maintenanceRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Maintenance not found"));
+
+        maintenance.setStatus(status);
+
+        if (billimage != null && !billimage.isEmpty()) {
+            maintenance.setBillimage(fileService.uploadFile(billimage));
+        }
+
+        return maintenanceRepository.save(maintenance);
     }
 
-    public Maintenance updateMaintenance(Long id, Maintenance updatedMaintenance) {
-        Maintenance existing = getMaintenanceById(id);
-        existing.setMachineName(updatedMaintenance.getMachineName());
-        existing.setServiceType(updatedMaintenance.getServiceType());
-        existing.setDescription(updatedMaintenance.getDescription());
-        existing.setScheduledDate(updatedMaintenance.getScheduledDate());
-        existing.setCost(updatedMaintenance.getCost());
-        existing.setTechnicianName(updatedMaintenance.getTechnicianName());
-        return maintenanceRepository.save(existing);
+
+    public Maintenance updateMaintenance(
+            Long id,
+            Long machineId,
+            Double triggerValue,
+            MachineUsageType usageType,
+            LocalDate serviceDate,
+            String status,
+            MultipartFile billimage
+    ) throws IOException {
+
+        Maintenance maintenance = maintenanceRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Maintenance not found"));
+
+        AddMachine machine = machineRepository.findById(machineId)
+                .orElseThrow(() -> new RuntimeException("Machine not found"));
+
+        maintenance.setMachine(machine);
+        maintenance.setTriggerValue(triggerValue);
+        maintenance.setUsageType(usageType);
+        maintenance.setServiceDate(serviceDate);
+        maintenance.setStatus(status);
+
+        if (billimage != null && !billimage.isEmpty()) {
+            maintenance.setBillimage(fileService.uploadFile(billimage));
+        }
+
+        return maintenanceRepository.save(maintenance);
     }
 
-    public void deleteMaintenance(Long id) {
-        maintenanceRepository.deleteById(id);
+    public MaintenanceResponse getMaintenanceResponseById(Long id) {
+
+        Maintenance maintenance = maintenanceRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Maintenance not found"));
+
+        MaintenanceResponse response = new MaintenanceResponse();
+        response.setId(maintenance.getId());
+        response.setMachineId(maintenance.getMachine().getId());
+        response.setMachineName(maintenance.getMachine().getMachineName());
+        response.setTriggerValue(maintenance.getTriggerValue());
+        response.setUsageType(maintenance.getUsageType());
+        response.setServiceDate(maintenance.getServiceDate());
+        response.setStatus(maintenance.getStatus());
+        response.setBillimage(maintenance.getBillimage());
+
+        return response;
     }
+
 }

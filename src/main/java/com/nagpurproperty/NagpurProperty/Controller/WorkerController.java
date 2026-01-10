@@ -5,6 +5,7 @@ import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.WorkerAttendanceResponseD
 import com.nagpurproperty.NagpurProperty.Entity.Worker;
 import com.nagpurproperty.NagpurProperty.Entity.WorkerAttendance;
 import com.nagpurproperty.NagpurProperty.Entity.WorkerPayment;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.AttendanceType;
 import com.nagpurproperty.NagpurProperty.Repository.WorkerRepository;
 import com.nagpurproperty.NagpurProperty.Service.WorkerService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,12 +38,32 @@ public class WorkerController {
         return ResponseEntity.ok(workerService.addPayment(workerId, amountPaid, remark));
     }
 
-    @PostMapping("/{workerId}/attendance")
-    public ResponseEntity<WorkerAttendance> markAttendance(
-            @PathVariable Long workerId,
-            @RequestParam boolean present) {
-        return ResponseEntity.ok(workerService.markAttendance(workerId, present));
+//    @PostMapping("/{workerId}/attendance")
+//    public ResponseEntity<WorkerAttendance> markAttendance(
+//            @PathVariable Long workerId,
+//            @RequestParam boolean present) {
+//        return ResponseEntity.ok(workerService.markAttendance(workerId, present));
+//    }
+
+//    @GetMapping("/{workerId}/attendance")
+//    public ResponseEntity<WorkerAttendance> markAttendance(
+//            @PathVariable Long workerId,
+//            @RequestParam AttendanceType attendanceType) {
+//
+//        return ResponseEntity.ok(
+//                workerService.markAttendance(workerId, attendanceType)
+//        );
+//    }
+
+    @GetMapping("/{workerId}/attendance")
+    public ResponseEntity<List<WorkerAttendance>> getWorkerAttendance(
+            @PathVariable Long workerId) {
+
+        return ResponseEntity.ok(
+                workerService.getWorkerAttendance(workerId)
+        );
     }
+
 
     @PostMapping("/attendance/bulk")
     public ResponseEntity<List<WorkerAttendance>> markBulkAttendance(@RequestBody List<AttendanceRequest> attendanceRequests) {
@@ -56,7 +77,7 @@ public class WorkerController {
         return ResponseEntity.ok(workerService.getPaymentHistory(workerId));
     }
 
-    @GetMapping("/{workerId}/attendance")
+    @GetMapping("/{workerId}/attendanceHistory")
     public ResponseEntity<List<WorkerAttendanceResponseDTO>> getAttendanceHistory(@PathVariable Long workerId) {
         return ResponseEntity.ok(workerService.getAttendanceHistory(workerId));
     }

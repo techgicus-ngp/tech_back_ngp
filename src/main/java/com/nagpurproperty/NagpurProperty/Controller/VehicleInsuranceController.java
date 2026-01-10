@@ -1,6 +1,7 @@
 package com.nagpurproperty.NagpurProperty.Controller;
 
 
+import com.nagpurproperty.NagpurProperty.DTO.MachineDto.VehicleInsuranceResponse;
 import com.nagpurproperty.NagpurProperty.Entity.VehicleInsurance;
 import com.nagpurproperty.NagpurProperty.Service.FileService;
 import com.nagpurproperty.NagpurProperty.Service.VehicleInsuranceService;
@@ -11,6 +12,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -23,18 +25,51 @@ public class VehicleInsuranceController {
     private FileService fileService;
 
 
+//    @PostMapping("/create")
+//    @PreAuthorize("hasAnyRole('Admin','SuperEngineer', 'Engineer')")
+//    public ResponseEntity<VehicleInsurance> createInsurance(
+//            @RequestPart("data") VehicleInsurance insurance,
+//            @RequestPart(value = "image", required = false) MultipartFile imageFile) throws IOException {
+//
+//        if (imageFile != null && !imageFile.isEmpty()) {
+//            String uploadedUrl = fileService.uploadFile(imageFile);
+//            insurance.setImages(uploadedUrl);
+//        }
+//
+//        return ResponseEntity.ok(vehicleInsuranceService.create(insurance));
+//    }
+
     @PostMapping("/create")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer', 'Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
     public ResponseEntity<VehicleInsurance> createInsurance(
-            @RequestPart("data") VehicleInsurance insurance,
-            @RequestPart(value = "image", required = false) MultipartFile imageFile) throws IOException {
+            @RequestParam String mechineName,
+            @RequestParam String insuranceCompanyName,
+            @RequestParam Double amount,
+            @RequestParam LocalDate startDate,
+            @RequestParam LocalDate endDate,
+            @RequestParam String insuranceType,
+            @RequestParam String forwhom,
+            @RequestParam Long machineId,
+            @RequestParam(required = false) MultipartFile insuranceImage,
+            @RequestParam(required = false) MultipartFile rcImage,
+            @RequestParam(required = false) MultipartFile driverLicenseImage
+    ) throws IOException {
 
-        if (imageFile != null && !imageFile.isEmpty()) {
-            String uploadedUrl = fileService.uploadFile(imageFile);
-            insurance.setImages(uploadedUrl);
-        }
-
-        return ResponseEntity.ok(vehicleInsuranceService.create(insurance));
+        return ResponseEntity.ok(
+                vehicleInsuranceService.create(
+                        mechineName,
+                        insuranceCompanyName,
+                        amount,
+                        startDate,
+                        endDate,
+                        insuranceType,
+                        forwhom,
+                        machineId,
+                        insuranceImage,
+                        rcImage,
+                        driverLicenseImage
+                )
+        );
     }
 
 
@@ -48,25 +83,51 @@ public class VehicleInsuranceController {
 
     // GET BY ID
     @GetMapping("/{id}")
-    public ResponseEntity<VehicleInsurance> getInsuranceById(@PathVariable Long id) {
-        return ResponseEntity.ok(vehicleInsuranceService.getById(id));
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    public ResponseEntity<VehicleInsuranceResponse> getInsuranceById(@PathVariable Long id) {
+        return ResponseEntity.ok(vehicleInsuranceService.getInsuranceResponseById(id));
+    }
+
+    @GetMapping("/by-machine/{machineId}")
+    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    public ResponseEntity<List<VehicleInsuranceResponse>> getInsuranceByMachineId(
+            @PathVariable Long machineId) {
+
+        return ResponseEntity.ok(
+                vehicleInsuranceService.getByMachineId(machineId)
+        );
     }
 
 
-    // UPDATE
     @PutMapping("/update/{id}")
     @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
-    public ResponseEntity<VehicleInsurance> updateInsurance(
+    public ResponseEntity<VehicleInsuranceResponse> updateInsurance(
             @PathVariable Long id,
-            @RequestPart("data") VehicleInsurance updatedData,
-            @RequestPart(value = "image", required = false) MultipartFile imageFile) throws IOException {
+            @RequestParam String insuranceCompanyName,
+            @RequestParam Double amount,
+            @RequestParam String startDate,
+            @RequestParam String endDate,
+            @RequestParam String insuranceType,
+            @RequestParam String forwhom,
+            @RequestParam(required = false) MultipartFile image,
+            @RequestParam(required = false) MultipartFile rcimage,
+            @RequestParam(required = false) MultipartFile driverlicenceimage
+    ) throws IOException {
 
-        if (imageFile != null && !imageFile.isEmpty()) {
-            String uploadedUrl = fileService.uploadFile(imageFile);
-            updatedData.setImages(uploadedUrl);
-        }
-
-        return ResponseEntity.ok(vehicleInsuranceService.update(id, updatedData));
+        return ResponseEntity.ok(
+                vehicleInsuranceService.updateUsingRequestParam(
+                        id,
+                        insuranceCompanyName,
+                        amount,
+                        LocalDate.parse(startDate),
+                        LocalDate.parse(endDate),
+                        insuranceType,
+                        forwhom,
+                        image,
+                        rcimage,
+                        driverlicenceimage
+                )
+        );
     }
 
 

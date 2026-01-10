@@ -31,11 +31,11 @@ public class VendorController {
         return ResponseEntity.ok(showAllvendor);
     }
 
-    @GetMapping("/showVendorByProjectId/{id}")
-    public ResponseEntity<List<VendorResponse>> getAllVendorBtProjectId(@PathVariable("id") Long id) {
-        List<VendorResponse> vendorList=vendorService.getAllVendorBtProjectId(id);
-        return ResponseEntity.ok(vendorList);
-    }
+//    @GetMapping("/showVendorByProjectId/{id}")
+//    public ResponseEntity<List<VendorResponse>> getAllVendorBtProjectId(@PathVariable("id") Long id) {
+//        List<VendorResponse> vendorList=vendorService.getAllVendorBtProjectId(id);
+//        return ResponseEntity.ok(vendorList);
+//    }
 
     @PutMapping("/updateVendor/{id}")
     public ResponseEntity<Vendor> updateVendor(@PathVariable Long id, @RequestBody VendorDto vendorDto) {

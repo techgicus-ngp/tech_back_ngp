@@ -1,5 +1,7 @@
 package com.nagpurproperty.NagpurProperty.Entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 
@@ -11,22 +13,33 @@ import java.util.List;
 @Entity
 public class DailyMaterial {
 
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long dailyMaterialId;
     private String siteName;
     private String engineerName;
+    private String DmNo;
     private String supplierName;
     private String vehicleNo;
     private LocalDate date;
     private LocalTime time;
     private String  vehicalImg;
-
     private String remark;
     @OneToMany(mappedBy = "dailyMaterial", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonManagedReference
     private List<DailyMaterialitem> materialItems=new ArrayList<>();
+
+
+
+    @ManyToOne
+    @JoinColumn(name = "vendor_id")
+    @JsonBackReference
+    private Vendor vendor;
+
+//    @ManyToOne
+//    @JoinColumn(name = "material_account_id")
+//    @JsonIgnore
+//    private MaterialAccount materialAccount;
 
     public Long getDailyMaterialId() {
         return dailyMaterialId;
@@ -106,5 +119,29 @@ public class DailyMaterial {
 
     public void setMaterialItems(List<DailyMaterialitem> materialItems) {
         this.materialItems = materialItems;
+    }
+
+//    public MaterialAccount getMaterialAccount() {
+//        return materialAccount;
+//    }
+//
+//    public void setMaterialAccount(MaterialAccount materialAccount) {
+//        this.materialAccount = materialAccount;
+//    }
+
+    public String getDmNo() {
+        return DmNo;
+    }
+
+    public void setDmNo(String dmNo) {
+        DmNo = dmNo;
+    }
+
+    public Vendor getVendor() {
+        return vendor;
+    }
+
+    public void setVendor(Vendor vendor) {
+        this.vendor = vendor;
     }
 }

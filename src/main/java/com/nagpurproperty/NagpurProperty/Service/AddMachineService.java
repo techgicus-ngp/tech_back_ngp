@@ -50,7 +50,7 @@ public class AddMachineService {
         machine.setManufactureringYear(dto.getManufactureringYear());
         machine.setSerialNumber(dto.getSerialNumber());
         machine.setPurchaseDate(dto.getPurchaseDate());
-        machine.setPurchasePrice(dto.getPurchasePrice());
+      //  machine.setPurchasePrice(dto.getPurchasePrice());
         machine.setCurrentLocation(dto.getCurrentLocation());
         machine.setOperatorName(dto.getOperatorName());
         machine.setFuleCapacity(dto.getFuleCapacity());
