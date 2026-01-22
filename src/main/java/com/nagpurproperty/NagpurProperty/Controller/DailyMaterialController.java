@@ -12,6 +12,7 @@ import com.nagpurproperty.NagpurProperty.Repository.DailyMaterialItemRepository;
 import com.nagpurproperty.NagpurProperty.Service.DailyMaterialService;
 import com.nagpurproperty.NagpurProperty.Service.MaterialAccountService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -126,7 +127,13 @@ public class DailyMaterialController {
 //        return ResponseEntity.ok(updated);
 //    }
 
-    @PutMapping(value = "/update/{id}", consumes = {"multipart/form-data", "application/json"})
+    @PutMapping(
+            value = "/update/{id}",
+            consumes = {
+                    MediaType.APPLICATION_JSON_VALUE,
+                    MediaType.MULTIPART_FORM_DATA_VALUE
+            }
+    )
     @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
     public ResponseEntity<DailyMaterial> updateDailyMaterial(
             @PathVariable Long id,

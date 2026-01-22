@@ -47,4 +47,17 @@ public class DailyMaterialItemDTO {
     public void setTotal(Double total) {
         this.total = total;
     }
+
+    @Override
+    public String toString() {
+        return "DailyMaterialItemDTO{" +
+                "itemId=" + itemId +
+                ", dailyMaterialName='" + dailyMaterialName + '\'' +
+                ", unit='" + unit + '\'' +
+                ", materialQty=" + materialQty +
+                ", size='" + size + '\'' +
+                ", price=" + price +
+                ", total=" + total +
+                '}';
+    }
 }

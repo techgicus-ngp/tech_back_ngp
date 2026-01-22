@@ -42,7 +42,7 @@ public class MaintenanceScheduler {
     @Autowired
     private EMINotificationService taskNotificationService;
 
-    @Scheduled(cron = "0 38 18 * * *")
+    @Scheduled(cron = "0 54 17 * * *")
     public void sendMaintenanceNotification() throws FirebaseMessagingException {
 
         System.out.println("MaintenanceScheduler triggered");
@@ -113,7 +113,7 @@ public class MaintenanceScheduler {
                 );
             }
 
-            taskNotificationService.sendNotificationToUser(
+            taskNotificationService.sendNotificationToUser1(
                     userId,
                     role,
                     "Machine Maintenance Alert",

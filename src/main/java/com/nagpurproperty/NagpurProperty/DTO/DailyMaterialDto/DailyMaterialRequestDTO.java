@@ -52,4 +52,19 @@ public class DailyMaterialRequestDTO {
 
     public List<DailyMaterialItemDTO> getMaterialItems() { return materialItems; }
     public void setMaterialItems(List<DailyMaterialItemDTO> materialItems) { this.materialItems = materialItems; }
+
+    @Override
+    public String toString() {
+        return "DailyMaterialRequestDTO{" +
+                "vendorId=" + vendorId +
+                ", supplierName='" + supplierName + '\'' +
+                ", vehicleNo='" + vehicleNo + '\'' +
+                ", siteName='" + siteName + '\'' +
+                ", vehicalImg='" + vehicalImg + '\'' +
+                ", engineerName='" + engineerName + '\'' +
+                ", remark='" + remark + '\'' +
+                ", DmNo='" + DmNo + '\'' +
+                ", materialItems=" + materialItems +
+                '}';
+    }
 }

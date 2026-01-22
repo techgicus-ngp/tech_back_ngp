@@ -8,6 +8,8 @@ import com.nagpurproperty.NagpurProperty.Mapper.DailyMaterialMapper;
 import com.nagpurproperty.NagpurProperty.Repository.*;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.transaction.Transactional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -47,6 +49,9 @@ public class DailyMaterialService {
     private DailyMaterialItemRepository dailyMaterialItemRepository;
 
 
+    private final static Logger log = LoggerFactory.getLogger(DailyMaterialService.class);
+
+
     @Autowired
     private SuperEnginnerRepository superEnginnerRepository;
     private final DailyMaterialRepository dailyMaterialRepository;
@@ -62,299 +67,7 @@ public class DailyMaterialService {
 
 
 
-//    public DailyMaterial addDailyMaterial(
-//            DailyMaterialRequestDTO dto,
-//            String currentUsername,
-//            boolean isAdmin,
-//            MultipartFile vehicalImg) throws IOException, FirebaseMessagingException {
-//
-//        String engineerEmail;
-//
-//        if (isAdmin) {
-//            engineerEmail = dto.getEngineerName() != null ? dto.getEngineerName() : "unassigned@admin";
-//        } else {
-//            Engineer engineer = engineerRepository.findByEmail(currentUsername)
-//                    .orElseThrow(() -> new EntityNotFoundException("Engineer not found"));
-//            engineerEmail = engineer.getEmail();
-//        }
-//
-//        Vendor vendor = vendorRepository.findById(dto.getVendorId())
-//                .orElseThrow(() -> new EntityNotFoundException("Vendor not found"));
-//
-//        DailyMaterial dm = new DailyMaterial();
-//        dm.setSiteName(dto.getSiteName());
-//        dm.setSupplierName(dto.getSupplierName());
-//        dm.setVehicleNo(dto.getVehicleNo());
-//        dm.setEngineerName(engineerEmail);
-//        dm.setDmNo(dto.getDmNo());
-//        dm.setDate(LocalDate.now());
-//        dm.setTime(LocalTime.now());
-//        dm.setVendor(vendor);
-//
-//        if (vehicalImg != null && !vehicalImg.isEmpty()) {
-//            dm.setVehicalImg(fileService.uploadFile(vehicalImg));
-//        }
-//
-//        List<DailyMaterialitem> items = dto.getMaterialItems().stream().map(i -> {
-//            DailyMaterialitem item = new DailyMaterialitem();
-//            item.setDailyMaterialName(i.getDailyMaterialName());
-//            item.setUnit(i.getUnit());
-//            item.setMaterialQty(i.getMaterialQty());
-//            item.setPrice(i.getPrice());
-//            item.setTotal(i.getMaterialQty() * i.getPrice());
-//            item.setDailyMaterial(dm);
-//            return item;
-//        }).toList();
-//
-//        dm.setMaterialItems(items);
-//
-//        double materialTotal = items.stream()
-//                .mapToDouble(DailyMaterialitem::getTotal)
-//                .sum();
-//
-//        double existingTotal = vendor.getTotalAmount() == null ? 0.0 : vendor.getTotalAmount();
-//        double paidAmount    = vendor.getPaidAmount() == null ? 0.0 : vendor.getPaidAmount();
-//
-//        double newTotal = existingTotal + materialTotal;
-//
-//        vendor.setTotalAmount(newTotal);
-//        vendor.setBalanceAmount(newTotal - paidAmount);
-//
-//        vendor.getDailyMaterials().add(dm);
-//
-//        return dailyMaterialRepository.save(dm);
-//
-//    }
 
-
-
-
-
-
-//    public DailyMaterial addDailyMaterial(
-//            DailyMaterialRequestDTO dto,
-//            String currentUsername,
-//            boolean isAdmin,
-//            MultipartFile vehicalImg) throws FirebaseMessagingException, IOException {
-//
-//        String engineerEmailToSave;
-//
-//        if (isAdmin) {
-//            if (dto.getEngineerName() != null && !dto.getEngineerName().isBlank()) {
-//                engineerEmailToSave = dto.getEngineerName();
-//            } else {
-//                engineerEmailToSave = "unassigned@admin";
-//            }
-//        } else {
-//            Engineer engineer = engineerRepository.findByEmail(currentUsername)
-//                    .orElseThrow(() -> new EntityNotFoundException("Engineer not found"));
-//
-//            engineerEmailToSave = engineer.getEmail();   // FIX: store email
-//        }
-//
-//        DailyMaterial dl = new DailyMaterial();
-//        dl.setVehicleNo(dto.getVehicleNo());
-//        dl.setSiteName(dto.getSiteName());
-//        dl.setSupplierName(dto.getSupplierName());
-//        dl.setEngineerName(engineerEmailToSave);      // FIXED
-//        dl.setRemark(dto.getRemark());
-//        dl.setDate(LocalDate.now());
-//        dl.setTime(LocalTime.now());
-//        dl.setDmNo(dto.getDmNo());
-//
-//        if (vehicalImg != null && !vehicalImg.isEmpty()) {
-//            String uploadedUrl = fileService.uploadFile(vehicalImg);
-//            dl.setVehicalImg(uploadedUrl);
-//        }
-//
-//        dl.setMaterialItems(
-//                dto.getMaterialItems().stream().map(i -> {
-//                    DailyMaterialitem item = new DailyMaterialitem();
-//                    item.setDailyMaterialName(i.getDailyMaterialName());
-//                    item.setUnit(i.getUnit());
-//                    item.setMaterialQty(i.getMaterialQty());
-//                    item.setSize(i.getSize());
-//                    item.setPrice(i.getPrice());
-//                    item.setTotal(item.getMaterialQty()*item.getPrice());
-//                    item.setDailyMaterial(dl);
-//                    return item;
-//                }).collect(Collectors.toList())
-//        );
-//
-//        // notify super engineers
-//        List<SuperEnginner> superEngineers = superEnginnerRepository.findAll();
-//        for (SuperEnginner s : superEngineers) {
-//            String message =
-//                    "Daily Material recorded.\n" +
-//                            "Site: " + dto.getSiteName() + "\n" +
-//                            "Engineer Email: " + engineerEmailToSave;
-//
-//            taskNotificationService.sendNotificationToUser(
-//                    s.getId(),
-//                    "SuperEngineer",
-//                    "Material Delivery",
-//                    message,
-//                    LocalDateTime.now(),
-//                    null
-//            );
-//        }
-//
-//        return dailyMaterialRepository.save(dl);
-//    }
-
-//
-//    @Transactional
-//    public MaterialAccountResponseDTO addDailyMaterial(
-//            DailyMaterialRequestDTO dto,
-//            String currentUsername,
-//            boolean isAdmin,
-//            MultipartFile vehicalImg
-//    ) throws FirebaseMessagingException, IOException {
-//
-//        String engineerEmailToSave;
-//
-//        if (isAdmin) {
-//            engineerEmailToSave =
-//                    (dto.getEngineerName() != null && !dto.getEngineerName().isBlank())
-//                            ? dto.getEngineerName()
-//                            : "unassigned@admin";
-//        } else {
-//            Engineer engineer = engineerRepository.findByEmail(currentUsername)
-//                    .orElseThrow(() -> new EntityNotFoundException("Engineer not found"));
-//            engineerEmailToSave = engineer.getEmail();
-//        }
-//
-//        /* -------- DailyMaterial -------- */
-//
-//        DailyMaterial dm = new DailyMaterial();
-//        dm.setVehicleNo(dto.getVehicleNo());
-//        dm.setSiteName(dto.getSiteName());
-//        dm.setSupplierName(dto.getSupplierName());
-//        dm.setEngineerName(engineerEmailToSave);
-//        dm.setRemark(dto.getRemark());
-//        dm.setDate(LocalDate.now());
-//        dm.setTime(LocalTime.now());
-//        dm.setDmNo(dto.getDmNo());
-//
-//        if (vehicalImg != null && !vehicalImg.isEmpty()) {
-//            dm.setVehicalImg(fileService.uploadFile(vehicalImg));
-//        }
-//
-//        List<DailyMaterialitem> items = dto.getMaterialItems().stream().map(i -> {
-//            DailyMaterialitem item = new DailyMaterialitem();
-//            item.setDailyMaterialName(i.getDailyMaterialName());
-//            item.setUnit(i.getUnit());
-//            item.setSize(i.getSize());
-//            item.setMaterialQty(i.getMaterialQty());
-//            item.setPrice(i.getPrice());
-//            item.setTotal(i.getMaterialQty() * i.getPrice());
-//            item.setDailyMaterial(dm);
-//            return item;
-//        }).toList();
-//
-//        dm.setMaterialItems(items);
-//
-//        double entryTotal = items.stream()
-//                .mapToDouble(DailyMaterialitem::getTotal)
-//                .sum();
-//
-////        dm.setTotalAmount(entryTotal);
-////        dm.setPaidAmount(0.0);
-////        dm.setBalanceAmount(entryTotal);
-//
-//        /* -------- MaterialAccount -------- */
-//
-////        MaterialAccount account = materialAccountRepository
-////                .findFirstByOrderByMaterialAccountIdAsc()
-////                .orElseGet(() -> materialAccountRepository.save(new MaterialAccount()));
-////
-////        dm.setMaterialAccount(account);
-////        dailyMaterialRepository.save(dm);
-////
-////        // ✅ FIXED TOTAL CALCULATION
-////        account.setTotalAmount(account.getTotalAmount() + dm.getMaterialAccount().getTotalAmount());
-////        account.setPaidAmount(account.getPaidAmount() + dm.getMaterialAccount().getPaidAmount());
-////        account.setBalanceAmount(account.getTotalAmount() - account.getPaidAmount());
-////
-////        materialAccountRepository.save(account);
-//
-//        MaterialAccount account = materialAccountRepository
-//                .findByVendorName(dto.getSupplierName())
-//                .orElseGet(() -> {
-//                    MaterialAccount acc = new MaterialAccount();
-//                    acc.setVendorName(dto.getSupplierName());
-//                    acc.setTotalAmount(0.0);
-//                    acc.setPaidAmount(0.0);
-//                    acc.setBalanceAmount(0.0);
-//                    return materialAccountRepository.save(acc);
-//                });
-//
-//        dm.setMaterialAccount(account);
-//        dailyMaterialRepository.save(dm);
-//
-//        /* ✅ Correct Total Calculation */
-//        account.setTotalAmount(account.getTotalAmount() + entryTotal);
-//        account.setBalanceAmount(account.getTotalAmount() - account.getPaidAmount());
-//
-//        materialAccountRepository.save(account);
-//
-//        /* -------- Notification -------- */
-//
-//        for (SuperEnginner s : superEnginnerRepository.findAll()) {
-//            taskNotificationService.sendNotificationToUser(
-//                    s.getId(),
-//                    "SuperEngineer",
-//                    "Material Delivery",
-//                    "Daily Material recorded\nSite: " + dto.getSiteName(),
-//                    LocalDateTime.now(),
-//                    null
-//            );
-//        }
-//
-//        return mapToMaterialAccountResponse(account);
-//    }
-//    private MaterialAccountResponseDTO mapToMaterialAccountResponse(MaterialAccount account) {
-//
-//        MaterialAccountResponseDTO response = new MaterialAccountResponseDTO();
-//        response.setMaterialAccountId(account.getMaterialAccountId());
-//        response.setTotalAmount(account.getTotalAmount());
-//        response.setPaidAmount(account.getPaidAmount());
-//        response.setBalanceAmount(account.getBalanceAmount());
-//
-//        List<DailyMaterialResponseDTO> dailyMaterials =
-//                account.getDailyMaterials().stream().map(dm -> {
-//
-//                    DailyMaterialResponseDTO dmDto = new DailyMaterialResponseDTO();
-//                    dmDto.setDailyMaterialId(dm.getDailyMaterialId());
-//                    dmDto.setSiteName(dm.getSiteName());
-//                    dmDto.setEngineerName(dm.getEngineerName());
-//                    dmDto.setSupplierName(dm.getSupplierName());
-//                    dmDto.setVehicleNo(dm.getVehicleNo());
-//                    dmDto.setDate(dm.getDate());
-//                    dmDto.setTime(dm.getTime());
-//                    dmDto.setVehicalImg(dm.getVehicalImg());
-//                    dmDto.setRemark(dm.getRemark());
-//
-//                    List<DailyMaterialItemDTO> items =
-//                            dm.getMaterialItems().stream().map(item -> {
-//                                DailyMaterialItemDTO itemDto = new DailyMaterialItemDTO();
-//                                itemDto.setDailyMaterialName(item.getDailyMaterialName());
-//                                itemDto.setUnit(item.getUnit());
-//                                itemDto.setSize(item.getSize());
-//                                itemDto.setMaterialQty(item.getMaterialQty());
-//                                itemDto.setPrice(item.getPrice());
-//                                itemDto.setTotal(item.getTotal());
-//                                return itemDto;
-//                            }).toList();
-//
-//                    dmDto.setMaterialItems(items);
-//                    return dmDto;
-//
-//                }).toList();
-//
-//        response.setDailyMaterials(dailyMaterials);
-//        return response;
-//    }
 
     @Transactional
     public MaterialAccountResponseDTO getMaterialAccountWithMaterials(int page, int size) {
@@ -460,6 +173,11 @@ public class DailyMaterialService {
             boolean isAdmin,
             MultipartFile vehicalImg
     ) throws IOException {
+
+        log.info("dto : "+dto);
+        log.info("id : "+id);
+        log.info("currentUsername : "+currentUsername);
+
 
         DailyMaterial dm = dailyMaterialRepository.findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("DailyMaterial not found"));

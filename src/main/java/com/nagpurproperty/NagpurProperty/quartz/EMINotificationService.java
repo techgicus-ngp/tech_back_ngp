@@ -37,7 +37,7 @@ public class  EMINotificationService {
         notificationRepository.save(notification);
     }
 
-    public void sendNotificationToUser(Long userId,
+    public void sendNotificationToUser1(Long userId,
                                        String role,
                                        String title,
                                        String message,
