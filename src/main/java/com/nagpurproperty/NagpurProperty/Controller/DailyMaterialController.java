@@ -44,7 +44,7 @@ public class DailyMaterialController {
 
 
     @PostMapping(value = "/add", consumes = {"multipart/form-data", "application/json"})
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<DailyMaterial> addDailyMaterial(
             @RequestPart(value = "data",required = false) DailyMaterialRequestDTO dto,
             @RequestPart(value = "vehicalImg", required = false) MultipartFile vehicalImg,
@@ -69,7 +69,7 @@ public class DailyMaterialController {
 
 
     @GetMapping("/my-materials")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<MaterialAccountResponseDTO> getAllMaterials(
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "10") int size) {
@@ -82,7 +82,7 @@ public class DailyMaterialController {
 
 
     @GetMapping("/my-materials-forEngineer")
-    @PreAuthorize("hasAnyRole('Admin', 'Engineer','SuperEngineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin', 'Engineer','SuperEngineer')")
     public ResponseEntity<?> getMyMaterials(
         @AuthenticationPrincipal UserDetails userDetails,
         @RequestParam(defaultValue = "0") int page,
@@ -103,7 +103,7 @@ public class DailyMaterialController {
 
 
     @DeleteMapping("/delete/{id}")
-    @PreAuthorize("hasAnyRole('Admin', 'SuperEngineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin', 'SuperEngineer')")
     public ResponseEntity<?> deleteDailyMaterial(
             @PathVariable Long id,
             @AuthenticationPrincipal UserDetails userDetails) {
@@ -134,7 +134,7 @@ public class DailyMaterialController {
                     MediaType.MULTIPART_FORM_DATA_VALUE
             }
     )
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<DailyMaterial> updateDailyMaterial(
             @PathVariable Long id,
             @RequestPart(value = "data", required = false) DailyMaterialRequestDTO dto,
@@ -159,7 +159,7 @@ public class DailyMaterialController {
 
 
     @PutMapping("/items/prices")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<?> updateMultipleItemPrices(
             @RequestBody BulkMaterialItemPriceUpdateDTO dto) {
 
@@ -171,7 +171,7 @@ public class DailyMaterialController {
 
 
     @GetMapping("/get/{id}")
-    @PreAuthorize("hasAnyRole('Admin', 'Engineer','SuperEngineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin', 'Engineer','SuperEngineer')")
     public ResponseEntity<?> getDailyMaterialById(@PathVariable Long id) {
         DailyMaterial dailyMaterial = dailyMaterialService. getDailyMaterialById(id);
         return ResponseEntity.ok(dailyMaterial);
@@ -180,7 +180,7 @@ public class DailyMaterialController {
     //----------------------------//new api dilly material---------
 
     @GetMapping("/{vendorId}/materials")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<VendorMaterialResponseDTO> getVendorMaterials(
             @PathVariable Long vendorId) {
 
@@ -194,7 +194,7 @@ public class DailyMaterialController {
 
 
     @PostMapping("/vendor/payment")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<VendorPaymentResponsed> addVendorPayment(
             @RequestBody VendorPaymentRequest request) {
 
@@ -204,26 +204,26 @@ public class DailyMaterialController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<List<VendorPaymentResponsed>> getAllPayments() {
         return ResponseEntity.ok(materialAccountService.getAllPayments());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<VendorPaymentResponsed> getPaymentById(@PathVariable Long id) {
         return ResponseEntity.ok(materialAccountService.getPaymentById(id));
     }
 
     @GetMapping("/vendor/{vendorId}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<List<VendorPaymentResponsed>> getPaymentsByVendor(
             @PathVariable Long vendorId) {
         return ResponseEntity.ok(materialAccountService.getPaymentsByVendor(vendorId));
     }
 
     @PutMapping("/edit/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<VendorPaymentResponsed> updatePayment(
             @PathVariable Long id,
             @RequestBody VendorPaymentRequest request) {
@@ -234,7 +234,7 @@ public class DailyMaterialController {
     }
 
     @DeleteMapping("/delete-payment/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<Void> deletePayment(@PathVariable Long id) {
         materialAccountService.deletePayment(id);
         return ResponseEntity.noContent().build();

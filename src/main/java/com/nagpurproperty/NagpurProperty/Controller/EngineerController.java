@@ -35,26 +35,26 @@ public class EngineerController {
 //        return adminService.registeEngineerr(engineer);
 //    }
 @PostMapping("/registerEngineer")
-@PreAuthorize("hasRole('Admin')")
+@PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
 public ResponseEntity<Engineer> registerEngineer(@RequestBody EngineerDto engineerDto) {
     Engineer registered = adminService.registerEngineer(engineerDto);
     return ResponseEntity.ok(registered);
 }
     @GetMapping("/allEngineers")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<Engineer>> getAllEngineers() {
         List<Engineer> engineers = adminService.getAllEngineers();
         return ResponseEntity.ok(engineers);
     }
     @GetMapping("/engineer/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Engineer> getEngineer(@PathVariable Long id) {
         Engineer engineer = engineerRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Engineer not found"));
         return ResponseEntity.ok(engineer);
     }
     @PutMapping("/updateEngineer/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Engineer> updateEngineer(@PathVariable Long id, @RequestBody EngineerDto dto) {
         Engineer updated = adminService.updateEngineer(id, dto);
         return ResponseEntity.ok(updated);
@@ -62,7 +62,7 @@ public ResponseEntity<Engineer> registerEngineer(@RequestBody EngineerDto engine
 
 
     @DeleteMapping("/deleteEngineer/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<String> deleteEngineer(@PathVariable Long id) {
         Engineer engineer = engineerRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Engineer not found"));

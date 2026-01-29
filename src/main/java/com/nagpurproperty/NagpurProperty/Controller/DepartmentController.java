@@ -27,14 +27,14 @@ public class DepartmentController {
 
 
     @PostMapping("/create-department")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public ResponseEntity<?> createDepartment(@RequestBody DepartmentRequest departmentRequest){
       return ResponseEntity.ok(departmentService.createDepartment(departmentRequest));
     }
 
 
     @GetMapping("/get-all-department")
-    @PreAuthorize("hasAnyRole('Admin','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public List<DepartmentResponse> getAllDepartment(Authentication authentication){
         MyUserDetails myUserDetails = (MyUserDetails) authentication.getPrincipal();
 
@@ -52,14 +52,14 @@ public class DepartmentController {
     }
 
     @GetMapping("/get/department/{departmentId}")
-    @PreAuthorize("hasAnyRole('Admin','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public DepartmentResponse getDepartmentById(@PathVariable Long departmentId){
         return departmentService.getDepartmentById(departmentId);
     }
 
 
     @PutMapping("/update/department/{departmentId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public DepartmentResponse updateDepartment(@PathVariable Long departmentId,@RequestBody DepartmentRequest departmentRequest){
         return departmentService.updateDepartment(departmentId,departmentRequest);
     }

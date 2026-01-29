@@ -32,7 +32,7 @@ public class LeadController {
     private Logger logger = LoggerFactory.getLogger(LeadController.class);
 
     @PostMapping("/createLead")
-    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
     public ResponseEntity<Lead> createLaed(@RequestBody LeadResquestDto lead, Authentication authentication){
         MyUserDetails userDetails = (MyUserDetails) authentication.getPrincipal();
         Long currentUserId = userDetails.getId();
@@ -42,7 +42,7 @@ public class LeadController {
     }
 
     @GetMapping("/lead/alerts")
-    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
     public ResponseEntity<List<String>> getTodayAlerts() {
         List<String> alerts = alertService.getTodayAlerts();
         return ResponseEntity.ok(alerts);
@@ -67,7 +67,7 @@ public class LeadController {
 //    }
 
     @PostMapping("/{id}/addLogs")
-    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
     public ResponseEntity<Lead> addLogsToLead(@PathVariable Long id, @RequestBody AddLeadLogRequest leadLogs) {
         logger.info("Inside the lead log");
         Lead updatedLead = leadService.addLogsToLead(id, leadLogs);
@@ -75,13 +75,13 @@ public class LeadController {
     }
 
     @GetMapping("/getAllLead")
-    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
     public ResponseEntity<List<Lead>> getAllLead(){
         List<Lead> AllLead=leadService.getAllLead();
         return ResponseEntity.ok(AllLead);
     }
     @GetMapping("/AllLeadByProjectId/{projectId}")
-    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
     public ResponseEntity<List<Lead>> getLeadsByProjectId(@PathVariable Long projectId) {
         List<Lead> leads = leadService.getLeadsByProjectId(projectId);
         return ResponseEntity.ok(leads);
@@ -89,7 +89,7 @@ public class LeadController {
 
 
     @GetMapping("/AllLeadById/{id}")
-    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
     public ResponseEntity<LeadResponse> getLeadById(@PathVariable Long id){
         LeadResponse leadById= leadService.getLeadById(id);
         return ResponseEntity.ok(leadById);
@@ -105,7 +105,7 @@ public class LeadController {
 //    }
 
     @PutMapping("/updateLead/{id}")
-    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
     public ResponseEntity<Lead> updateLead(@PathVariable Long id,@RequestBody UpdateLeadRequestDto updatelead){
         Lead updateLead=leadService.updateLead(id,updatelead);
         return ResponseEntity.ok(updateLead);
@@ -113,7 +113,7 @@ public class LeadController {
     }
 
     @DeleteMapping("/deleteLead/{id}")
-    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
     public ResponseEntity<String> deleteLead(@PathVariable Long id) {
         boolean isDeleted = leadService.deleteLead(id);
         if (isDeleted) {
@@ -125,7 +125,7 @@ public class LeadController {
 
 
     @GetMapping("/get-all-lead/by/project/{projectId}/user/{userId}/and/{userRole}")
-    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
     public ResponseEntity<List<LeadResponse>> getLeadsByUserIdAndUserRole(@PathVariable Long projectId, @PathVariable Long userId,
                                                                           @PathVariable LeadCreatorType userRole){
         logger.info("project id : "+projectId);
@@ -136,7 +136,7 @@ public class LeadController {
 
 
     @GetMapping("/get/user/{userId}/{userRole}/today/leads")
-    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
     public ResponseEntity<List<Lead>> todayLeadsByUserIdAndUserRole(@PathVariable Long userId,
                                                                     @PathVariable LeadCreatorType userRole){
 

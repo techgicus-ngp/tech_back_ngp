@@ -27,14 +27,14 @@ public class BankDetailController {
 
 
     @PostMapping("/add/bank-detail")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<BankDetailResponseWithTodayTrasactionSummary> addBankDetail(@RequestBody BankDetailRequest bankDetailRequest){
         return ResponseEntity.status(HttpStatus.CREATED).body(bankDetailService.addBankDetails(bankDetailRequest));
     }
 
 
     @GetMapping("/bank-detail/{bankDetailId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<BankDetailResponseWithTodayTrasactionSummary> getBankDetailById(@PathVariable Long bankDetailId){
         return ResponseEntity.ok(bankDetailService.getBankDetailsById(bankDetailId));
     }
@@ -42,28 +42,28 @@ public class BankDetailController {
 
 
     @PutMapping("/bank-detail/{bankDetailId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<BankDetailResponseWithTodayTrasactionSummary> updaeBankDetailById(@PathVariable Long bankDetailId,
                                                                                             @RequestBody BankDetailRequest bankDetailRequest){
         return ResponseEntity.ok(bankDetailService.updateBankDetailById(bankDetailId,bankDetailRequest));
     }
 
     @DeleteMapping("/bank-detail/{bankDetailId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<String> deleteBankDetailById(@PathVariable Long bankDetailId){
         return ResponseEntity.ok(bankDetailService.deleteBankDetailById(bankDetailId));
     }
 
 
     @GetMapping("/get/all/bank-detail/with/today-transaction/summary")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<BankDetailResponseWithTodayTrasactionSummary>> getAllBankDetailWithTodayTransactionSummary(){
         return ResponseEntity.ok(bankDetailService.getAllBankDetailWithTodayTransactionSummary());
     }
 
 
     @GetMapping("/get/bank-details/list")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public List<BankDetailResponse> gelAllBankDetailList(){
         return bankDetailService.getAllBankDetails();
     }

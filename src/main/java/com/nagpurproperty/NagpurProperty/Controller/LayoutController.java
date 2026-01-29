@@ -22,20 +22,20 @@ public class LayoutController {
     private LayoutService layoutService;
 
     @PostMapping("/createLayout")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     ResponseEntity<Layout> createLayout(@RequestBody LayoutRequestDto layoutRequestDto){
         Layout createLayout=layoutService.createLayout(layoutRequestDto);
         return ResponseEntity.ok(createLayout);
     }
 
     @GetMapping("/show-layout")
-    @PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
     ResponseEntity<List<Layout>> showlayout(){
         List<Layout> showlayout=layoutService.showLayout();
         return ResponseEntity.ok(showlayout);
     }
     @GetMapping("/show-layout/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     ResponseEntity<Layout> showlayoutById(@PathVariable Long id){
         Layout showlayout =layoutService.showLayoutById(id);
         return ResponseEntity.ok(showlayout);
@@ -49,20 +49,20 @@ public class LayoutController {
     }
 
     @PutMapping("/layouts/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Layout> updateLayout(@PathVariable Long id, @RequestBody LayoutRequestDto layoutDto) {
         Layout updatedLayout = layoutService.updateLayout(id, layoutDto);
         return ResponseEntity.ok(updatedLayout);
     }
 
     @DeleteMapping("/layouts/{layoutId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<String> deleteLayout(@PathVariable Long layoutId) {
         layoutService.deleteLayout(layoutId);
         return ResponseEntity.ok("Plot deleted successfully!");
     }
     @PatchMapping("/hold-layout/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Layout> holdLayoutRequest(@PathVariable Long id, @RequestBody LayoutHoldRequest layoutHoldRequest){
         Layout layout=layoutService.holdLayout(id,layoutHoldRequest);
         return ResponseEntity.ok().body(layout);

@@ -23,7 +23,7 @@ public class SuperEnginnerController {
         adminService.initRoleAndUser();
     }
     @PostMapping({"/register-SuperEnginner"})
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public SuperEnginner registerSuperEnginner(@RequestBody SuperEnginner superEnginner) {
         return adminService.registerSuperEnginner(superEnginner);
     }

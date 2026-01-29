@@ -21,7 +21,7 @@ import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/purchase-orders")
-@PreAuthorize("hasAnyRole('Admin', 'Engineer','Head','SuperEngineer')")
+@PreAuthorize("hasAnyRole('Admin','SuperAdmin','Engineer','Head','SuperEngineer')")
 public class PurchaseOrderController {
 
     @Autowired

@@ -33,7 +33,7 @@ public class MaintenanceController {
 
 
     @PostMapping("/add")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<Maintenance> createMaintenance(
             @RequestParam Long machineId,
             @RequestParam Double triggerValue,
@@ -57,7 +57,7 @@ public class MaintenanceController {
 
 
     @GetMapping("/by-machine/{machineId}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<List<MaintenanceResponse>> getMaintenance(
             @PathVariable Long machineId) {
 
@@ -66,7 +66,7 @@ public class MaintenanceController {
         );
     }
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<MaintenanceResponse> getMaintenanceById(@PathVariable Long id) {
 
         return ResponseEntity.ok(
@@ -76,7 +76,7 @@ public class MaintenanceController {
 
 
     @PutMapping("/{id}/status")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<Maintenance> updateStatus(
             @PathVariable Long id,
             @RequestParam String status,
@@ -89,7 +89,7 @@ public class MaintenanceController {
     }
 
     @PutMapping("/update/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<Maintenance> updateMaintenance(
             @PathVariable Long id,
             @RequestParam Long machineId,
@@ -116,7 +116,7 @@ public class MaintenanceController {
 
 
     @DeleteMapping("/delete/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Void> deleteMaintenance(@PathVariable Long id) {
 
         maintenanceRepository.deleteById(id);

@@ -30,14 +30,14 @@ public class LandController {
 
 
     @PostMapping("/createLand")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Land> createLand(@RequestBody LandRequestDto landRequestDto){
      Land createLand =landService.createLand(landRequestDto);
      return ResponseEntity.status(HttpStatus.CREATED).body(createLand);
     }
 
     @GetMapping("/AllLand")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<LandResponseDto>> getAllLand() {
         List<LandResponseDto> allLands = landService.getAllLand();
         return ResponseEntity.ok(allLands);
@@ -45,7 +45,7 @@ public class LandController {
 
 
     @GetMapping("/Land/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<LandResponseDto> getLandById(@PathVariable Long id) {
         LandResponseDto landDto = landService.getLandById(id);
         return ResponseEntity.ok(landDto);
@@ -53,7 +53,7 @@ public class LandController {
 
 
     @DeleteMapping("/Land/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<ApiErrorResponse> deleteLand(@PathVariable Long id) {
         landService.deleteLand(id);
         ApiErrorResponse response = new ApiErrorResponse(
@@ -64,13 +64,13 @@ public class LandController {
     }
 
     @PutMapping("/updateLand/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Land> updateLand(@PathVariable Long id, @RequestBody LandRequestDto landRequestDto) {
         Land updatedLand = landService.updateLand(id, landRequestDto);
         return ResponseEntity.ok(updatedLand);
     }
     @PostMapping("/lands/{landId}/partners")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Land> addPartnersToLand(
             @PathVariable Long landId,
             @RequestBody AddPartnersToLandRequest request) {
@@ -79,7 +79,7 @@ public class LandController {
     }
 
     @DeleteMapping("/lands/{landId}/partners/{partnerId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<ApiErrorResponse> removePartnerFromLand(
             @PathVariable Long landId,
             @PathVariable Long partnerId) {
@@ -98,7 +98,7 @@ public class LandController {
 
 
     @PostMapping("/addpayment/partner/{partnerId}/land/{landId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<LandTransaction> addPaymentPartner(
             @RequestBody LandTransactionDto landTransactionDto,
             @PathVariable Long partnerId,
@@ -112,7 +112,7 @@ public class LandController {
     }
 
     @PostMapping("/addpayment/purchaser/{purchaserId}/land/{landId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<LandTransaction> addPaymentToPurchaser(
             @RequestBody LandTransactionDto landTransactionDto,
             @PathVariable Long purchaserId,
@@ -123,7 +123,7 @@ public class LandController {
     }
 
     @PostMapping("/addpayment/owner/{ownerId}/land/{landId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<LandTransaction> addPaymentToOwner(
             @RequestBody LandTransactionDto landTransactionDto,
             @PathVariable Long ownerId,
@@ -134,19 +134,19 @@ public class LandController {
     }
 
     @GetMapping("/land/{id}/partners-with-transactions")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<PartnerWithTransactionsDto>> getPartnersWithTransactions(@PathVariable Long id) {
         List<PartnerWithTransactionsDto> partners = landService.getPartnerTransactions(id);
         return ResponseEntity.ok(partners);
     }
     @GetMapping("/land/{id}/purchaser-with-transactions")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<PurchaserWithTransactionsDto>> getPurchaserWithTransactions(@PathVariable Long id){
         List<PurchaserWithTransactionsDto> purchaser=landService.getPurchaserTransactions(id);
         return ResponseEntity.ok(purchaser);
     }
     @GetMapping("/land/{id}/owner-with-transactions")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<OwnerWithTransactionsDto>> getOwnerWithTransactions(@PathVariable Long id) {
         List<OwnerWithTransactionsDto> owner = landService.getOwnerTransactions(id);
         return ResponseEntity.ok(owner);
@@ -160,7 +160,7 @@ public class LandController {
 //    }
 
     @PutMapping("/editpayment/All/{transactionId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<LandTransaction> updatePartnerPayment(
             @PathVariable Long transactionId,
             @RequestBody LandTransactionDto dto) {
@@ -170,7 +170,7 @@ public class LandController {
     }
 
     @DeleteMapping("/deletepayment/{transactionId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<ApiErrorResponse> deleteLandTransaction(@PathVariable Long transactionId) {
         landService.deleteLandTransaction(transactionId);
         ApiErrorResponse response = new ApiErrorResponse(
@@ -181,7 +181,7 @@ public class LandController {
     }
 
     @GetMapping("/landtransaction/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<LandTransaction> getLandTransactionById(@PathVariable Long id) {
         LandTransaction transaction = landService.getLandTransactionById(id);
         return ResponseEntity.ok(transaction);

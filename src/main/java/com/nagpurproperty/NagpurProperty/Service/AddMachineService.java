@@ -42,7 +42,6 @@ public class AddMachineService {
         AddMachine machine = repository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Machine not found with id: " + id));
 
-        // Update fields manually
         machine.setMachineName(dto.getMachineName());
         machine.setMechinetype(dto.getMechinetype());
         machine.setManufacturer(dto.getManufacturer());
@@ -50,10 +49,13 @@ public class AddMachineService {
         machine.setManufactureringYear(dto.getManufactureringYear());
         machine.setSerialNumber(dto.getSerialNumber());
         machine.setPurchaseDate(dto.getPurchaseDate());
-      //  machine.setPurchasePrice(dto.getPurchasePrice());
         machine.setCurrentLocation(dto.getCurrentLocation());
         machine.setOperatorName(dto.getOperatorName());
         machine.setFuleCapacity(dto.getFuleCapacity());
+        machine.setUsageType(dto.getUsageType());
+        machine.setKmPerLiter(dto.getKmPerLiter());
+        machine.setLiterPerHour(dto.getLiterPerHour());
+        machine.setCurrentFuel(dto.getCurrentFuel());
         machine.setDescription(dto.getDescription());
 
         return mapper.toDto(repository.save(machine));

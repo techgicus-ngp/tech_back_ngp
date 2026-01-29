@@ -34,7 +34,7 @@ public class AdvocateFollowUpController {
 
     @Operation(summary = "add follow-up in the assignment")
     @PostMapping("/advocate-assignment/{assignmentId}/add/follow-up")
-    @PreAuthorize("hasAnyRole('Admin','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Employee')")
     public ResponseEntity<AdvocateFollowUpResponse> addFollowUp(@PathVariable Long assignmentId,
                                                                 @Valid @RequestPart(value = "data") AdvocateFollowUpRequest advocateFollowUpRequest,
                                                                 @RequestPart(value = "img") MultipartFile img,
@@ -47,7 +47,7 @@ public class AdvocateFollowUpController {
 
     @Operation(summary = "get assignment follow-up list")
     @GetMapping("/advocate-assignment/{assignmentId}/follow-up/list")
-    @PreAuthorize("hasAnyRole('Admin','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Employee')")
     public Page<AdvocateFollowUpResponse> getFollowUpListByAssignmentId(@PathVariable Long assignmentId,
                                                                         @RequestParam(defaultValue = "0") int page,
                                                                         @RequestParam(defaultValue = "10") int size){
@@ -57,7 +57,7 @@ public class AdvocateFollowUpController {
 
     @Operation(summary = "get follow-up by id")
     @GetMapping("/follow-up/{followUpId}")
-    @PreAuthorize("hasAnyRole('Admin','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Employee')")
     public AdvocateFollowUpResponse getFollowUpById(@PathVariable Long followUpId){
         return advocateFollowUpService.getFollowUpById(followUpId);
     }
@@ -65,7 +65,7 @@ public class AdvocateFollowUpController {
 
     @Operation(summary = "update follow-up by id")
     @PutMapping("/follow-up/{followUpId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public AdvocateFollowUpResponse updateFollowUpById(@PathVariable Long followUpId,
                                                        @Valid @RequestPart(value = "data") AdvocateFollowUpRequest followUpRequest,
                                                        @RequestPart(value = "img",required = false)MultipartFile img) throws IOException {
@@ -75,7 +75,7 @@ public class AdvocateFollowUpController {
 
     @Operation(summary = "delete follow-up by id")
     @DeleteMapping("/follow-up/{followUpId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<String> deleteFollowUpById(@PathVariable Long followUpId){
         return ResponseEntity.ok(advocateFollowUpService.deleteFollowUpById(followUpId));
     }
@@ -83,7 +83,7 @@ public class AdvocateFollowUpController {
 
     @Operation(summary = "get upcoming follow list")
     @GetMapping("/upcoming-follow-ups")
-    @PreAuthorize("hasAnyRole('Admin','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Employee')")
     public ResponseEntity<Page<UpcomingFollowUpResponse>> getUpcomingFollowUps(
             @RequestParam(required = false,defaultValue = "TODAY") String period,
             @RequestParam(required = false) Long employeeId,
@@ -98,7 +98,7 @@ public class AdvocateFollowUpController {
 
     @Operation(summary = "get past follow up list")
     @GetMapping("/past-follow-ups")
-    @PreAuthorize("hasAnyRole('Admin','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Employee')")
     public ResponseEntity<Page<PastFollowUpResponse>> getPastFollowUps(
             @RequestParam(required = false,defaultValue = "TODAY") String period,
             @RequestParam(required = false) Long employeeId,

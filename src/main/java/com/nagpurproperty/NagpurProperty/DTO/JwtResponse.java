@@ -15,10 +15,11 @@ public class JwtResponse {
     private Head head;
     private Driver driver;
     private SuperEnginner superEnginner;
+    private SuperAdmin superAdmin;
 
 
 
-    public JwtResponse(Admin admin, String jwtToken, Accountant accountant, EmployeeRegister employee, EngineerLoginResponse engineerResponse, PartnerLoginResponse partner, Head head,Driver driver,SuperEnginner superEnginner) {
+    public JwtResponse(Admin admin, String jwtToken, Accountant accountant, EmployeeRegister employee, EngineerLoginResponse engineerResponse, PartnerLoginResponse partner, Head head,Driver driver,SuperEnginner superEnginner,SuperAdmin superAdmin) {
         this.admin = admin;
         this.jwtToken = jwtToken;
         this.accountant = accountant;
@@ -28,6 +29,16 @@ public class JwtResponse {
         this.head = head;
         this.driver=driver;
         this.superEnginner=superEnginner;
+        this.superAdmin=superAdmin;
+
+    }
+
+    public SuperAdmin getSuperAdmin() {
+        return superAdmin;
+    }
+
+    public void setSuperAdmin(SuperAdmin superAdmin) {
+        this.superAdmin = superAdmin;
     }
 
     public Admin getAdmin() {

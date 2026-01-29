@@ -17,7 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/workers")
-@PreAuthorize("hasAnyRole('Admin', 'Engineer','SuperEngineer')")
+@PreAuthorize("hasAnyRole('Admin','SuperAdmin','Engineer','SuperEngineer')")
 public class WorkerController {
 
     @Autowired

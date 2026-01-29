@@ -54,6 +54,9 @@ public class AdminService {
     @Autowired
     private SuperEnginnerRepository superEnginnerRepository;
 
+    @Autowired
+    private SuperAdminRepository superAdminRepository;
+
     private static final Logger logger = LoggerFactory.getLogger(AdminService.class);
 
     public void initRoleAndUser() {
@@ -63,6 +66,12 @@ public class AdminService {
             adminRole.setRoleName("Admin");
             adminRole.setRoleDescription("Admin role");
             roleDao.save(adminRole);
+        }
+        if (!roleDao.existsById("SuperAdmin")) {
+            Role superAdminRole = new Role();
+            superAdminRole.setRoleName("SuperAdmin");
+            superAdminRole.setRoleDescription("SuperAdmin role");
+            roleDao.save(superAdminRole);
         }
         if (!roleDao.existsById("Accountant")) {
             Role accountantRole = new Role();
@@ -120,6 +129,21 @@ public class AdminService {
         admin.setGender(admin.getGender());
         adminDao.save(admin);
         return admin;
+    }
+
+    public SuperAdmin registerSuperAdmin(SuperAdmin superAdmin) {
+        int userEmailexit= superAdminRepository.existsByUserEmailInUserRole(superAdmin.getEmail());
+        if(userEmailexit==1){
+            throw new RuntimeException("Email AllReady exit");
+        }
+        Role role = roleDao.findById("SuperAdmin").get();
+        Set<Role> userRoles = new HashSet<>();
+        userRoles.add(role);
+        superAdmin.setRole(userRoles);
+        superAdmin.setPassword(getEncodedPassword(superAdmin.getPassword()));
+        superAdmin.setGender(superAdmin.getGender());
+        superAdminRepository.save(superAdmin);
+        return superAdmin;
     }
 
     public Driver registerDriver(Driver driver) {
@@ -317,146 +341,6 @@ public class AdminService {
 
 
 
-//    public void generateResetToken(String email) {
-//        logger.info("Attempting to generate reset token for email: {}", email);
-//        Object user = findUserByEmail(email);
-//        if (user == null) {
-//            logger.warn("User not found for email: {}", email);
-//            throw new EntityNotFoundException("User not found");
-//        }
-//
-//        String code = String.format("%04d", new Random().nextInt(10000)); // 4-digit code
-//        setResetTokenAndExpiry(user, code);
-//        saveUser(user);
-//
-//        String recipientEmail = getEmail(user);
-//        logger.info("Sending reset code to: {} (code: {})", recipientEmail, code);
-//        emailService.sendEmail(recipientEmail, "Reset Password Code",
-//                "Your password reset code is: " + code + "\nThis code is valid for 30 minutes.");
-//    }
-//
-//    public void resetPassword(String token, String newPassword) {
-//        logger.info("Attempting to reset password using token: {}", token);
-//        Object user = findUserByResetToken(token);
-//        if (user == null || isTokenExpired(user)) {
-//            logger.warn("Invalid or expired reset token: {}", token);
-//            throw new IllegalStateException("Invalid or expired code");
-//        }
-//
-//        setPassword(user, newPassword);
-//        clearToken(user);
-//        saveUser(user);
-//        logger.info("Password reset successful for user: {}", getEmail(user));
-//    }
-//
-//    private Object findUserByEmail(String email) {
-//        logger.debug("Searching user by email: {}", email);
-//        return adminDao.findByEmail(email)
-//                .<Object>map(user -> user)
-//                .or(() -> employeeRegisterRepository.findByEmailId(email).map(user -> user))
-//                .or(() -> accountantRepository.findByEmail(email).map(user -> user))
-//                .orElse(null);
-//    }
-//
-////    private Object findUserByResetToken(String token) {
-////        logger.debug("Searching user by reset token: {}", token);
-////        return adminDao.findByResetToken(token)
-////                .<Object>map(user -> user)
-////                .or(() -> employeeRepository.findByResetToken(token).map(user -> user))
-////                .or(() -> accountantRepository.findByResetToken(token).map(user -> user))
-////                .orElse(null);
-////    }
-//private Object findUserByResetToken(String token) {
-//    logger.debug("Searching user by reset token: {}", token);
-//
-//    Optional<Admin> admin = adminDao.findByResetToken(token);
-//    if (admin.isPresent()) {
-//        logger.info("Reset token matched Admin: {}", admin.get().getEmail());
-//        return admin.get();
-//    }
-//
-//    Optional<EmployeeRegister> employee = employeeRegisterRepository.findByResetToken(token);
-//    if (employee.isPresent()) {
-//        logger.info("Reset token matched Employee: {}", employee.get().getEmailId());
-//        return employee.get();
-//    }
-//
-//    Optional<Accountant> accountant = accountantRepository.findByResetToken(token);
-//    if (accountant.isPresent()) {
-//        logger.info("Reset token matched Accountant: {}", accountant.get().getEmail());
-//        return accountant.get();
-//    }
-//
-//    logger.warn("No user found with reset token: {}", token);
-//    return null;
-//}
-//
-//
-//    private String getEmail(Object user) {
-//        if (user instanceof Admin) return ((Admin) user).getEmail();
-//        if (user instanceof EmployeeRegister) return ((EmployeeRegister) user).getEmailId();
-//        if (user instanceof Accountant) return ((Accountant) user).getEmail();
-//        throw new IllegalArgumentException("Unknown user type");
-//    }
-//
-//    private void setResetTokenAndExpiry(Object user, String token) {
-//        LocalDateTime expiry = LocalDateTime.now().plusMinutes(30);
-//        logger.debug("Setting reset token and expiry for user");
-//
-//        if (user instanceof Admin admin) {
-//            admin.setResetToken(token);
-//            admin.setTokenExpiry(expiry);
-//        } else if (user instanceof Employee employee) {
-//            employee.setResetToken(token);
-//            employee.setTokenExpiry(expiry);
-//        } else if (user instanceof Accountant accountant) {
-//            accountant.setResetToken(token);
-//            accountant.setTokenExpiry(expiry);
-//        }
-//    }
-//
-//    private boolean isTokenExpired(Object user) {
-//        boolean expired;
-//        if (user instanceof Admin admin) expired = admin.getTokenExpiry().isBefore(LocalDateTime.now());
-//        else if (user instanceof EmployeeRegister employee) expired = employee.getTokenExpiry().isBefore(LocalDateTime.now());
-//        else if (user instanceof Accountant accountant) expired = accountant.getTokenExpiry().isBefore(LocalDateTime.now());
-//        else throw new IllegalArgumentException("Unknown user type");
-//
-//        logger.debug("Token expired check for user: {} -> {}", getEmail(user), expired);
-//        return expired;
-//    }
-//
-//    private void setPassword(Object user, String newPassword) {
-//        String encoded = new BCryptPasswordEncoder().encode(newPassword);
-//        logger.debug("Encoding new password and setting for user");
-//
-//        if (user instanceof Admin admin) admin.setPassword(encoded);
-//        else if (user instanceof EmployeeRegister employee) employee.setPassword(encoded);
-//        else if (user instanceof Accountant accountant) accountant.setPassword(encoded);
-//    }
-//
-//    private void clearToken(Object user) {
-//        logger.debug("Clearing reset token for user");
-//
-//        if (user instanceof Admin admin) {
-//            admin.setResetToken(null);
-//            admin.setTokenExpiry(null);
-//        } else if (user instanceof EmployeeRegister employee) {
-//            employee.setResetToken(null);
-//            employee.setTokenExpiry(null);
-//        } else if (user instanceof Accountant accountant) {
-//            accountant.setResetToken(null);
-//            accountant.setTokenExpiry(null);
-//        }
-//    }
-//
-//    private void saveUser(Object user) {
-//        logger.debug("Saving user to repository");
-//
-//        if (user instanceof Admin admin) adminDao.save(admin);
-//        else if (user instanceof EmployeeRegister employee) employeeRepository.save(employee);
-//        else if (user instanceof Accountant accountant) accountantRepository.save(accountant);
-//    }
 
 
     public Partner getPartnerById(Long id) {
@@ -552,4 +436,6 @@ public class AdminService {
         superEnginnerRepository.save(superEnginner);
         return superEnginner;
     }
+
+
 }

@@ -28,7 +28,7 @@ public class TransactionController {
 
 
     @PostMapping("/create/transaction")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<TransactionResponse> createTransaction(
             @RequestParam Double amount,
             @RequestParam TransactionType transactionType,
@@ -49,7 +49,7 @@ public class TransactionController {
 
 
     @GetMapping("/bank/{bankId}/transaction/according/dates")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<TransactionResponseWithPartyDetails>> getStartingDateAndEndingDateTransactionByBankId(
             @PathVariable Long bankId,
             @RequestParam(defaultValue = "#{T(java.time.LocalDate).now().toString()}")LocalDate startingDate,
@@ -59,7 +59,7 @@ public class TransactionController {
     }
 
     @GetMapping("/party/{partyId}/transaction/according/dates")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<TransactionResponseWithBankDetails>> getStartingDateAndEndingDateTransactionByPartyId(
             @PathVariable Long partyId,
             @RequestParam(defaultValue = "#{T(java.time.LocalDate).now().toString()}")LocalDate startingDate,
@@ -69,7 +69,7 @@ public class TransactionController {
     }
 
     @GetMapping("/get/all/transaction/according/dates")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<TransactionResponseWithBankDetailAndPartDetail>> getStartingDateAndEndingDateTransactions(
             @RequestParam(defaultValue = "#{T(java.time.LocalDate).now().toString()}")LocalDate startingDate,
             @RequestParam(defaultValue = "#{T(java.time.LocalDate).now().toString()}")LocalDate endingDate
@@ -90,14 +90,14 @@ public class TransactionController {
 
 
     @GetMapping("/transaction/{transactionId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<TransactionResponse> getTransactionById(@PathVariable Long transactionId){
         return ResponseEntity.ok(transactionService.getTransactionById(transactionId));
     }
 
 
     @PutMapping("/transaction/{transactionId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<TransactionResponse> updateTransactionById(@PathVariable Long transactionId,
                                                                      @RequestParam Double amount,
                                                                      @RequestParam TransactionType transactionType,
@@ -114,7 +114,7 @@ public class TransactionController {
 
 
     @DeleteMapping("/transaction/{transactionId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<String> deleteTransactionById(@PathVariable Long transactionId){
         return ResponseEntity.ok(transactionService.deleteTransactionById(transactionId));
     }

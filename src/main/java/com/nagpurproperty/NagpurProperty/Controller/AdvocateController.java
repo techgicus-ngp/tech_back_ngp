@@ -25,33 +25,33 @@ public class AdvocateController {
 
 
     @PostMapping("/create-advocate")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<AdvocateResponse> createdAdvocate(@RequestBody AdvocateRequest advocateRequest){
         return ResponseEntity.status(HttpStatus.CREATED).body(advocateService.createdAdvocate(advocateRequest));
     }
 
     @GetMapping("/get/advocate-list")
-    @PreAuthorize("hasAnyRole('Admin','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Employee')")
     public List<AdvocateResponse> getAllAdvocateByFilter(@RequestParam(required = false) Boolean advocateStatus){
         return advocateService.getAllAdvocateByFilter(advocateStatus);
     }
 
 
     @GetMapping("/advocate/{advocateId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public AdvocateResponse getAdvocateById(@PathVariable Long advocateId){
         return advocateService.getAdvocateById(advocateId);
     }
 
     @PutMapping("/advocate/{advocateId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public AdvocateResponse updateAdvocateById(@PathVariable Long advocateId,@RequestBody AdvocateRequest advocateRequest,
      @RequestParam Boolean advocateStatus){
        return advocateService.updateAdvocateById(advocateId,advocateRequest,advocateStatus);
     }
 
     @DeleteMapping("/advocate/{advocateId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public String deleteAdvocateById(@PathVariable Long advocateId){
        return advocateService.deleteAdvocateById(advocateId);
     }

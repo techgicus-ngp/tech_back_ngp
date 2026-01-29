@@ -212,6 +212,9 @@ public class JwtService implements UserDetailsService {
     @Autowired
     private  SuperEnginnerRepository superEnginnerRepository;
 
+    @Autowired
+    private SuperAdminRepository superAdminRepository;
+
     private static final Logger logger = LoggerFactory.getLogger(JwtService.class);
 
     public JwtResponse createJwtToken(JwtRequest jwtRequest) throws Exception {
@@ -239,13 +242,20 @@ public class JwtService implements UserDetailsService {
         Optional<Admin> optionalAdmin = adminDao.findByEmail(email);
         if (optionalAdmin.isPresent()) {
             Admin admin = optionalAdmin.get();
-            return new JwtResponse(admin, newGeneratedToken,null,null,null,null, null ,null,null);
+            return new JwtResponse(admin, newGeneratedToken,null,null,null,null,null, null ,null,null);
         }
+
+        Optional<SuperAdmin> optionalSuperAdmin=superAdminRepository.findByEmail(email);
+        if(optionalSuperAdmin.isPresent()){
+            SuperAdmin superAdmin=optionalSuperAdmin.get();
+            return new JwtResponse(null,newGeneratedToken,null,null,null,null,null,null,null,superAdmin);
+        }
+
 
         Optional<Accountant> accountantOpt = accountantRepository.findByEmail(email);
         if (accountantOpt.isPresent()) {
             Accountant accountant = accountantOpt.get();
-            return new JwtResponse(null,newGeneratedToken, accountant, null,null,null,null,null,null);
+            return new JwtResponse(null,newGeneratedToken, accountant, null,null,null,null,null,null,null);
         }
 
         Optional<EmployeeRegister> employeeOpt = employeeRepository.findByEmailId(email);
@@ -255,7 +265,7 @@ public class JwtService implements UserDetailsService {
             if (!employee.getEmployeeStatus().equals(EmployeeStatus.WORKING)){
                 throw new BadCredentialsException("Sorry, You are not working with organization that's why we block you.");
             }
-            return new JwtResponse(null,newGeneratedToken,null, employee,null ,null,null,null ,null);
+            return new JwtResponse(null,newGeneratedToken,null, employee,null ,null,null,null,null ,null);
         }
 
         Optional<Engineer> engineerOpt = engineerRepository.findByEmail(email);
@@ -272,14 +282,14 @@ public class JwtService implements UserDetailsService {
                     null,
                     null,
                     null,
-                    null
+                    null,null
             );
         }
 
         Optional<Head> headOpt = headRepository.findByEmailId(email);
         if (headOpt.isPresent()){
             Head head = headOpt.get();
-            return new JwtResponse(null,newGeneratedToken,null,null,null,null,head,null,null);
+            return new JwtResponse(null,newGeneratedToken,null,null,null,null,head,null,null,null);
         }
 
         Optional<Partner> partnerOtp=partnerRepository.findByEmail(email);
@@ -292,7 +302,7 @@ public class JwtService implements UserDetailsService {
 
             PartnerLoginResponse partnerDto = convertToPartnerLoginResponse(partner);
 
-            return new JwtResponse(null,newGeneratedToken,null,null, null,partnerDto,null,null,null);
+            return new JwtResponse(null,newGeneratedToken,null,null,null, partnerDto,null,null,null,null);
         }
 
 
@@ -302,7 +312,7 @@ public class JwtService implements UserDetailsService {
             if (driver.getDriverStatus() == DriverStatus.BLOCK) {
                 throw new BadCredentialsException("Your account has been blocked by Admin");
             }
-            return new JwtResponse(null, newGeneratedToken, null, null, null, null, null,driver,null);
+            return new JwtResponse(null, newGeneratedToken, null,null, null, null, null ,driver,null,null);
         }
 
         Optional<SuperEnginner> superEnginnerOpt = superEnginnerRepository.findByEmail(email);
@@ -322,7 +332,7 @@ public class JwtService implements UserDetailsService {
                     null,
                     null,
                     null,
-                    superEnginner
+                    superEnginner,null
             );
         }
 
@@ -359,7 +369,14 @@ public class JwtService implements UserDetailsService {
                         admin.getPassword(),
                         getAuthorities(admin.getRole()),
                         true
-                ))
+                )).or(() -> superAdminRepository.findByEmail(email)
+                        .map(superAdmin -> new MyUserDetails(
+                                superAdmin.getId(),
+                                superAdmin.getEmail(),
+                                superAdmin.getPassword(),
+                                getAuthorities(superAdmin.getRole()),
+                                true
+                        )))
                 .or(() -> superEnginnerRepository.findByEmail(email)
                         .map(superEnginner -> new MyUserDetails(
                                 superEnginner.getId(),

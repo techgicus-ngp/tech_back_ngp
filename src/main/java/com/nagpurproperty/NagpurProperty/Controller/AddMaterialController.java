@@ -11,7 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/materials")
-@PreAuthorize("hasAnyRole('Admin', 'Engineer','SuperEngineer','Head')")
+@PreAuthorize("hasAnyRole('Admin','SuperAdmin', 'Engineer','SuperEngineer','Head')")
 public class AddMaterialController { 
 
     @Autowired

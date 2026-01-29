@@ -13,7 +13,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api")
-@PreAuthorize("hasAnyRole('Admin', 'Engineer','SuperEngineer','Head')")
+@PreAuthorize("hasAnyRole('Admin','SuperAdmin','Engineer','SuperEngineer','Head')")
 public class VendorController {
     @Autowired
     private VendorService vendorService;

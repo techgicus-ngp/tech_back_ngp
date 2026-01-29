@@ -19,7 +19,7 @@ public class DeviceTokenController {
 
 
         @PostMapping("/device-token")
-        @PreAuthorize("hasAnyRole('Admin','Head','Employee','SuperEngineer')")
+        @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee','SuperEngineer')")
         public ResponseEntity<?> saveDeviceToken(@RequestBody DeviceTokenRequest deviceTokenRequest){
            deviceTokenService.saveDeviceToken(deviceTokenRequest);
            return ResponseEntity.ok("FCM token is save succefully.");

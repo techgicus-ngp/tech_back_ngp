@@ -28,7 +28,7 @@ public class ProjectController {
 //    }
 
     @PostMapping("/create-new-project")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Project> createNewProject(@RequestBody ProjectRequestDto dto){
         Project newProject = projectService.createNewProject(dto);
         return ResponseEntity.ok(newProject);
@@ -36,7 +36,7 @@ public class ProjectController {
 
 
     @GetMapping("/show-AllProject")
-    @PreAuthorize("hasAnyRole('Admin','Head','Employee','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee','SuperEngineer','Engineer')")
     public ResponseEntity<List<ProjectResponseDto>> showAllProject() {
         List<ProjectResponseDto> allProjects = projectService.showAllProject();
         return ResponseEntity.ok(allProjects);
@@ -48,13 +48,13 @@ public class ProjectController {
     }
 
     @GetMapping("/show-SingleProject/{id}")
-    @PreAuthorize("hasAnyRole('Admin', 'Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Engineer')")
     public ResponseEntity<ProjectResponseDto> showSingleProject(@PathVariable Long id){
         ProjectResponseDto singleProject=projectService.showSingleProject(id);
         return ResponseEntity.ok(singleProject);
     }
     @PutMapping("/update-project/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Project> updateProject(@PathVariable Long id, @RequestBody ProjectRequestDto projectDto){
         Project updateProject=projectService.updateProject(id,projectDto);
         return ResponseEntity.ok(updateProject);
@@ -62,7 +62,7 @@ public class ProjectController {
     }
 
     @DeleteMapping("/delete-project/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<String> deleteProject(@PathVariable Long id) {
         projectService.deleteProject(id);
         return ResponseEntity.ok("Project deleted successfully!");

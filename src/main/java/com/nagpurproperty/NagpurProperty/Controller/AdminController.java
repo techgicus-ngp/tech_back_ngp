@@ -4,6 +4,7 @@ import com.nagpurproperty.NagpurProperty.DTO.JwtRequest;
 import com.nagpurproperty.NagpurProperty.DTO.JwtResponse;
 import com.nagpurproperty.NagpurProperty.Entity.Admin;
 import com.nagpurproperty.NagpurProperty.Entity.Project;
+import com.nagpurproperty.NagpurProperty.Entity.SuperAdmin;
 import com.nagpurproperty.NagpurProperty.Security.JwtService;
 import com.nagpurproperty.NagpurProperty.Service.AdminService;
 import com.nagpurproperty.NagpurProperty.Service.ProjectService;
@@ -31,6 +32,12 @@ public class AdminController {
     @PostMapping({"/registerAdmin"})
     public Admin registerNewAdmin(@RequestBody Admin admin) {
         return adminService.registerAdmin(admin);
+    }
+
+    @PostMapping({"/registerSuperAdmin"})
+    public SuperAdmin registerSuperAdmin(@RequestBody SuperAdmin superAdmin){
+        return adminService.registerSuperAdmin(superAdmin);
+
     }
 
     @PostMapping("/auth/login")

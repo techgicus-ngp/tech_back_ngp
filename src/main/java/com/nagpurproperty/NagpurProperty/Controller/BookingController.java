@@ -20,7 +20,7 @@ public class BookingController {
     private Bookingservice bookingservice;
 
     @PostMapping("/createBooking")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Employee')")
     ResponseEntity<Booking> createbooking(@RequestBody BookingRequestDto dto){
         Booking createBooking=bookingservice.createBooking(dto);
         return ResponseEntity.ok(createBooking);
@@ -35,7 +35,7 @@ public class BookingController {
         return bookingservice.getBookingById(id);
     }
     @PutMapping("/updateBooking/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Employee')")
     public ResponseEntity<Booking> updateBooking(@PathVariable Long id, @RequestBody BookingRequestDto dto) {
         return ResponseEntity.ok(bookingservice.updateBooking(id, dto));
     }
@@ -55,7 +55,7 @@ public class BookingController {
 
 
     @PutMapping("/cancelled-booking/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<?> cancelBooking(@PathVariable Long id) {
         try {
             Booking cancelledBooking = bookingservice.cancelBooking(id);
@@ -78,7 +78,7 @@ public class BookingController {
         return ResponseEntity.ok(bookedList);
     }
     @GetMapping("/project-wise/{projectId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<ProjectBookingSummary> getProjectBookings(@PathVariable Long projectId) {
         ProjectBookingSummary summary = bookingservice.getProjectBookingsByProjectId(projectId);
         return ResponseEntity.ok(summary);

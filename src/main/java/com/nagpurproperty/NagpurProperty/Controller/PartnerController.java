@@ -32,34 +32,35 @@ public class PartnerController {
 
 
     @PostMapping("/registerPartner")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Partner> registerNewPartner(@RequestBody PartnerDto partnerDto) {
         Partner partner = adminService.registerPartner(partnerDto);
         return ResponseEntity.ok(partner);
     }
 
     @GetMapping("/AllPartner-show")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<PartnerDto>> getAllPartner(){
         List<PartnerDto> partners=partnerService.AllPertner();
         return ResponseEntity.ok(partners);
     }
 
     @GetMapping("/show-ActivePartner")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<PartnerDto>> showActivePartner(){
         List<PartnerDto> partnerDtos=partnerService.showActivePartner();
         return ResponseEntity.ok(partnerDtos);
     }
 
     @GetMapping("/show-BlockPartner")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<PartnerDto>> showBlockPartner(){
         List<PartnerDto> partnerDtos=partnerService.showBlockPartner();
         return ResponseEntity.ok(partnerDtos);
     }
 
     @PostMapping("/blockPartner/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Partner> blockPartner(@PathVariable("id") Long id){
         Partner blockPartner=partnerService.blockPartner(id);
         if(blockPartner!=null){
@@ -70,7 +71,7 @@ public class PartnerController {
     }
 
     @PostMapping("/UnblockPartner/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Partner> UnblockPartner(@PathVariable("id") Long id){
         Partner blockPartner=partnerService.UnblockPartner(id);
         if(blockPartner!=null){
@@ -80,11 +81,13 @@ public class PartnerController {
         }
     }
     @GetMapping("/getPartner/{id}")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Partner> getPartnerById(@PathVariable("id") Long id) {
         Partner partner = adminService.getPartnerById(id);
         return ResponseEntity.ok(partner);
     }
     @PutMapping("/updatePartner/{id}")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Partner> updatePartner(
             @PathVariable("id") Long id,
             @RequestBody PartnerDto partnerDto) {

@@ -26,7 +26,7 @@ public class HeadController {
 
 
     @PostMapping("/department/{departmentId}/register-head")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<HeadResponse> registerHeadInDepartment(@PathVariable Long departmentId,
                                                               @RequestBody HeadRequest headRequest){
        return ResponseEntity.ok(headService.registerHeadInDepartment(departmentId,headRequest));
@@ -34,41 +34,41 @@ public class HeadController {
 
 
     @GetMapping("/get/department/{departmentId}/heads")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<HeadResponse>> getHeadsByDepartmentId(@PathVariable Long departmentId){
         return ResponseEntity.ok(headService.getHeadsByDepartmentId(departmentId));
     }
 
     @GetMapping("/get/heads")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<HeadResponse>> getAllHead(){
         return ResponseEntity.ok(headService.getAllHead());
     }
 
 
     @GetMapping("/get/head/{headId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<HeadResponse> getHeadById(@PathVariable Long headId){
         return ResponseEntity.ok(headService.getHeadById(headId));
     }
 
 
     @PutMapping("/update/head/{headId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<HeadResponse> updateHeadById(@PathVariable Long headId,@RequestBody HeadRequest headRequest){
        return ResponseEntity.ok(headService.updateHeadById(headId,headRequest));
     }
 
 
     @DeleteMapping("/delete/head/{headId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<String> deleteHeadById(@PathVariable Long headId){
         return ResponseEntity.ok(headService.deleteHeadById(headId));
     }
 
 
     @PatchMapping("/update/head/{headId}/zone")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<HeadResponse> updateHeadZone(@PathVariable Long headId, @RequestParam EmployeeZone headZone){
         return ResponseEntity.ok(headService.updateHeadZone(headId,headZone));
     }

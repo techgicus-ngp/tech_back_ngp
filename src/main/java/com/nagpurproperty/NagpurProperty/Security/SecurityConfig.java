@@ -26,6 +26,7 @@ public class SecurityConfig {
 
     private static final String[] PUBLIC_URLS = {
             "/api/registerAdmin",
+            "/api/registerSuperAdmin",
             "/api/auth/login",
             "api/registerEmployee",
             "/api/forgot-password",

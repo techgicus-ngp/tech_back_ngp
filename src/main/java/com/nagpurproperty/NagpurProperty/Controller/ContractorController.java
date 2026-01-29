@@ -27,7 +27,7 @@ private static final Logger logger = LoggerFactory.getLogger(ContractorControlle
 
 
 @PostMapping("/contractor/{projectId}")
-@PreAuthorize("hasRole('Admin')")
+@PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
 public ResponseEntity<ContractorResponseDto> createContractor(
         @PathVariable Long projectId,
         @RequestBody ContractorRequestDto contractorDto) {
@@ -37,7 +37,7 @@ public ResponseEntity<ContractorResponseDto> createContractor(
 
 
     @GetMapping("/contractor")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<Contractor>> getAllContractors() {
         List<Contractor> contractors = contractorService.getAllContractors();
         return ResponseEntity.ok(contractors);
@@ -45,7 +45,7 @@ public ResponseEntity<ContractorResponseDto> createContractor(
 
 
     @PostMapping("/{id}/contractorInstallment")
-    @PreAuthorize("hasAnyRole('Admin','AppUser')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<ContractorResponseDto> addContractorInstallment(
             @PathVariable Long id,
             @RequestBody List<ContractorInstallmentDto> contractorInstallments) {
@@ -56,7 +56,7 @@ public ResponseEntity<ContractorResponseDto> createContractor(
 
 
     @PutMapping("/contractorInstallments/{installmentId}")
-    @PreAuthorize("hasAnyRole('Admin','AppUser')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<ContractorResponseDto> updateContractorInstallment(
             @PathVariable Long installmentId,
             @RequestBody ContractorInstallmentDto updatedDto
@@ -68,14 +68,14 @@ public ResponseEntity<ContractorResponseDto> createContractor(
 
 
     @GetMapping("/getSingleInstallmentById/{id}")
-    @PreAuthorize("hasAnyRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<ContractorInstallment> getContractorInstallmentById(@PathVariable Long id){
         ContractorInstallment contractorInstallment=contractorService.getContractorInstallmentById(id);
         return   ResponseEntity.ok(contractorInstallment);
     }
 
     @DeleteMapping("/deleteContractorInstallment/{id}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Map<String, String>> deleteContractorInstallment(@PathVariable Long id) {
         contractorService.deleteContractorInstallment(id);
         return ResponseEntity.ok(Collections.singletonMap("message", "Deleted successfully"));
@@ -91,21 +91,21 @@ public ResponseEntity<ContractorResponseDto> createContractor(
 
 
     @GetMapping("/{projectId}/Contractor")
-    @PreAuthorize("hasAnyRole('Admin','AppUser')")
+    @PreAuthorize("hasAnyRole('Admin','AppUser','SuperAdmin')")
     public ResponseEntity<List<AllContractorResponseDto>> getContractorByProject(@PathVariable Long projectId) {
         List<AllContractorResponseDto> contractors = contractorService.getContractorByProject(projectId);
         return ResponseEntity.ok(contractors);
     }
 
     @GetMapping("/Contractor/{id}")
-    @PreAuthorize("hasAnyRole('Admin','AppUser')")
+    @PreAuthorize("hasAnyRole('Admin','AppUser','SuperAdmin')")
     public ResponseEntity<ContractorResponseDto> getContractorById(@PathVariable Long id) {
         ContractorResponseDto contractorDto = contractorService.getContractorById(id);
         return ResponseEntity.ok(contractorDto);
     }
 
 @DeleteMapping("/deleteContractor/{id}")
-@PreAuthorize("hasAnyRole('Admin','AppUser')")
+@PreAuthorize("hasAnyRole('Admin','AppUser','SuperAdmin)")
 public ResponseEntity<String> deleteContractor(@PathVariable Long id) {
     contractorService.deleteContractor(id);
     return ResponseEntity.ok("Contractor deleted successfully");

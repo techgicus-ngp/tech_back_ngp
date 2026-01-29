@@ -30,7 +30,7 @@ public class TaskController {
 
 
     @PostMapping("/created/task")
-    @PreAuthorize("hasAnyRole('Admin','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public ResponseEntity<TaskResponse> createAndAssignTask(@RequestBody TaskRequest taskRequest, Authentication authentication){
         // String currentUserRole = authentication.getAuthorities().iterator().next().getAuthority();
 
@@ -49,7 +49,7 @@ public class TaskController {
 
 
     @GetMapping("/created/task")
-    @PreAuthorize("hasAnyRole('Admin','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public List<TaskResponse> getCreatedTasks(Authentication authentication,
                                               @RequestParam(value = "status",required = false,defaultValue = "ALL")String status){
         MyUserDetails userDetails = (MyUserDetails) authentication.getPrincipal();
@@ -68,7 +68,7 @@ public class TaskController {
 
 
     @GetMapping("/task/{taskId}/assign-info-list")
-    @PreAuthorize("hasAnyRole('Admin','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public List<AssigneeInfo> getAssignedInfoListByTaskId(@PathVariable Long taskId,
                                                           @RequestParam(value = "status",required = false,defaultValue = "All")String status){
         return taskService.getAssignedInfoListByTaskId(taskId,status);
@@ -76,21 +76,21 @@ public class TaskController {
 
 
     @GetMapping("/task/{taskId}")
-    @PreAuthorize("hasAnyRole('Admin','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public ResponseEntity<TaskResponse> getTaskByTaskId(@PathVariable Long taskId){
         return ResponseEntity.ok(taskService.getTaskByTaskId(taskId));
     }
 
 
     @DeleteMapping("/task/{taskId}")
-    @PreAuthorize("hasAnyRole('Admin','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public ResponseEntity<String> deleteTaskById(@PathVariable Long taskId,Authentication authentication){
         return ResponseEntity.ok(taskService.deleteTaskById(taskId));
     }
 
 
     @PutMapping("/task/{taskId}")
-    @PreAuthorize("hasAnyRole('Admin','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public ResponseEntity<TaskResponse> updateTaskById(@RequestBody UpdateTaskRequest updateTaskRequest,@PathVariable Long taskId){
         return ResponseEntity.ok(taskService.updateTaskById(updateTaskRequest,taskId));
     }
@@ -116,7 +116,7 @@ public class TaskController {
 
 
     @GetMapping("/get/head-created/tasks")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public List<HeadCreatedTaskWithHeadNameResponse> getHeadsTasksWithHeadName(
             @RequestParam(value = "status",required = false,defaultValue = "ALL")String status){
         return taskService.getAllHeadCreatedTasksWithHeadName(status);
@@ -132,14 +132,14 @@ public class TaskController {
 
 
     @DeleteMapping("/delete/taskAssignId/{taskAssignId}")
-    @PreAuthorize("hasAnyRole('Admin','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public ResponseEntity<String> deleteAssignerFromTheTask(@PathVariable Long taskAssignId){
         return ResponseEntity.ok(taskService.deleteAssignerFromTheTask(taskAssignId));
     }
 
 
     @PostMapping("/task/{taskId}/reassign")
-    @PreAuthorize("hasAnyRole('Admin','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public ResponseEntity<AssigneeInfo> reassignTask(@PathVariable Long taskId,
                                                      @RequestParam Long newAssignedId,
                                                      @RequestParam AssigneeType newAssigneeType,
@@ -151,7 +151,7 @@ public class TaskController {
 
 
     @GetMapping("/task-assignment/{taskAssignmentId}/history")
-    @PreAuthorize("hasAnyRole('Admin','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public List<TaskAssignmentHistory> getTaskAssignmentHistory(@PathVariable Long taskAssignmentId){
         return taskService.getTaskAssignmentHistory(taskAssignmentId);
     }
@@ -159,7 +159,7 @@ public class TaskController {
 
 
     @GetMapping("/get/employee-task-summaries")
-    @PreAuthorize("hasAnyRole('Admin','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
     public ResponseEntity<List<EmployeeTaskSummary>> getEmployeeTaskSummaries(Authentication authentication){
         MyUserDetails myUserDetails = (MyUserDetails) authentication.getPrincipal();
         Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
@@ -176,13 +176,13 @@ public class TaskController {
 
 
     @GetMapping("/get/head-task-summaries")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<List<HeadTaskSummary>> getHeadTaskSummaries(){
         return ResponseEntity.ok(taskService.getHeadTaskSummaries());
     }
 
     @GetMapping("/get/taskAssignment/{taskAssignmentId}/delay-history")
-    @PreAuthorize("hasAnyRole('Admin','Employee','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Employee','Head')")
     public List<TaskAssignmentDelayHistoryResponse> getTaskAssignmentDelayHistoryByTaskAssignmentId(@PathVariable Long taskAssignmentId){
         return taskService.getTaskAssignmentDelayHistoryByTaskAssignmentId(taskAssignmentId);
     }

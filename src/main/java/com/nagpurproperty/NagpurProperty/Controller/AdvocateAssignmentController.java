@@ -44,7 +44,7 @@ public class AdvocateAssignmentController {
 
     @Operation(summary = "assign advocate worked to employee")
     @PostMapping(value = "/assign-advocate",consumes = {"multipart/form-data", "application/json"})
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<AdvocateAssignmentResponse> assignAdvocate(
             @RequestPart(value = "data") AdvocateAssignmentRequest assignmentRequest,
             @RequestPart(value = "img",required = false)MultipartFile img) throws IOException {
@@ -55,7 +55,7 @@ public class AdvocateAssignmentController {
     // if status is null it mean -> ALL advocate Assignment
     @Operation(summary = "get assignment list by status -> if status is null then get all assignment")
     @GetMapping("/advocate-assignment/list")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<Page<AdvocateAssignmentResponse>> getAllAdvocateAssignmentByFilter(
             @RequestParam(required = false)WorkStatus status,
             @RequestParam(defaultValue = "0") int page,
@@ -68,14 +68,14 @@ public class AdvocateAssignmentController {
 
     @Operation(summary = "get assignment by id")
     @GetMapping("/advocate-assignment/{advocateAssignmentId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public AdvocateAssignmentResponse getAdvocateAssignmentById(@PathVariable Long advocateAssignmentId){
         return advocateAssignmentService.getAdvocateAssignmentById(advocateAssignmentId);
     }
 
     @Operation(summary = "update assignment by id")
     @PutMapping(value = "/advocate-assignment/{advocateAssignmentId}",consumes = {"multipart/form-data", "application/json"})
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public AdvocateAssignmentResponse updateAdvocateAssignmentById(@PathVariable Long advocateAssignmentId,
                                                                    @RequestPart(value = "workDescription") String workDescription,
                                                                    @RequestPart(value = "img",required = false)MultipartFile img) throws IOException {
@@ -84,7 +84,7 @@ public class AdvocateAssignmentController {
 
     @Operation(summary = "delete assignment by id")
     @DeleteMapping("/advocate-assignment/{advocateAssignmentId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public String deleteAdvocateAssignmentById(@PathVariable Long advocateAssignmentId){
         return advocateAssignmentService.deleteAdvocateAssignment(advocateAssignmentId);
     }
@@ -92,7 +92,7 @@ public class AdvocateAssignmentController {
 
     @Operation(summary = "get assignment list by employee id")
     @GetMapping("/employee/{employeeId}/advocate-assignment/list")
-    @PreAuthorize("hasAnyRole('Admin','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Employee')")
     public Page<AdvocateAssignmentResponse> getAdvocateAssignmentByEmployee(@PathVariable Long employeeId,@RequestParam(required = false)WorkStatus status,
                                                                             @RequestParam(defaultValue = "0") int page,
                                                                             @RequestParam(defaultValue = "10") int size){
@@ -103,7 +103,7 @@ public class AdvocateAssignmentController {
 
     @Operation(summary = "get assignment list by advocate id")
     @GetMapping("/advocate/{advocateId}/advocate-assignment/list")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public Page<AdvocateAssignmentResponse> getAdvocateAssignmentByAdvocate(@PathVariable Long advocateId,@RequestParam(required = false)WorkStatus status,
                                                                             @RequestParam(defaultValue = "0") int page,
                                                                             @RequestParam(defaultValue = "10") int size){
@@ -113,7 +113,7 @@ public class AdvocateAssignmentController {
 
     @Operation(summary = "get assignment list by employee id and advocate id")
     @GetMapping("/emp/{employeeId}/advocate/{advocateId}/advocate-assignment/list")
-    @PreAuthorize("hasAnyRole('Admin','Employee')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Employee')")
     public Page<AdvocateAssignmentResponse> getAdvocateAssignmentByEmployeeAndAdvocate(@PathVariable Long employeeId,@PathVariable Long advocateId,
                                                                                        @RequestParam(required = false)WorkStatus status,
                                                                                        @RequestParam(defaultValue = "0") int page,
@@ -135,7 +135,7 @@ public class AdvocateAssignmentController {
 
     @Operation(summary = "reassign the assignment to new employee")
     @PatchMapping("/assignment/{assignmentId}/reassign-employee")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<AdvocateAssignmentResponse> reassignEmployee(@PathVariable Long assignmentId,
                                                                        @RequestParam Long newEmployeeId,
                                                                        @RequestParam(required = false)String reason){

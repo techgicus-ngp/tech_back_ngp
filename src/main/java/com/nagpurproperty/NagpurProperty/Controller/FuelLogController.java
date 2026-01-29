@@ -32,7 +32,7 @@ public class FuelLogController {
 //        }
 
     @PostMapping(value = "/add", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public FuelLog addFuelLog(
             @RequestPart("fuelLog") FuelLog fuelLog,
             @RequestPart(value = "odometerReadingImage", required = false) MultipartFile odometerImage,

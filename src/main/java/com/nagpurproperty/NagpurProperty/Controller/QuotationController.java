@@ -6,12 +6,14 @@ import com.nagpurproperty.NagpurProperty.Repository.QuotationRepository;
 import com.nagpurproperty.NagpurProperty.Service.QuotationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/quotation")
+@PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
 public class QuotationController {
     @Autowired
     private QuotationRepository quotationRepository;

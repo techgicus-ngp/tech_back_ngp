@@ -22,7 +22,7 @@ public class VehicleEntryController {
     private VehicleEntryService vehicleEntryService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('Admin', 'Engineer','SuperEngineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Engineer','SuperEngineer')")
     public ResponseEntity<VehicleEntry> createVehicleEntry(
             @RequestParam("vehicleNo") String vehicleNo,
             @RequestParam("poNumber") String poNumber,
@@ -39,13 +39,13 @@ public class VehicleEntryController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('Admin', 'Engineer','Head','SuperEngineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin', 'Engineer','Head','SuperEngineer')")
     public ResponseEntity<List<VehicleEntry>> getAllVehicleEntries() {
         return ResponseEntity.ok(vehicleEntryService.getAllVehicleEntries());
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('Admin', 'Engineer','SuperEngineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Engineer','SuperEngineer')")
     public ResponseEntity<String> deleteVehicleEntry(@PathVariable Long id) {
         vehicleEntryService.deleteVehicleEntry(id);
         return ResponseEntity.ok("Vehicle entry deleted successfully.");

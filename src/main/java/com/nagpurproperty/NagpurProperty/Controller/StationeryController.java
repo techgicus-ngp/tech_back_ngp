@@ -14,7 +14,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/stationery")
-@PreAuthorize("hasAnyRole('Admin','Head','Employee')")
+@PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
 public class StationeryController {
 
     @Autowired

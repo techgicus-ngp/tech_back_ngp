@@ -38,7 +38,7 @@ public class DriverController {
     }
 
     @PostMapping({"/Driver/registerDriver"})
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public Driver registerNewDriver(@RequestBody Driver driver) {
         return adminService.registerDriver(driver);
     }
@@ -50,7 +50,7 @@ public class DriverController {
 //
 //    }
 @GetMapping("/show-All")
-@PreAuthorize("hasRole('Admin')")
+@PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
 public List<DriverResponse> getDrivers() {
     return driverRepository.findAll().stream()
             .map(driver -> new DriverResponse(
@@ -63,7 +63,7 @@ public List<DriverResponse> getDrivers() {
 }
 
     @PutMapping("/{id}/status")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public Driver updateDriverStatus(@PathVariable Long id, @RequestParam String status) {
         return driverService.updateDriverStatus(id, status);
     }

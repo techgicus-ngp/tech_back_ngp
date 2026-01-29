@@ -25,37 +25,37 @@ public class MachineController {
     private MachineUsageService machineUsageService;
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<AddMachineDto> create(@RequestBody AddMachineDto dto) {
         return ResponseEntity.ok(service.create(dto));
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<List<AddMachineDto>> getAll() {
         return ResponseEntity.ok(service.getAll());
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<AddMachineDto> getById(@PathVariable Long id) {
         return ResponseEntity.ok(service.getById(id));
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<AddMachineDto> update(@PathVariable Long id, @RequestBody AddMachineDto dto) {
         return ResponseEntity.ok(service.update(id, dto));
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         service.delete(id);
         return ResponseEntity.noContent().build();
     }
     @GetMapping("/singleMechine")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public List<MachineDTO> getAllMachinesBasic() {
         return service.getAllMachines();
     }
@@ -64,25 +64,25 @@ public class MachineController {
 
 
     @PostMapping("/machine-usage/daily")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<DailyUsageResponse> addUsage(
             @RequestBody DailyUsageRequest request) {
         return ResponseEntity.ok(machineUsageService.addDailyUsage(request));
     }
     @GetMapping("/machine-usage")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<List<DailyUsageResponse>> getAllUsage() {
         return ResponseEntity.ok(machineUsageService.getAllUsage());
     }
     @GetMapping("/machine-usage/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<DailyUsageResponse> getUsageById(@PathVariable Long id) {
         return ResponseEntity.ok(machineUsageService.getUsageById(id));
     }
 
 
     @GetMapping("/machine-usage/by-machine/{machineId}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<List<DailyUsageResponse>> getUsageByMachineId(
             @PathVariable Long machineId) {
 
@@ -90,7 +90,7 @@ public class MachineController {
     }
 
     @PutMapping("/machine-usage/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<DailyUsageResponse> updateUsage(
             @PathVariable Long id,
             @RequestBody UpdateDailyUsageRequest request) {
@@ -98,13 +98,13 @@ public class MachineController {
     }
 
     @DeleteMapping("/machine-usage/{id}")
-    @PreAuthorize("hasAnyRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<String> deleteUsage(@PathVariable Long id) {
         machineUsageService.deleteUsage(id);
         return ResponseEntity.ok("Daily usage deleted successfully");
     }
     @PutMapping("/machine-usage/daily/{usageId}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<DailyUsageResponse> updateUsage(
             @PathVariable Long usageId,
             @RequestBody DailyUsageRequest request) {

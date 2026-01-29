@@ -40,7 +40,7 @@ public class VehicleInsuranceController {
 //    }
 
     @PostMapping("/create")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<VehicleInsurance> createInsurance(
             @RequestParam String mechineName,
             @RequestParam String insuranceCompanyName,
@@ -76,6 +76,7 @@ public class VehicleInsuranceController {
 
     // GET ALL
     @GetMapping("/all")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<List<VehicleInsurance>> getAllInsurance() {
         return ResponseEntity.ok(vehicleInsuranceService.getAll());
     }
@@ -83,13 +84,13 @@ public class VehicleInsuranceController {
 
     // GET BY ID
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<VehicleInsuranceResponse> getInsuranceById(@PathVariable Long id) {
         return ResponseEntity.ok(vehicleInsuranceService.getInsuranceResponseById(id));
     }
 
     @GetMapping("/by-machine/{machineId}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<List<VehicleInsuranceResponse>> getInsuranceByMachineId(
             @PathVariable Long machineId) {
 
@@ -100,7 +101,7 @@ public class VehicleInsuranceController {
 
 
     @PutMapping("/update/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Engineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<VehicleInsuranceResponse> updateInsurance(
             @PathVariable Long id,
             @RequestParam String insuranceCompanyName,
@@ -133,7 +134,7 @@ public class VehicleInsuranceController {
 
     // DELETE
     @DeleteMapping("/delete/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<String> deleteInsurance(@PathVariable Long id) {
         vehicleInsuranceService.delete(id);
         return ResponseEntity.ok("Insurance deleted successfully");

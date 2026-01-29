@@ -20,7 +20,7 @@ public class MachineEmiController {
     private MachineEmiService machineEmiService;
 
     @PostMapping("/addEmi/{id}")
-    @PreAuthorize("hasAnyRole('Admin', 'Engineer','SuperEngineer','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin', 'Engineer','SuperEngineer','Head')")
     public ResponseEntity<MachineEmi> addMachineEmi(@RequestBody MachineEmiRequestDTO machineEmiRequestDTO, @PathVariable Long id){
       MachineEmi machineEmi=machineEmiService.addMachineEmi(machineEmiRequestDTO,id);
       return ResponseEntity.ok().body(machineEmi);
@@ -30,21 +30,21 @@ public class MachineEmiController {
 
     // GET ALL EMI
     @GetMapping("/all")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Head')")
     public ResponseEntity<List<MachineEmiResponseDTO>> getAllEmi() {
         return ResponseEntity.ok(machineEmiService.getAllEmi());
     }
 
     // GET EMI BY ID
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Head')")
     public ResponseEntity<MachineEmiResponseDTO> getEmiById(@PathVariable Long id) {
         return ResponseEntity.ok(machineEmiService.getEmiById(id));
     }
 
     // UPDATE EMI
     @PutMapping("/update/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Head')")
     public ResponseEntity<MachineEmiResponseDTO> updateEmi(
             @PathVariable Long id,
             @RequestBody MachineEmiRequestDTO dto) {
@@ -54,7 +54,7 @@ public class MachineEmiController {
 
     // DELETE EMI
     @DeleteMapping("/delete/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperEngineer','Head')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Head')")
     public ResponseEntity<String> deleteEmi(@PathVariable Long id) {
         machineEmiService.deleteEmi(id);
         return ResponseEntity.ok("EMI Deleted Successfully");

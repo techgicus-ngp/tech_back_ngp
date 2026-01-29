@@ -18,6 +18,7 @@ import com.nagpurproperty.NagpurProperty.Service.MaterialDeliveryService;
 import jakarta.persistence.Access;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,6 +26,7 @@ import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/api/deliveries")
+@PreAuthorize("hasAnyRole('Admin','SuperAdmin', 'Engineer','SuperEngineer','Head')")
 public class MaterialDeliveryController {
 
 
