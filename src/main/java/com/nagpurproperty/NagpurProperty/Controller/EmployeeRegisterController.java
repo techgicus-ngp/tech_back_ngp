@@ -164,7 +164,8 @@ public class EmployeeRegisterController {
     }
     @GetMapping("/get/employee-and-head/response/according/authorization")
     @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head')")
-    public List<EmployeeAndHeadResponse> getAllHeadAndEmployeeListAccordingEmployeeStatus(Authentication authentication,@RequestParam EmployeeStatus employeeStatus){
+    public List<EmployeeAndHeadResponse> getAllHeadAndEmployeeListAccordingEmployeeStatus(Authentication authentication,
+                                                                                          @RequestParam EmployeeStatus employeeStatus){
         String currentUserRole = authentication.getAuthorities().iterator().next().getAuthority().trim().replace("ROLE_","").toUpperCase();
         MyUserDetails userDetails = (MyUserDetails) authentication.getPrincipal();
         Long currentUserId = userDetails.getId();

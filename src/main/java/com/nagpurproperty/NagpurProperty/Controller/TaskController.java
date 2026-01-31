@@ -122,6 +122,13 @@ public class TaskController {
         return taskService.getAllHeadCreatedTasksWithHeadName(status);
     }
 
+    @GetMapping("/get/admin-created/tasks")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    public List<HeadCreatedTaskWithHeadNameResponse> getAdminCreatedTaskList(
+            @RequestParam(value = "status",required = false,defaultValue = "ALL")String status){
+        return taskService.getAdminCreatedTasksList(status);
+    }
+
 
     @PutMapping("/update/assign-task/{taskAssignmentId}")
     @PreAuthorize("hasAnyRole('Head','Employee')")

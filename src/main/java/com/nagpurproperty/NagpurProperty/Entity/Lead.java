@@ -44,6 +44,7 @@ public class Lead {
     private Long creatorId;
 
     @Enumerated(EnumType.STRING)
+    @Column(length = 100)
     private LeadCreatorType creatorType;
 
     @Enumerated(EnumType.STRING)

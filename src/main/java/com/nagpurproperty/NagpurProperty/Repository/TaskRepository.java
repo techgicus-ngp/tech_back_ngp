@@ -75,6 +75,25 @@ public interface TaskRepository extends JpaRepository<Task,Long> {
 
 
     @Query("""
+    SELECT new com.nagpurproperty.NagpurProperty.DTO.TaskDto.HeadCreatedTaskWithHeadNameResponse(
+        t.taskId,
+        t.taskName,
+        t.taskDescription,
+        t.taskPriority,
+        t.dueDate,
+        t.dueTime,
+        a.name,
+        t.createdAt
+    )
+    FROM Task t
+    LEFT JOIN Admin a ON t.creatorId = a.id
+    WHERE t.taskCreatorType = com.nagpurproperty.NagpurProperty.Entity.enumeration.TaskCreatorType.ADMIN
+    Order by t.createdAt Desc
+    """)
+    List<HeadCreatedTaskWithHeadNameResponse> findAllAdminCreatedTaskWithHeadNameInResponse();
+
+
+    @Query("""
     SELECT DISTINCT new com.nagpurproperty.NagpurProperty.DTO.TaskDto.HeadCreatedTaskWithHeadNameResponse(
         t.taskId,
         t.taskName,

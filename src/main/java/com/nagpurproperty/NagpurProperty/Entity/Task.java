@@ -33,6 +33,7 @@ public class Task {
     private Long creatorId;
 
      @Enumerated(EnumType.STRING)
+     @Column(length = 100)
      private TaskCreatorType taskCreatorType;
 
     @ManyToOne

@@ -87,46 +87,79 @@ public class EmployeeRegisterService {
         return passwordEncoder.encode(password);
     }
 
-    public List<EmployeeRegisterResponse> getAllEmployee(Long currentUserId,String currentUserType){
-        if (currentUserType.equals("ADMIN")) {
-            List<EmployeeRegister> employees = employeeRepository.findAll();
+//    public List<EmployeeRegisterResponse> getAllEmployee(Long currentUserId,String currentUserType){
+//        if (currentUserType.equals("ADMIN") || currentUserType.equals("SuperAdmin")) {
+//            List<EmployeeRegister> employees = employeeRepository.findAll();
+//
+//            List<EmployeeRegisterResponse> employeeResponses = employees.stream()
+//                    .map(employee -> {
+//                        EmployeeRegisterResponse employeeResponse = employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(employee);
+//
+//                        Department employeeDepartment = employee.getDepartment();
+//
+//                        employeeResponse.setDepartmentName(employeeDepartment.getDepartmentName());
+//
+//                        return employeeResponse;
+//                    }).toList();
+//
+//            return employeeResponses;
+//        } else if (currentUserType.equals("HEAD")) {
+//            Head head = headRepository.findById(currentUserId)
+//                    .orElseThrow(()-> new ResourceNotFoundException("Head not found with id : "+currentUserId));
+//
+//            Department headDepartment = head.getDepartment();
+//
+//         List<EmployeeRegister> employeeRegisters = employeeRepository
+//                 .findAllByDepartment_DepartmentId(headDepartment.getDepartmentId());
+//
+//            List<EmployeeRegisterResponse> employeeResponses = employeeRegisters.stream()
+//                    .map(employee -> {
+//                        EmployeeRegisterResponse employeeResponse = employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(employee);
+//
+//                        Department employeeDepartment = employee.getDepartment();
+//
+//                        employeeResponse.setDepartmentName(employeeDepartment.getDepartmentName());
+//
+//                        return employeeResponse;
+//                    }).toList();
+//
+//            return employeeResponses;
+//        }
+//
+//        throw new UnauthorizedException("User doesn't have permission to accees this data");
+//    }
 
-            List<EmployeeRegisterResponse> employeeResponses = employees.stream()
+    public List<EmployeeRegisterResponse> getAllEmployee(Long currentUserId, String currentUserType) {
+
+        if ("ADMIN".equals(currentUserType) || "SUPERADMIN".equals(currentUserType)) {
+
+            return employeeRepository.findAll().stream()
                     .map(employee -> {
-                        EmployeeRegisterResponse employeeResponse = employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(employee);
-
-                        Department employeeDepartment = employee.getDepartment();
-
-                        employeeResponse.setDepartmentName(employeeDepartment.getDepartmentName());
-
-                        return employeeResponse;
+                        EmployeeRegisterResponse res =
+                                employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(employee);
+                        res.setDepartmentName(employee.getDepartment().getDepartmentName());
+                        return res;
                     }).toList();
-
-            return employeeResponses;
-        } else if (currentUserType.equals("HEAD")) {
-            Head head = headRepository.findById(currentUserId)
-                    .orElseThrow(()-> new ResourceNotFoundException("Head not found with id : "+currentUserId));
-
-            Department headDepartment = head.getDepartment();
-
-         List<EmployeeRegister> employeeRegisters = employeeRepository
-                 .findAllByDepartment_DepartmentId(headDepartment.getDepartmentId());
-
-            List<EmployeeRegisterResponse> employeeResponses = employeeRegisters.stream()
-                    .map(employee -> {
-                        EmployeeRegisterResponse employeeResponse = employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(employee);
-
-                        Department employeeDepartment = employee.getDepartment();
-
-                        employeeResponse.setDepartmentName(employeeDepartment.getDepartmentName());
-
-                        return employeeResponse;
-                    }).toList();
-
-            return employeeResponses;
         }
 
-        throw new UnauthorizedException("User doesn't have permission to accees this data");
+        if ("HEAD".equals(currentUserType)) {
+
+            Head head = headRepository.findById(currentUserId)
+                    .orElseThrow(() -> new ResourceNotFoundException(
+                            "Head not found with id : " + currentUserId));
+
+            Long deptId = head.getDepartment().getDepartmentId();
+
+            return employeeRepository.findAllByDepartment_DepartmentId(deptId).stream()
+                    .map(employee -> {
+                        EmployeeRegisterResponse res =
+                                employeeMapper.convertEmployeeRegisterIntoEmployeeRegisterResponse(employee);
+                        res.setDepartmentName(employee.getDepartment().getDepartmentName());
+                        return res;
+                    }).toList();
+        }
+
+        throw new UnauthorizedException("User doesn't have permission to access this data");
     }
 
 
@@ -225,7 +258,7 @@ public class EmployeeRegisterService {
         Department department = departmentRepository.findById(departmentId)
                 .orElseThrow(()-> new ResourceNotFoundException("Department with id : "+departmentId+" is not found"));
 
-        if (currentUserRole.equals("ROLE_Admin")) {
+        if (currentUserRole.equals("ROLE_Admin") || currentUserRole.equals("ROLE_SuperAdmin")) {
             List<Head> heads = headRepository.findAllByDepartment(department);
 
             List<EmployeeAndHeadResponse> connectHeadAndEmployeeResponses = new ArrayList<>();
@@ -282,7 +315,7 @@ public class EmployeeRegisterService {
     }
 
     public List<EmployeeAndHeadResponse> getAllHeadAndEmployeeListAccordingEmployeeStatus(String currentUserRole,EmployeeStatus employeeStatus,Long currentUserId){
-        if (currentUserRole.equals("ADMIN")){
+        if (currentUserRole.equals("ADMIN") || currentUserRole.equals("SUPERADMIN")){
             List<Head> heads = headRepository.findAllByEmployeeStatus(employeeStatus);
 
             List<EmployeeRegister> employeeRegisters = employeeRepository.findAllByEmployeeStatus(employeeStatus);

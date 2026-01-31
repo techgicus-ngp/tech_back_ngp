@@ -98,7 +98,22 @@ public class TaskService {
                 employeeRegisterRepository.findById(assigneeInfo.getAssigneeId())
                         .orElseThrow(() -> new RuntimeException("Employee not found with ID: " + assigneeInfo.getAssigneeId()));
 
-            } else {
+            }else if (currentUserRole.equals("ROLE_SuperAdmin")) {
+                task.setTaskCreatorType(TaskCreatorType.SUPERADMIN);
+                if (assigneeInfo.getAssigneeType() == AssigneeType.EMPLOYEE) {
+                    logger.info("AssigneeId "+assigneeInfo.getAssigneeId());
+                    employeeRegisterRepository.findById(assigneeInfo.getAssigneeId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Employee not found with ID: " + assigneeInfo.getAssigneeId()));
+                } else if (assigneeInfo.getAssigneeType() == AssigneeType.HEAD) {
+                    headRepository.findById(assigneeInfo.getAssigneeId())
+                            .orElseThrow(() -> new ResourceNotFoundException("Head not found with ID: " + assigneeInfo.getAssigneeId()));
+                } else {
+                    throw new ResourceNotFoundException("Invalid assignee type for admin");
+                }
+
+            }
+
+            else {
                 throw new UnauthorizedException("Access denied");
             }
 
@@ -420,6 +435,26 @@ public class TaskService {
                 throw new IllegalArgumentException("Invalid task status : "+status);
             }
             tasks = taskRepository.findAllHeadCreatedTaskWithTaskStatus(taskStatus);
+        }
+
+        return tasks;
+    }
+
+    public List<HeadCreatedTaskWithHeadNameResponse> getAdminCreatedTasksList(String status){
+        // List<HeadCreatedTaskWithHeadNameResponse> tasks = taskRepository.findAllHeadCreatedTaskWithHeadNameInResponse();
+        List<HeadCreatedTaskWithHeadNameResponse> tasks;
+
+        if (status.equalsIgnoreCase("ALL")){
+            tasks = taskRepository.findAllAdminCreatedTaskWithHeadNameInResponse();
+        }
+        else{
+            TaskStatus taskStatus;
+            try {
+                taskStatus = TaskStatus.valueOf(status.toUpperCase());
+            }catch (IllegalArgumentException exception){
+                throw new IllegalArgumentException("Invalid task status : "+status);
+            }
+            tasks = taskRepository.findAllAdminCreatedTaskWithHeadNameInResponse();
         }
 
         return tasks;

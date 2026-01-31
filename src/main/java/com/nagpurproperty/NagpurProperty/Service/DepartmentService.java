@@ -40,38 +40,69 @@ public class DepartmentService {
      }
 
 
-     public List<DepartmentResponse> getAllDepartment(String currentUserRole,Long currentUserId){
+//     public List<DepartmentResponse> getAllDepartment(String currentUserRole,Long currentUserId){
+//
+//        if(currentUserRole.equals("ADMIN")|| currentUserRole.equals("SUPER_ADMIN")) {
+//            List<Department> departments = departmentRepository.findAll();
+//
+//            List<DepartmentResponse> departmentResponses = departments.stream()
+//                    .map(department -> {
+//                        DepartmentResponse departmentResponse = new DepartmentResponse();
+//                        departmentResponse.setDepartmentId(department.getDepartmentId());
+//                        departmentResponse.setDepartmentName(department.getDepartmentName());
+//
+//                        return departmentResponse;
+//                    }).toList();
+//
+//            return departmentResponses;
+//        } else if (currentUserRole.equals("HEAD")) {
+//            Head head = headRepository.findById(currentUserId)
+//                    .orElseThrow(()-> new ResourceNotFoundException("Head not found with id : "+currentUserId));
+//
+//            Department currentHeadDeaprtment = head.getDepartment();
+//
+//            DepartmentResponse departmentResponse = new DepartmentResponse();
+//            departmentResponse.setDepartmentId(currentHeadDeaprtment.getDepartmentId());
+//            departmentResponse.setDepartmentName(currentHeadDeaprtment.getDepartmentName());
+//
+//            return List.of(departmentResponse);
+//        }
+//
+//        throw new UnauthorizedException("Get all department only access by head and admin");
+//     }
 
-        if(currentUserRole.equals("ADMIN")) {
-            List<Department> departments = departmentRepository.findAll();
+    public List<DepartmentResponse> getAllDepartment(String currentUserRole, Long currentUserId) {
 
-            List<DepartmentResponse> departmentResponses = departments.stream()
+        if ("ADMIN".equals(currentUserRole) || "SUPERADMIN".equals(currentUserRole)) {
+            return departmentRepository.findAll()
+                    .stream()
                     .map(department -> {
-                        DepartmentResponse departmentResponse = new DepartmentResponse();
-                        departmentResponse.setDepartmentId(department.getDepartmentId());
-                        departmentResponse.setDepartmentName(department.getDepartmentName());
-
-                        return departmentResponse;
-                    }).toList();
-
-            return departmentResponses;
-        } else if (currentUserRole.equals("HEAD")) {
-            Head head = headRepository.findById(currentUserId)
-                    .orElseThrow(()-> new ResourceNotFoundException("Head not found with id : "+currentUserId));
-
-            Department currentHeadDeaprtment = head.getDepartment();
-
-            DepartmentResponse departmentResponse = new DepartmentResponse();
-            departmentResponse.setDepartmentId(currentHeadDeaprtment.getDepartmentId());
-            departmentResponse.setDepartmentName(currentHeadDeaprtment.getDepartmentName());
-
-            return List.of(departmentResponse);
+                        DepartmentResponse response = new DepartmentResponse();
+                        response.setDepartmentId(department.getDepartmentId());
+                        response.setDepartmentName(department.getDepartmentName());
+                        return response;
+                    })
+                    .toList();
         }
 
-        throw new UnauthorizedException("Get all department only access by head and admin");
-     }
+        if ("HEAD".equals(currentUserRole)) {
+            Head head = headRepository.findById(currentUserId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Head not found with id : " + currentUserId));
 
-     public DepartmentResponse getDepartmentById(Long departmentId){
+            Department department = head.getDepartment();
+
+            DepartmentResponse response = new DepartmentResponse();
+            response.setDepartmentId(department.getDepartmentId());
+            response.setDepartmentName(department.getDepartmentName());
+
+            return List.of(response);
+        }
+
+        throw new UnauthorizedException("Get all department only access by super admin, admin and head");
+    }
+
+
+    public DepartmentResponse getDepartmentById(Long departmentId){
         Department department = departmentRepository.findById(departmentId)
                 .orElseThrow(()-> new ResourceNotFoundException("Department with id : "+departmentId+" is not found"));
 
