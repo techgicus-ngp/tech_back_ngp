@@ -117,7 +117,7 @@ public class AdminService {
         }
     }
     public Admin registerAdmin(Admin admin) {
-      Long userEmailexit=  adminDao.existsByUserEmailInUserRole(admin.getEmail());
+      int userEmailexit=  adminDao.existsByUserEmailInUserRole(admin.getEmail());
       if(userEmailexit==1){
           throw new RuntimeException("Email AllReady exit");
       }

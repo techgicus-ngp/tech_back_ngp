@@ -15,6 +15,6 @@ public interface AdminRepository extends JpaRepository<Admin,Long> {
     Optional<Admin> findByResetToken(String token);
 
 
-    @Query(value = "SELECT COUNT(*) > 0 FROM USER_ROLE WHERE USER_ID = :email", nativeQuery = true)
-    Long existsByUserEmailInUserRole(@Param("email") String email);
+    @Query(value = "SELECT COUNT(*) FROM user_role WHERE user_id = :email", nativeQuery = true)
+    int existsByUserEmailInUserRole(@Param("email") String email);
 }

@@ -7,6 +7,7 @@ import com.nagpurproperty.NagpurProperty.Service.AdminService;
 import jakarta.annotation.PostConstruct;
 import jakarta.persistence.Entity;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -26,6 +27,7 @@ public class AccountantController {
 
 
     @PostMapping({"/registerAccountant"})
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public Accountant registerAccountant(@RequestBody Accountant accountant) {
         return adminService.registerAccountant(accountant);
     }

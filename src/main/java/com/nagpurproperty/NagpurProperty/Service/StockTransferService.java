@@ -4,9 +4,7 @@ import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.MeterialSummary.Ma
 import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.MeterialSummary.MaterialSummaryDtos;
 import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.MeterialSummary.SiteDistributionDto;
 import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.StockTransferDto.StockTransferRequest;
-import com.nagpurproperty.NagpurProperty.Entity.OrderItem;
-import com.nagpurproperty.NagpurProperty.Entity.SiteMaterialStock;
-import com.nagpurproperty.NagpurProperty.Entity.StockTransfer;
+import com.nagpurproperty.NagpurProperty.Entity.*;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.OrderItemStatus;
 import com.nagpurproperty.NagpurProperty.Repository.OrderItemRepository;
 import com.nagpurproperty.NagpurProperty.Repository.SiteMaterialStockRepository;
@@ -225,5 +223,51 @@ public class StockTransferService {
     public List<StockTransfer> getAllTransfers() {
         return stockTransferRepository.findAll();
 
+    }
+
+    public List<MaterialSummaryDtos> getMaterialSummary(List<DailyMaterial> dailyMaterials) {
+
+        Map<String, MaterialSummaryDtos> materialMap = new HashMap<>();
+
+        for (DailyMaterial dm : dailyMaterials) {
+
+            String siteName = dm.getSiteName();
+
+            for (DailyMaterialitem item : dm.getMaterialItems()) {
+
+                String materialName = item.getDailyMaterialName();
+                int qty = item.getMaterialQty();
+
+                MaterialSummaryDtos summary = materialMap.get(materialName);
+
+                if (summary == null) {
+                    summary = new MaterialSummaryDtos();
+                    summary.setMaterialName(materialName);
+                    summary.setTotalOrderQty("0");
+                    summary.setSiteDistribution(new ArrayList<>());
+                    materialMap.put(materialName, summary);
+                }
+
+                int currentTotal = Integer.parseInt(summary.getTotalOrderQty());
+                summary.setTotalOrderQty(String.valueOf(currentTotal + qty));
+
+                List<SiteDistributionDto> siteList = summary.getSiteDistribution();
+
+                Optional<SiteDistributionDto> existingSite =
+                        siteList.stream()
+                                .filter(s -> s.getSiteName().equals(siteName))
+                                .findFirst();
+
+                if (existingSite.isPresent()) {
+                    SiteDistributionDto siteDto = existingSite.get();
+                    int existingQty = Integer.parseInt(siteDto.getQuantity());
+                    siteDto.setQuantity(String.valueOf(existingQty + qty));
+                } else {
+                    siteList.add(new SiteDistributionDto(siteName, String.valueOf(qty)));
+                }
+            }
+        }
+
+        return new ArrayList<>(materialMap.values());
     }
 }

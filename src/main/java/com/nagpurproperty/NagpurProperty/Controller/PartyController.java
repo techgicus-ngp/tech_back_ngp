@@ -24,34 +24,34 @@ public class PartyController {
 
 
     @PostMapping("/create-party")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Accountant')")
     public ResponseEntity<PartyResponse> createParty(@RequestBody PartyRequest partyRequest){
         return ResponseEntity.status(HttpStatus.CREATED).body(partyService.createParty(partyRequest));
     }
 
 
     @GetMapping("/party/{partyId}")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Accountant')")
     public ResponseEntity<PartyResponse> getPartyById(@PathVariable Long partyId){
         return ResponseEntity.ok(partyService.getPartyById(partyId));
     }
 
 
     @PutMapping("/party/{partyId}")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Accountant')")
     public ResponseEntity<PartyResponse> updatePartyById(@PathVariable Long partyId,@RequestBody PartyRequest partyRequest){
         return ResponseEntity.ok(partyService.updatePartyById(partyId,partyRequest));
     }
 
     @DeleteMapping("/party/{partyId}")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Accountant')")
     public ResponseEntity<String> deletePartyById(@PathVariable Long partyId){
         return ResponseEntity.ok(partyService.deletePartyById(partyId));
     }
 
 
     @GetMapping("/parties")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Accountant')")
     public ResponseEntity<List<PartyResponse>> getParties(){
         return ResponseEntity.ok(partyService.getParties());
     }
