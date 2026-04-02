@@ -48,6 +48,8 @@ public class DailyMaterialService {
     @Autowired
     private DailyMaterialItemRepository dailyMaterialItemRepository;
 
+//    @Autowired
+//    private  SuperEnginnerRepository superEnginnerRepository;
 
     private final static Logger log = LoggerFactory.getLogger(DailyMaterialService.class);
 
@@ -165,147 +167,102 @@ public class DailyMaterialService {
 
         dailyMaterialRepository.delete(material);
     }
-    @Transactional
-    public DailyMaterial updateDailyMaterial(
-            Long id,
-            DailyMaterialRequestDTO dto,
-            String currentUsername,
-            boolean isAdmin,
-            MultipartFile vehicalImg
-    ) throws IOException {
-
-        log.info("dto : "+dto);
-        log.info("id : "+id);
-        log.info("currentUsername : "+currentUsername);
-
-
-        DailyMaterial dm = dailyMaterialRepository.findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("DailyMaterial not found"));
-
-        if (dto == null && (vehicalImg == null || vehicalImg.isEmpty())) {
-            throw new IllegalArgumentException("Nothing to update");
-        }
-
-        String engineerEmail = dm.getEngineerName();
-
-        if (isAdmin && dto != null && dto.getEngineerName() != null) {
-            engineerEmail = dto.getEngineerName();
-        } else if (!isAdmin) {
-            Engineer engineer = engineerRepository.findByEmail(currentUsername)
-                    .orElseThrow(() -> new EntityNotFoundException("Engineer not found"));
-            engineerEmail = engineer.getEmail();
-        }
-
-        double oldMaterialTotal = dm.getMaterialItems().stream()
-                .mapToDouble(i -> i.getTotal() != null ? i.getTotal() : 0.0)
-                .sum();
-
-        if (dto != null) {
-
-            Vendor vendor = vendorRepository.findById(dto.getVendorId())
-                    .orElseThrow(() -> new EntityNotFoundException("Vendor not found"));
-
-            dm.setSiteName(dto.getSiteName());
-            dm.setSupplierName(dto.getSupplierName());
-            dm.setVehicleNo(dto.getVehicleNo());
-            dm.setEngineerName(engineerEmail);
-            dm.setDmNo(dto.getDmNo());
-            dm.setVendor(vendor);
-
-            dm.getMaterialItems().clear();
-
-            List<DailyMaterialitem> items = dto.getMaterialItems().stream().map(i -> {
-                DailyMaterialitem item = new DailyMaterialitem();
-
-                int qty = i.getMaterialQty();
-                double price = i.getPrice() != null ? i.getPrice() : 0.0;
-
-                item.setDailyMaterialName(i.getDailyMaterialName());
-                item.setUnit(i.getUnit());
-                item.setMaterialQty(qty);
-                item.setPrice(price);
-                item.setTotal(qty * price);
-                item.setSize(i.getSize());
-                item.setDailyMaterial(dm);
-
-                return item;
-            }).toList();
-
-            dm.getMaterialItems().addAll(items);
-
-            double newMaterialTotal = items.stream()
-                    .mapToDouble(i -> i.getTotal() != null ? i.getTotal() : 0.0)
-                    .sum();
-
-            double existingTotal = vendor.getTotalAmount() != null ? vendor.getTotalAmount() : 0.0;
-            double paidAmount = vendor.getPaidAmount() != null ? vendor.getPaidAmount() : 0.0;
-
-            double adjustedTotal = existingTotal - oldMaterialTotal + newMaterialTotal;
-
-            vendor.setTotalAmount(adjustedTotal);
-            vendor.setBalanceAmount(adjustedTotal - paidAmount);
-        }
-
-        if (vehicalImg != null && !vehicalImg.isEmpty()) {
-            dm.setVehicalImg(fileService.uploadFile(vehicalImg));
-        }
-
-        return dailyMaterialRepository.save(dm);
-    }
-
-
-
-
-//    public DailyMaterial updateDailyMaterial(Long id, DailyMaterialRequestDTO dto, String currentUsername, boolean isAdmin, MultipartFile vehicalImg) {
+    
+    
+    //old update code
+    
+//    @Transactional
+//    public DailyMaterial updateDailyMaterial(
+//            Long id,
+//            DailyMaterialRequestDTO dto,
+//            String currentUsername,
+//            boolean isAdmin,
+//            MultipartFile vehicalImg
+//    ) throws IOException {
 //
-//        DailyMaterial existing = dailyMaterialRepository.findById(id)
-//                .orElseThrow(() -> new EntityNotFoundException("Daily Material not found with ID: " + id));
+//        log.info("dto : "+dto);
+//        log.info("id : "+id);
+//        log.info("currentUsername : "+currentUsername);
 //
-//        String engineerNameToSave;
 //
-//        if (isAdmin) {
-//            if (dto.getEngineerName() != null && !dto.getEngineerName().isBlank()) {
-//                engineerNameToSave = dto.getEngineerName();
-//            } else {
-//                engineerNameToSave = existing.getEngineerName(); // keep existing if not provided
-//            }
-//        } else {
-//            Engineer engineer = (Engineer) engineerRepository.findByEmail(currentUsername)
+//        DailyMaterial dm = dailyMaterialRepository.findById(id)
+//                .orElseThrow(() -> new EntityNotFoundException("DailyMaterial not found"));
+//
+//        if (dto == null && (vehicalImg == null || vehicalImg.isEmpty())) {
+//            throw new IllegalArgumentException("Nothing to update");
+//        }
+//
+//        String engineerEmail = dm.getEngineerName();
+//
+//        if (isAdmin && dto != null && dto.getEngineerName() != null) {
+//            engineerEmail = dto.getEngineerName();
+//        } else if (!isAdmin) {
+//            Engineer engineer = engineerRepository.findByEmail(currentUsername)
 //                    .orElseThrow(() -> new EntityNotFoundException("Engineer not found"));
-//            engineerNameToSave = engineer.getName();
+//            engineerEmail = engineer.getEmail();
 //        }
 //
-//        existing.setVehicleNo(dto.getVehicleNo());
-//        existing.setSiteName(dto.getSiteName());
-//        existing.setSupplierName(dto.getSupplierName());
-//        existing.setEngineerName(engineerNameToSave);
-//        existing.setRemark(dto.getRemark());
-//        existing.setDate(LocalDate.now());
-//        existing.setTime(LocalTime.now());
+//        double oldMaterialTotal = dm.getMaterialItems().stream()
+//                .mapToDouble(i -> i.getTotal() != null ? i.getTotal() : 0.0)
+//                .sum();
 //
-//        try {
-//            if (vehicalImg != null && !vehicalImg.isEmpty()) {
-//                String uploadedUrl = fileService.uploadFile(vehicalImg);
-//                existing.setVehicalImg(uploadedUrl);
-//            }
-//        } catch (Exception e) {
-//            throw new RuntimeException("Vehicle image upload failed: " + e.getMessage());
+//        if (dto != null) {
+//
+//            Vendor vendor = vendorRepository.findById(dto.getVendorId())
+//                    .orElseThrow(() -> new EntityNotFoundException("Vendor not found"));
+//
+//            dm.setSiteName(dto.getSiteName());
+//            dm.setSupplierName(dto.getSupplierName());
+//            dm.setVehicleNo(dto.getVehicleNo());
+//            dm.setEngineerName(engineerEmail);
+//            dm.setDmNo(dto.getDmNo());
+//            dm.setVendor(vendor);
+//
+//            dm.getMaterialItems().clear();
+//
+//            List<DailyMaterialitem> items = dto.getMaterialItems().stream().map(i -> {
+//                DailyMaterialitem item = new DailyMaterialitem();
+//
+//                int qty = i.getMaterialQty();
+//                double price = i.getPrice() != null ? i.getPrice() : 0.0;
+//
+//                item.setDailyMaterialName(i.getDailyMaterialName());
+//                item.setUnit(i.getUnit());
+//                item.setMaterialQty(qty);
+//                item.setPrice(price);
+//                item.setTotal(qty * price);
+//                item.setSize(i.getSize());
+//                item.setDailyMaterial(dm);
+//
+//                return item;
+//            }).toList();
+//
+//            dm.getMaterialItems().addAll(items);
+//
+//            double newMaterialTotal = items.stream()
+//                    .mapToDouble(i -> i.getTotal() != null ? i.getTotal() : 0.0)
+//                    .sum();
+//
+//            double existingTotal = vendor.getTotalAmount() != null ? vendor.getTotalAmount() : 0.0;
+//            double paidAmount = vendor.getPaidAmount() != null ? vendor.getPaidAmount() : 0.0;
+//
+//            double adjustedTotal = existingTotal - oldMaterialTotal + newMaterialTotal;
+//
+//            vendor.setTotalAmount(adjustedTotal);
+//            vendor.setBalanceAmount(adjustedTotal - paidAmount);
 //        }
 //
-//        // Remove old items and add updated ones
-//        existing.getMaterialItems().clear();
-//        List<DailyMaterialitem> updatedItems = dto.getMaterialItems().stream().map(i -> {
-//            DailyMaterialitem item = new DailyMaterialitem();
-//            item.setDailyMaterialName(i.getDailyMaterialName());
-//            item.setMaterialQty(i.getMaterialQty());
-//            item.setUnit(i.getUnit());
-//            item.setDailyMaterial(existing);
-//            return item;
-//        }).collect(Collectors.toList());
-//        existing.getMaterialItems().addAll(updatedItems);
+//        if (vehicalImg != null && !vehicalImg.isEmpty()) {
+//            dm.setVehicalImg(fileService.uploadFile(vehicalImg));
+//        }
 //
-//        return dailyMaterialRepository.save(existing);
+//        return dailyMaterialRepository.save(dm);
 //    }
+
+
+
+
+
 
 
     public DailyMaterial getDailyMaterialById(Long id) {
@@ -517,4 +474,95 @@ public class DailyMaterialService {
         return items;
     }
 
+    @Transactional
+    public DailyMaterial updateDailyMaterial(
+            Long id,
+            DailyMaterialRequestDTO dto,
+            String currentUsername,
+            String role,
+            MultipartFile vehicalImg
+    ) throws IOException {
+
+        log.info("dto : " + dto);
+        log.info("id : " + id);
+        log.info("currentUsername : " + currentUsername);
+        log.info("role : " + role);
+
+        DailyMaterial dm = dailyMaterialRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("DailyMaterial not found"));
+
+        if (dto == null && (vehicalImg == null || vehicalImg.isEmpty())) {
+            throw new IllegalArgumentException("Nothing to update");
+        }
+
+        boolean canOverrideEngineer = role.equals("ROLE_Admin")
+                || role.equals("ROLE_SuperAdmin")
+                || role.equals("ROLE_SuperEngineer");
+
+        String engineerEmail = dm.getEngineerName();
+
+        if (canOverrideEngineer && dto != null && dto.getEngineerName() != null) {
+            engineerEmail = dto.getEngineerName();
+        } else if (!canOverrideEngineer) {
+            Engineer engineer = engineerRepository.findByEmail(currentUsername)
+                    .orElseThrow(() -> new EntityNotFoundException("Engineer not found"));
+            engineerEmail = engineer.getEmail();
+        }
+
+        double oldMaterialTotal = dm.getMaterialItems().stream()
+                .mapToDouble(i -> i.getTotal() != null ? i.getTotal() : 0.0)
+                .sum();
+
+        if (dto != null) {
+
+            Vendor vendor = vendorRepository.findById(dto.getVendorId())
+                    .orElseThrow(() -> new EntityNotFoundException("Vendor not found"));
+
+            dm.setSiteName(dto.getSiteName());
+            dm.setSupplierName(dto.getSupplierName());
+            dm.setVehicleNo(dto.getVehicleNo());
+            dm.setEngineerName(engineerEmail);
+            dm.setDmNo(dto.getDmNo());
+            dm.setVendor(vendor);
+
+            dm.getMaterialItems().clear();
+
+            List<DailyMaterialitem> items = dto.getMaterialItems().stream().map(i -> {
+                DailyMaterialitem item = new DailyMaterialitem();
+
+                int qty = i.getMaterialQty();
+                double price = i.getPrice() != null ? i.getPrice() : 0.0;
+
+                item.setDailyMaterialName(i.getDailyMaterialName());
+                item.setUnit(i.getUnit());
+                item.setMaterialQty(qty);
+                item.setPrice(price);
+                item.setTotal(qty * price);
+                item.setSize(i.getSize());
+                item.setDailyMaterial(dm);
+
+                return item;
+            }).toList();
+
+            dm.getMaterialItems().addAll(items);
+
+            double newMaterialTotal = items.stream()
+                    .mapToDouble(i -> i.getTotal() != null ? i.getTotal() : 0.0)
+                    .sum();
+
+            double existingTotal = vendor.getTotalAmount() != null ? vendor.getTotalAmount() : 0.0;
+            double paidAmount = vendor.getPaidAmount() != null ? vendor.getPaidAmount() : 0.0;
+
+            double adjustedTotal = existingTotal - oldMaterialTotal + newMaterialTotal;
+
+            vendor.setTotalAmount(adjustedTotal);
+            vendor.setBalanceAmount(adjustedTotal - paidAmount);
+        }
+
+        if (vehicalImg != null && !vehicalImg.isEmpty()) {
+            dm.setVehicalImg(fileService.uploadFile(vehicalImg));
+        }
+
+        return dailyMaterialRepository.save(dm);
+    }
 }

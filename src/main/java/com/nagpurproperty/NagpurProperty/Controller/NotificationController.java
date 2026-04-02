@@ -21,14 +21,14 @@ public class NotificationController {
 
 
        @GetMapping("/get/count/unread/notification")
-       @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
+       @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','SuperEngineer','Employee')")
        public Integer countUnreadNotificationOfUser(@RequestParam Long userId,@RequestParam String userType){
          return notificationService.countUnreadNotificationOfUser(userId,userType);
        }
 
 
        @GetMapping("/all-notification")
-       @PreAuthorize("hasAnyRole('Admin','SuperAdmin','Head','Employee')")
+       @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Head','Employee')")
        public List<NotificationResponse> getAllNotificationOfUser(@RequestParam Long userId,@RequestParam String userType){
           return notificationService.getAllNotificationOfUser(userId,userType);
        }

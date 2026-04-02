@@ -14,7 +14,9 @@ import com.nagpurproperty.NagpurProperty.Service.MaterialAccountService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
@@ -127,6 +129,37 @@ public class DailyMaterialController {
 //        return ResponseEntity.ok(updated);
 //    }
 
+    //old update code
+
+//    @PutMapping(
+//            value = "/update/{id}",
+//            consumes = {
+//                    MediaType.APPLICATION_JSON_VALUE,
+//                    MediaType.MULTIPART_FORM_DATA_VALUE
+//            }
+//    )
+//    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
+//    public ResponseEntity<DailyMaterial> updateDailyMaterial(
+//            @PathVariable Long id,
+//            @RequestPart(value = "data", required = false) DailyMaterialRequestDTO dto,
+//            @RequestPart(value = "vehicalImg", required = false) MultipartFile vehicalImg,
+//            @AuthenticationPrincipal UserDetails userDetails
+//    ) throws IOException, FirebaseMessagingException {
+//
+//        boolean isAdmin = userDetails.getAuthorities().stream()
+//                .anyMatch(a -> a.getAuthority().equals("ROLE_Admin"));
+//
+//        return ResponseEntity.ok(
+//                dailyMaterialService.updateDailyMaterial(
+//                        id,
+//                        dto,
+//                        userDetails.getUsername(),
+//                        isAdmin,
+//                        vehicalImg
+//                )
+//        );
+//    }
+
     @PutMapping(
             value = "/update/{id}",
             consumes = {
@@ -142,21 +175,21 @@ public class DailyMaterialController {
             @AuthenticationPrincipal UserDetails userDetails
     ) throws IOException, FirebaseMessagingException {
 
-        boolean isAdmin = userDetails.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_Admin"));
+        String role = userDetails.getAuthorities().stream()
+                .map(GrantedAuthority::getAuthority)
+                .findFirst()
+                .orElseThrow(() -> new AccessDeniedException("No role assigned to user"));
 
         return ResponseEntity.ok(
                 dailyMaterialService.updateDailyMaterial(
                         id,
                         dto,
                         userDetails.getUsername(),
-                        isAdmin,
+                        role,
                         vehicalImg
                 )
         );
     }
-
-
 
     @PutMapping("/items/prices")
     @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
