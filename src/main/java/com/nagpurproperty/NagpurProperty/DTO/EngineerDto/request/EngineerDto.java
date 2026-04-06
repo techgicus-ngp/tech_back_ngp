@@ -1,0 +1,29 @@
+package com.nagpurproperty.NagpurProperty.DTO.EngineerDto.request;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
+public class EngineerDto {
+    private String name;
+    private String email;
+    private String password;
+    private String phoneNumber;
+    private String address;
+    private String designation;        // optional, plain string
+    private LocalDate dateOfJoining;
+    private LocalDate dateOfBirth;
+    private BigDecimal salaryPerMonth;
+    private String emergencyContact;
+    private String aadharNumber;
+    private String panNumber;
+    private String bloodGroup;
+
+}

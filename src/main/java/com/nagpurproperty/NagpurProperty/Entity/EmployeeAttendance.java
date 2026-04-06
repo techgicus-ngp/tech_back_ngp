@@ -26,6 +26,7 @@ public class EmployeeAttendance {
      @ManyToOne
      @JoinColumn(name = "attendance_session_id")
      private AttendanceSession attendanceSession;
+
      public EmployeeAttendance(){}
      public EmployeeAttendance(Long employeeAttendanceId, EmployeeRegister employee, AttendanceStatus attendanceStatus, AttendanceSession attendanceSession) {
           this.employeeAttendanceId = employeeAttendanceId;

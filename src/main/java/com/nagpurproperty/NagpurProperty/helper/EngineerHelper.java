@@ -1,10 +1,9 @@
 package com.nagpurproperty.NagpurProperty.helper;
 
-import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.EngineerLoginResponse;
+import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.response.EngineerLoginResponse;
 import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.RoleDto;
 import com.nagpurproperty.NagpurProperty.DTO.MaterialDto.SimpleEngineerDto;
 import com.nagpurproperty.NagpurProperty.Entity.Engineer;
-import org.hibernate.annotations.Comments;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
@@ -17,7 +16,7 @@ public class EngineerHelper {
         dto.setId(engineer.getId());
         dto.setName(engineer.getName());
         dto.setEmail(engineer.getEmail());
-        dto.setPhoneNo(engineer.getPhoneNo());
+        dto.setPhoneNo(engineer.getPhoneNumber());
 
         if (engineer.getAllowedSite() != null) {
             List<SimpleEngineerDto> projects = engineer.getAllowedSite().stream()

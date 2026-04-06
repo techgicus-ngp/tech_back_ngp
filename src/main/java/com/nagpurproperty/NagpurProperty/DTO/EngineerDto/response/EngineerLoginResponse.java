@@ -1,5 +1,6 @@
-package com.nagpurproperty.NagpurProperty.DTO.EngineerDto;
+package com.nagpurproperty.NagpurProperty.DTO.EngineerDto.response;
 
+import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.RoleDto;
 import com.nagpurproperty.NagpurProperty.DTO.MaterialDto.SimpleEngineerDto;
 
 import java.util.List;

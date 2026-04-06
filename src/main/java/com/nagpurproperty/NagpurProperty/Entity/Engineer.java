@@ -1,10 +1,21 @@
 package com.nagpurproperty.NagpurProperty.Entity;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.Set;
+
+
+@AllArgsConstructor
+@NoArgsConstructor
+@Data
 @Entity
 public class Engineer {
     @Id
@@ -13,9 +24,32 @@ public class Engineer {
     private String name;
     private String email;
     private String password;
-    private String phoneNo;
+    private String phoneNumber;
+    private String address;
+    private String designation;        // optional, plain string
+    private LocalDate dateOfBirth;
+
     private String resetToken;
     private LocalDateTime tokenExpiry;
+
+    private LocalDate dateOfJoining;
+
+    private LocalDate lastWorkingDate;
+
+    private BigDecimal salaryPerMonth;
+
+    private BigDecimal salaryPerDay;
+
+    private String emergencyContact;
+
+    private String aadharNumber;
+
+    private String panNumber;
+
+    private String bloodGroup;
+
+    @Enumerated(EnumType.STRING)
+    private EmployeeStatus engineerStatus;
 
     @ManyToMany(mappedBy = "engineers")
     @JsonManagedReference(value = "engineers-project")
@@ -30,77 +64,22 @@ public class Engineer {
             }
 
     )
-    private Set<Role> Role;
+    private Set<Role> role;
 
-    public Long getId() {
-        return id;
+    @Column(nullable = false, updatable = false)
+    private LocalDateTime createdAt;
+
+    private LocalDateTime updatedAt;
+
+    @PrePersist
+    protected void onCreate() {
+        createdAt = LocalDateTime.now();
+        updatedAt = LocalDateTime.now();
     }
 
-    public void setId(Long id) {
-        this.id = id;
+    @PreUpdate
+    protected void onUpdate() {
+        updatedAt = LocalDateTime.now();
     }
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getEmail() {
-        return email;
-    }
-
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public String getPhoneNo() {
-        return phoneNo;
-    }
-
-    public void setPhoneNo(String phoneNo) {
-        this.phoneNo = phoneNo;
-    }
-
-    public String getResetToken() {
-        return resetToken;
-    }
-
-    public void setResetToken(String resetToken) {
-        this.resetToken = resetToken;
-    }
-
-    public LocalDateTime getTokenExpiry() {
-        return tokenExpiry;
-    }
-
-    public void setTokenExpiry(LocalDateTime tokenExpiry) {
-        this.tokenExpiry = tokenExpiry;
-    }
-
-    public Set<Project> getAllowedSite() {
-        return allowedSite;
-    }
-
-    public void setAllowedSite(Set<Project> allowedSite) {
-        this.allowedSite = allowedSite;
-    }
-
-    public Set<com.nagpurproperty.NagpurProperty.Entity.Role> getRole() {
-        return Role;
-    }
-
-    public void setRole(Set<com.nagpurproperty.NagpurProperty.Entity.Role> role) {
-        Role = role;
-    }
 }

@@ -1,10 +1,15 @@
 package com.nagpurproperty.NagpurProperty.Service;
 
-import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.EngineerDto;
+import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.request.EngineerDto;
+import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.response.EngineerResponse;
 import com.nagpurproperty.NagpurProperty.DTO.PartnerDto.PartnerDto;
 import com.nagpurproperty.NagpurProperty.Entity.*;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.DriverStatus;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.PartnerStatus;
+import com.nagpurproperty.NagpurProperty.Exception.DuplicateRecordException;
+import com.nagpurproperty.NagpurProperty.Exception.ResourceNotFoundException;
+import com.nagpurproperty.NagpurProperty.Mapper.EngineerMapper;
 import com.nagpurproperty.NagpurProperty.Repository.*;
 import com.nagpurproperty.NagpurProperty.Security.JwtHelper;
 import jakarta.persistence.EntityNotFoundException;
@@ -15,6 +20,8 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -56,6 +63,9 @@ public class AdminService {
 
     @Autowired
     private SuperAdminRepository superAdminRepository;
+
+    @Autowired
+    private EngineerMapper engineerMapper;
 
     private static final Logger logger = LoggerFactory.getLogger(AdminService.class);
 
@@ -379,46 +389,89 @@ public class AdminService {
         return partnerRepository.save(partner);
     }
 
-    public Engineer registerEngineer(EngineerDto dto) {
+    public EngineerResponse registerEngineer(EngineerDto dto) {
         int emailExists = engineerRepository.existsByUserEmailInUserRole(dto.getEmail());
         if (emailExists == 1) {
-            throw new RuntimeException("Email already exists");
+            throw new DuplicateRecordException("Email already exists");
         }
 
-        Engineer engineer = new Engineer();
-        engineer.setName(dto.getName());
-        engineer.setEmail(dto.getEmail());
-        engineer.setPassword(getEncodedPassword(dto.getPassword()));
+        Role role = roleDao.findById("Engineer")
+                .orElseThrow(() -> new ResourceNotFoundException("Role 'Engineer' not found"));
 
-        Role role = roleDao.findById("Engineer").orElseThrow(() -> new RuntimeException("Role not found"));
-        engineer.setRole(Set.of(role));
+        Set<Role> roles = new HashSet<>();
+        roles.add(role);
 
-        return engineerRepository.save(engineer);
+        Engineer engineer = engineerMapper.toEntity(dto);
+        engineer.setRole(roles);
+        engineer.setSalaryPerDay(
+                dto.getSalaryPerMonth()
+                        .divide(BigDecimal.valueOf(30), 2, RoundingMode.HALF_UP)
+        );
+        engineer.setEngineerStatus(EmployeeStatus.WORKING);
+        engineer.setPassword(passwordEncoder.encode(dto.getPassword()));
+
+        Engineer saved = engineerRepository.save(engineer);
+
+        return engineerMapper.toResponse(saved);
+
     }
 
-    public List<Engineer> getAllEngineers() {
-        return engineerRepository.findAll();
+    public List<EngineerResponse> getAllEngineers() {
+        return engineerRepository.findAll()
+                .stream()
+                .map(engineerMapper::toResponse)
+                .toList();
     }
 
-    public Engineer updateEngineer(Long id, EngineerDto dto) {
-        Engineer engineer = engineerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Engineer not found"));
-
-        engineer.setName(dto.getName());
-        engineer.setEmail(dto.getEmail());
-
-        if (dto.getPassword() != null && !dto.getPassword().isBlank()) {
-            engineer.setPassword(getEncodedPassword(dto.getPassword()));
-        }
-
-        if (dto.getRoleName() != null) {
-            Role role = roleDao.findById(dto.getRoleName())
-                    .orElseThrow(() -> new RuntimeException("Role not found"));
-            engineer.setRole(Set.of(role));
-        }
-
-        return engineerRepository.save(engineer);
+    public List<EngineerResponse> getAllWorkingEngineers() {
+        return engineerRepository.findAllByEngineerStatus(EmployeeStatus.WORKING)
+                .stream()
+                .map(engineerMapper::toResponse)
+                .toList();
     }
+
+    public EngineerResponse getEngineerById(Long engineerId) {
+        Engineer engineer = findEngineerOrThrow(engineerId);
+        return engineerMapper.toResponse(engineer);
+    }
+
+    public EngineerResponse updateEngineer(Long engineerId, EngineerDto request, EmployeeStatus status) {
+        Engineer engineer = findEngineerOrThrow(engineerId);
+
+        engineer.setName(request.getName());
+        engineer.setEmail(request.getEmail());
+        engineer.setPhoneNumber(request.getPhoneNumber());
+        engineer.setAddress(request.getAddress());
+        engineer.setDesignation(request.getDesignation());
+        engineer.setDateOfJoining(request.getDateOfJoining());
+        engineer.setDateOfBirth(request.getDateOfBirth());
+        engineer.setSalaryPerMonth(request.getSalaryPerMonth());
+        engineer.setSalaryPerDay(
+                request.getSalaryPerMonth()
+                        .divide(BigDecimal.valueOf(30), 2, RoundingMode.HALF_UP)
+        );
+        engineer.setEmergencyContact(request.getEmergencyContact());
+        engineer.setAadharNumber(request.getAadharNumber());
+        engineer.setPanNumber(request.getPanNumber());
+        engineer.setBloodGroup(request.getBloodGroup());
+        engineer.setEngineerStatus(status);
+
+        return engineerMapper.toResponse(engineerRepository.save(engineer));
+    }
+
+    public EngineerResponse updateEngineerStatus(Long engineerId, EmployeeStatus status) {
+        Engineer engineer = findEngineerOrThrow(engineerId);
+        engineer.setEngineerStatus(status);
+        return engineerMapper.toResponse(engineerRepository.save(engineer));
+    }
+
+    public List<EngineerResponse> getEngineersByStatus(EmployeeStatus status) {
+        return engineerRepository.findAllByEngineerStatus(status)
+                .stream()
+                .map(engineerMapper::toResponse)
+                .toList();
+    }
+
 
 
     public SuperEnginner registerSuperEnginner(SuperEnginner superEnginner) {
@@ -437,5 +490,11 @@ public class AdminService {
         return superEnginner;
     }
 
+
+    private Engineer findEngineerOrThrow(Long engineerId) {
+        return engineerRepository.findById(engineerId)
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Engineer not found with id: " + engineerId));
+    }
 
 }

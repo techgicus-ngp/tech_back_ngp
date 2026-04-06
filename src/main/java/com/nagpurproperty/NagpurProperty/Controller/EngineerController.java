@@ -1,8 +1,9 @@
 package com.nagpurproperty.NagpurProperty.Controller;
 
-import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.EngineerDto;
-import com.nagpurproperty.NagpurProperty.Entity.Accountant;
+import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.request.EngineerDto;
+import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.response.EngineerResponse;
 import com.nagpurproperty.NagpurProperty.Entity.Engineer;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
 import com.nagpurproperty.NagpurProperty.Repository.EngineerRepository;
 import com.nagpurproperty.NagpurProperty.Security.JwtService;
 import com.nagpurproperty.NagpurProperty.Service.AdminService;
@@ -36,28 +37,52 @@ public class EngineerController {
 //    }
 @PostMapping("/registerEngineer")
 @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
-public ResponseEntity<Engineer> registerEngineer(@RequestBody EngineerDto engineerDto) {
-    Engineer registered = adminService.registerEngineer(engineerDto);
+public ResponseEntity<EngineerResponse> registerEngineer(@RequestBody EngineerDto engineerDto) {
+    EngineerResponse registered = adminService.registerEngineer(engineerDto);
     return ResponseEntity.ok(registered);
 }
     @GetMapping("/allEngineers")
     @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
-    public ResponseEntity<List<Engineer>> getAllEngineers() {
-        List<Engineer> engineers = adminService.getAllEngineers();
+    public ResponseEntity<List<EngineerResponse>> getAllEngineers() {
+        List<EngineerResponse> engineers = adminService.getAllEngineers();
         return ResponseEntity.ok(engineers);
     }
-    @GetMapping("/engineer/{id}")
+
+    @GetMapping("/engineer/working")
     @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
-    public ResponseEntity<Engineer> getEngineer(@PathVariable Long id) {
-        Engineer engineer = engineerRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Engineer not found"));
-        return ResponseEntity.ok(engineer);
+    public ResponseEntity<List<EngineerResponse>> getAllWorkingEngineers() {
+        return ResponseEntity.ok(adminService.getAllWorkingEngineers());
     }
-    @PutMapping("/updateEngineer/{id}")
+
+    @GetMapping("/engineer/{engineerId}")
     @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
-    public ResponseEntity<Engineer> updateEngineer(@PathVariable Long id, @RequestBody EngineerDto dto) {
-        Engineer updated = adminService.updateEngineer(id, dto);
-        return ResponseEntity.ok(updated);
+    public ResponseEntity<EngineerResponse> getEngineerById(@PathVariable Long engineerId) {
+        return ResponseEntity.ok(adminService.getEngineerById(engineerId));
+    }
+
+
+    @PutMapping("/engineer/update/{engineerId}")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    public ResponseEntity<EngineerResponse> updateEngineer(
+            @PathVariable Long engineerId,
+            @RequestBody EngineerDto request,
+            @RequestParam EmployeeStatus engineerStatus) {
+        return ResponseEntity.ok(adminService.updateEngineer(engineerId, request, engineerStatus));
+    }
+
+    @PatchMapping("/engineer/update/{engineerId}/status")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    public ResponseEntity<EngineerResponse> updateEngineerStatus(
+            @PathVariable Long engineerId,
+            @RequestParam EmployeeStatus engineerStatus) {
+        return ResponseEntity.ok(adminService.updateEngineerStatus(engineerId, engineerStatus));
+    }
+
+    @GetMapping("/engineer/filter")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    public ResponseEntity<List<EngineerResponse>> getEngineersByStatus(
+            @RequestParam EmployeeStatus engineerStatus) {
+        return ResponseEntity.ok(adminService.getEngineersByStatus(engineerStatus));
     }
 
 

@@ -1,6 +1,6 @@
 package com.nagpurproperty.NagpurProperty.DTO;
 
-import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.EngineerLoginResponse;
+import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.response.EngineerLoginResponse;
 import com.nagpurproperty.NagpurProperty.DTO.PartnerDto.PartnerLoginResponse;
 import com.nagpurproperty.NagpurProperty.Entity.*;
 
