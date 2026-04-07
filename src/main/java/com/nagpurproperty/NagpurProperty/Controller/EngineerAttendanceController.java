@@ -1,6 +1,7 @@
 package com.nagpurproperty.NagpurProperty.Controller;
 
 
+import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.MonthlyAttendanceReportDto;
 import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.request.MarkedEngineerAttendanceRequest;
 import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.response.EngineerAttendanceResponse;
 import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.response.EngineerMonthlyAttendanceReportResponse;

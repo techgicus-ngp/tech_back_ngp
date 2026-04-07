@@ -16,6 +16,9 @@ public class VendorPayment {
     private String paymentMode;
     private String remark;
     private LocalDate paymentDate;
+
+    private String siteName;
+
 //    @ManyToOne
 //    @JoinColumn(name = "project_id")
 //    private Project project;
@@ -70,5 +73,13 @@ public class VendorPayment {
 
     public void setVendor(Vendor vendor) {
         this.vendor = vendor;
+    }
+
+    public String getSiteName() {
+        return siteName;
+    }
+
+    public void setSiteName(String siteName) {
+        this.siteName = siteName;
     }
 }

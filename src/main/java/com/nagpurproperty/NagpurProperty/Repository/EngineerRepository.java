@@ -40,8 +40,7 @@ public interface EngineerRepository extends JpaRepository<Engineer,Long> {
     // Add this to EngineerRepository.java
 
     @Query("SELECT e FROM Engineer e WHERE " +
-            "e.engineerStatus = 'WORKING' " +
-            "AND e.dateOfJoining < :monthEnd " +
+            " e.dateOfJoining < :monthEnd " +
             "AND (e.lastWorkingDate IS NULL OR e.lastWorkingDate >= :monthStart)")
     List<Engineer> findAllEngineersActiveInMonth(
             @Param("monthStart") LocalDate monthStart,

@@ -22,6 +22,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -410,6 +411,10 @@ public class AdminService {
         engineer.setEngineerStatus(EmployeeStatus.WORKING);
         engineer.setPassword(passwordEncoder.encode(dto.getPassword()));
 
+        // FIXED: explicitly set lastWorkingDate to null on registration
+        // so attendance queries correctly treat them as active
+        engineer.setLastWorkingDate(null);
+
         Engineer saved = engineerRepository.save(engineer);
 
         return engineerMapper.toResponse(saved);
@@ -456,12 +461,36 @@ public class AdminService {
         engineer.setBloodGroup(request.getBloodGroup());
         engineer.setEngineerStatus(status);
 
+        // FIXED: when status changes to RESIGNED or TERMINATED,
+        // set lastWorkingDate from request if provided,
+        // otherwise default to today so attendance queries work correctly
+        if (status == EmployeeStatus.WORKING) {
+            engineer.setLastWorkingDate(null);
+        } else {
+            // Use date from request if provided, else default to today
+            engineer.setLastWorkingDate(
+                    request.getLastWorkingDate() != null
+                            ? request.getLastWorkingDate()
+                            : LocalDate.now()
+            );
+        }
+
         return engineerMapper.toResponse(engineerRepository.save(engineer));
     }
 
     public EngineerResponse updateEngineerStatus(Long engineerId, EmployeeStatus status) {
         Engineer engineer = findEngineerOrThrow(engineerId);
         engineer.setEngineerStatus(status);
+
+        // FIXED: auto-set lastWorkingDate when marking as resigned/terminated
+        if (status == EmployeeStatus.WORKING) {
+            engineer.setLastWorkingDate(null);
+        } else {
+            // Only set if not already set (don't overwrite a past date)
+            if (engineer.getLastWorkingDate() == null) {
+                engineer.setLastWorkingDate(LocalDate.now());
+            }
+        }
         return engineerMapper.toResponse(engineerRepository.save(engineer));
     }
 

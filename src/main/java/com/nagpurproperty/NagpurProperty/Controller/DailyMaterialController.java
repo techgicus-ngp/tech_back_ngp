@@ -273,6 +273,20 @@ public class DailyMaterialController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/site-name/{siteName}")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
+    public ResponseEntity<List<VendorPaymentResponsed>> getPaymentsBySiteName(
+            @PathVariable String siteName) {
+        return ResponseEntity.ok(materialAccountService.getPaymentsBySite(siteName));
+    }
+
+    @GetMapping("/vendor/{vendorId}/site-name/{siteName}")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
+    public ResponseEntity<List<VendorPaymentResponsed>> getPaymentsByVendorIdAndSiteName(
+            @PathVariable Long  vendorId,
+            @PathVariable String siteName) {
+        return ResponseEntity.ok(materialAccountService.getPaymentsByVendorAndSite(vendorId,siteName));
+    }
 
 
 }

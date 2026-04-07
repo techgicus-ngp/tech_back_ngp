@@ -20,6 +20,7 @@ public class EngineerResponse {
     private String address;
     private String designation;        // optional, plain string
     private LocalDate dateOfJoining;
+    private LocalDate lastWorkingDate;   // ADDED
     private LocalDate dateOfBirth;
     private BigDecimal salaryPerMonth;
     private BigDecimal salaryPerDay;

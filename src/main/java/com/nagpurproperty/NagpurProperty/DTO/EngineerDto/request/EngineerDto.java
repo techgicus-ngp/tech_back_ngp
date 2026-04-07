@@ -19,6 +19,9 @@ public class EngineerDto {
     private String address;
     private String designation;        // optional, plain string
     private LocalDate dateOfJoining;
+    // ADDED — needed when updating status to RESIGNED/TERMINATED
+    // Optional on register (will be null)
+    private LocalDate lastWorkingDate;
     private LocalDate dateOfBirth;
     private BigDecimal salaryPerMonth;
     private String emergencyContact;

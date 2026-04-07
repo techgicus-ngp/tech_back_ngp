@@ -18,6 +18,7 @@ private Long paymentId;
     private Double totalAmount;
     private Double paidAmount;
     private Double balanceAmount;
+    private String siteName;
 
     public Long getVendorId() {
         return vendorId;
@@ -97,5 +98,13 @@ private Long paymentId;
 
     public void setPaymentDate(LocalDate paymentDate) {
         this.paymentDate = paymentDate;
+    }
+
+    public String getSiteName() {
+        return siteName;
+    }
+
+    public void setSiteName(String siteName) {
+        this.siteName = siteName;
     }
 }

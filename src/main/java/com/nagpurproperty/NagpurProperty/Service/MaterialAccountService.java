@@ -9,9 +9,9 @@ import com.nagpurproperty.NagpurProperty.Repository.MaterialPaymentRepository;
 import com.nagpurproperty.NagpurProperty.Repository.VendorPaymentRepository;
 import com.nagpurproperty.NagpurProperty.Repository.VendorRepository;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -56,6 +56,7 @@ public class MaterialAccountService {
         payment.setRemark(request.getRemark());
         payment.setPaymentDate(LocalDate.now());
         payment.setVendor(vendor);
+        payment.setSiteName(request.getSiteName());
 
         vendor.setPaidAmount(newPaidAmount);
         vendor.setBalanceAmount(newBalance);
@@ -71,6 +72,7 @@ public class MaterialAccountService {
         response.setTotalAmount(totalAmount);
         response.setBalanceAmount(newBalance);
         //response.set("Vendor payment added successfully");
+        response.setSiteName(payment.getSiteName());
 
         return response;
     }
@@ -145,6 +147,39 @@ public class MaterialAccountService {
         vendorPaymentRepository.delete(payment);
     }
 
+    @Transactional(readOnly = true)
+    public List<VendorPaymentResponsed> getPaymentsBySite(String siteName) {
+
+        List<VendorPayment> payments =
+                vendorPaymentRepository.findBySiteNameOrderByPaymentDateDesc(siteName);
+
+       // double totalPaid = payments.stream()
+       //         .mapToDouble(p -> p.getAmount() == null ? 0.0 : p.getAmount()).sum();
+
+        return payments.stream()
+                .map(this::mapToDto)
+                .toList();
+    }
+
+
+    @Transactional(readOnly = true)
+    public List<VendorPaymentResponsed> getPaymentsByVendorAndSite(
+            Long vendorId, String siteName) {
+
+        vendorRepository.findById(vendorId)
+                .orElseThrow(() -> new EntityNotFoundException("Vendor not found: " + vendorId));
+
+        List<VendorPayment> payments =
+                vendorPaymentRepository
+                        .findByVendorIdAndSiteNameOrderByPaymentDateDesc(vendorId, siteName);
+
+        return payments.stream()
+                .map(this::mapToDto)
+                .toList();
+    }
+
+
+
     /* ---------------- MAPPER ---------------- */
     private VendorPaymentResponsed mapToDto(VendorPayment p) {
 
@@ -162,6 +197,7 @@ public class MaterialAccountService {
         dto.setTotalAmount(v.getTotalAmount());
         dto.setPaidAmount(v.getPaidAmount());
         dto.setBalanceAmount(v.getBalanceAmount());
+        dto.setSiteName(p.getSiteName());
 
         return dto;
     }

@@ -9,6 +9,7 @@ public class VendorPaymentRequest {
     private Double amount;
     private String paymentMode;
     private String remark;
+    private String siteName;
 
     public Long getVendorId() {
         return vendorId;
@@ -40,5 +41,13 @@ public class VendorPaymentRequest {
 
     public void setRemark(String remark) {
         this.remark = remark;
+    }
+
+    public String getSiteName() {
+        return siteName;
+    }
+
+    public void setSiteName(String siteName) {
+        this.siteName = siteName;
     }
 }

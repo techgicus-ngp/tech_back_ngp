@@ -16,6 +16,10 @@ public interface VendorPaymentRepository extends JpaRepository<VendorPayment,Lon
 
     List<VendorPayment> findByVendorId(Long vendorId);
 
+    List<VendorPayment> findBySiteNameOrderByPaymentDateDesc(String siteName);
+
+    List<VendorPayment> findByVendorIdAndSiteNameOrderByPaymentDateDesc(Long vendorId,String siteName);
+
 
     // List<VendorPayment> findByVendorId(Long vendorId);
 }

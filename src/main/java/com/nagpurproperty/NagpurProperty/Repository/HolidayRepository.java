@@ -11,5 +11,8 @@ import java.util.List;
 public interface HolidayRepository extends JpaRepository<Holiday,Long> {
     List<Holiday> findByDateBetween(LocalDate startDate, LocalDate endDate);
 
+    // NEW — fetch all holidays in a date range for calendar building
+    List<Holiday> findAllByDateBetween(LocalDate startDate, LocalDate endDate);
+
     Boolean existsByDate(LocalDate date);
 }
