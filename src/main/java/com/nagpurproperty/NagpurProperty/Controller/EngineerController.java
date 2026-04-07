@@ -12,7 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -35,10 +37,12 @@ public class EngineerController {
 //    public Engineer registeEngineerr(@RequestBody Engineer engineer) {
 //        return adminService.registeEngineerr(engineer);
 //    }
-@PostMapping("/registerEngineer")
+@PostMapping(value = "/registerEngineer", consumes = {"multipart/form-data", "application/json"})
 @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
-public ResponseEntity<EngineerResponse> registerEngineer(@RequestBody EngineerDto engineerDto) {
-    EngineerResponse registered = adminService.registerEngineer(engineerDto);
+public ResponseEntity<EngineerResponse> registerEngineer(@RequestPart(value = "engineerDto",required = true) EngineerDto engineerDto,
+                                                         @RequestPart(value = "aadharCardImg",required = false)MultipartFile aadharCardImg,
+                                                         @RequestPart(value = "resume",required = false)MultipartFile resume) throws IOException {
+    EngineerResponse registered = adminService.registerEngineer(engineerDto,aadharCardImg,resume);
     return ResponseEntity.ok(registered);
 }
     @GetMapping("/allEngineers")
@@ -65,9 +69,11 @@ public ResponseEntity<EngineerResponse> registerEngineer(@RequestBody EngineerDt
     @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
     public ResponseEntity<EngineerResponse> updateEngineer(
             @PathVariable Long engineerId,
-            @RequestBody EngineerDto request,
-            @RequestParam EmployeeStatus engineerStatus) {
-        return ResponseEntity.ok(adminService.updateEngineer(engineerId, request, engineerStatus));
+            @RequestPart EngineerDto request,
+            @RequestPart EmployeeStatus engineerStatus,
+            @RequestPart(value = "aadharCardImg",required = false)MultipartFile aadharCardImg,
+            @RequestPart(value = "resume",required = false)MultipartFile resume) throws IOException {
+        return ResponseEntity.ok(adminService.updateEngineer(engineerId, request, engineerStatus,aadharCardImg,resume));
     }
 
     @PatchMapping("/engineer/update/{engineerId}/status")

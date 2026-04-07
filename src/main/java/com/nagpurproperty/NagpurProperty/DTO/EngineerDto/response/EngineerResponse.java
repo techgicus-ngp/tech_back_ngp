@@ -29,5 +29,7 @@ public class EngineerResponse {
     private String panNumber;
     private String bloodGroup;
     private EmployeeStatus engineerStatus;
+    private String aadharCardStr;
+    private String resumeStr;
 
 }

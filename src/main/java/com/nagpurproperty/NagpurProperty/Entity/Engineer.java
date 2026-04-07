@@ -51,6 +51,10 @@ public class Engineer {
     @Enumerated(EnumType.STRING)
     private EmployeeStatus engineerStatus;
 
+    private String aadharCardStr;
+
+    private String resumeStr;
+
     @ManyToMany(mappedBy = "engineers")
     @JsonManagedReference(value = "engineers-project")
     private Set<Project> allowedSite = new HashSet<>();

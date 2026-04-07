@@ -8,9 +8,12 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface EngineerMapper {
 
+//    Engineer toEntity(EngineerDto dto);
+//
+//    EngineerResponse toResponse(Engineer engineer);
+
     Engineer toEntity(EngineerDto dto);
 
     EngineerResponse toResponse(Engineer engineer);
-
 
 }

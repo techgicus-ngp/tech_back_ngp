@@ -19,7 +19,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
@@ -67,6 +69,9 @@ public class AdminService {
 
     @Autowired
     private EngineerMapper engineerMapper;
+
+    @Autowired
+    private FileService fileService;
 
     private static final Logger logger = LoggerFactory.getLogger(AdminService.class);
 
@@ -390,14 +395,28 @@ public class AdminService {
         return partnerRepository.save(partner);
     }
 
-    public EngineerResponse registerEngineer(EngineerDto dto) {
+    public EngineerResponse registerEngineer(EngineerDto dto, MultipartFile aadharCard,MultipartFile resume) throws IOException {
         int emailExists = engineerRepository.existsByUserEmailInUserRole(dto.getEmail());
         if (emailExists == 1) {
             throw new DuplicateRecordException("Email already exists");
         }
 
+        String aadharCardStr = null;
+        String resumeStr = null;
+
+        if (aadharCard !=null && aadharCard.isEmpty()){
+            aadharCardStr = fileService.uploadFile(aadharCard);
+        }
+
+        if (resume !=null && resume.isEmpty()){
+            resumeStr = fileService.uploadFile(resume);
+        }
+
+
         Role role = roleDao.findById("Engineer")
                 .orElseThrow(() -> new ResourceNotFoundException("Role 'Engineer' not found"));
+
+        logger.info("role find out");
 
         Set<Role> roles = new HashSet<>();
         roles.add(role);
@@ -414,6 +433,8 @@ public class AdminService {
         // FIXED: explicitly set lastWorkingDate to null on registration
         // so attendance queries correctly treat them as active
         engineer.setLastWorkingDate(null);
+        engineer.setAadharCardStr(aadharCardStr);
+        engineer.setResumeStr(resumeStr);
 
         Engineer saved = engineerRepository.save(engineer);
 
@@ -440,8 +461,19 @@ public class AdminService {
         return engineerMapper.toResponse(engineer);
     }
 
-    public EngineerResponse updateEngineer(Long engineerId, EngineerDto request, EmployeeStatus status) {
+    public EngineerResponse updateEngineer(Long engineerId, EngineerDto request, EmployeeStatus status,MultipartFile aadharCard,MultipartFile resume) throws IOException {
         Engineer engineer = findEngineerOrThrow(engineerId);
+
+        String aadharCardStr = null;
+        String resumeStr = null;
+
+        if (aadharCard !=null && aadharCard.isEmpty()){
+            aadharCardStr =fileService.uploadFile(aadharCard);
+        }
+
+        if (resume !=null && resume.isEmpty()){
+            resumeStr =fileService.uploadFile(resume);
+        }
 
         engineer.setName(request.getName());
         engineer.setEmail(request.getEmail());
@@ -460,6 +492,8 @@ public class AdminService {
         engineer.setPanNumber(request.getPanNumber());
         engineer.setBloodGroup(request.getBloodGroup());
         engineer.setEngineerStatus(status);
+        engineer.setAadharCardStr(aadharCardStr);
+        engineer.setResumeStr(resumeStr);
 
         // FIXED: when status changes to RESIGNED or TERMINATED,
         // set lastWorkingDate from request if provided,
