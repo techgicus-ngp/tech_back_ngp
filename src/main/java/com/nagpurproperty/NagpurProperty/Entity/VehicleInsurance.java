@@ -19,6 +19,7 @@ public class VehicleInsurance {
     private String rcimage;
     private String driverlicenceimage;
     private String forwhom;
+    private String IDBvalue;
 
     @ManyToOne
     @JoinColumn(name = "machine_id")
@@ -119,5 +120,14 @@ public class VehicleInsurance {
 
     public void setMachine(AddMachine machine) {
         this.machine = machine;
+    }
+
+
+    public String getIDBvalue() {
+        return IDBvalue;
+    }
+
+    public void setIDBvalue(String IDBvalue) {
+        this.IDBvalue = IDBvalue;
     }
 }

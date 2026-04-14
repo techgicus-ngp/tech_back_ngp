@@ -15,6 +15,7 @@ public class VehicleInsuranceResponse {
     private String rcimage;
     private String driverlicenceimage;
     private String forwhom;
+    private String IDBvalue;
 
     public Long getId() {
         return id;
@@ -102,5 +103,13 @@ public class VehicleInsuranceResponse {
 
     public void setForwhom(String forwhom) {
         this.forwhom = forwhom;
+    }
+
+    public String getIDBvalue() {
+        return IDBvalue;
+    }
+
+    public void setIDBvalue(String IDBvalue) {
+        this.IDBvalue = IDBvalue;
     }
 }

@@ -42,11 +42,13 @@ public class MaintenanceScheduler {
     @Autowired
     private EMINotificationService taskNotificationService;
 
+
+
+
     @Scheduled(cron = "0 54 17 * * *")
     public void sendMaintenanceNotification() throws FirebaseMessagingException {
 
         System.out.println("MaintenanceScheduler triggered");
-
 
         List<Maintenance> maintenances =
                 maintenanceRepository.findByStatus("PENDING");
@@ -54,12 +56,16 @@ public class MaintenanceScheduler {
         for (Maintenance maintenance : maintenances) {
 
             AddMachine machine = maintenance.getMachine();
+
             Double totalValue;
 
             if (maintenance.getUsageType() == MachineUsageType.PER_KM) {
-                totalValue = usageRepository.getTotalKm(machine.getId());
+
+                totalValue = usageRepository.getTotalUsage(machine.getId());
+
             } else {
-                totalValue = usageRepository.getTotalHours(machine.getId());
+
+                totalValue = usageRepository.getTotalWorkingHours(machine.getId());
             }
 
             if (totalValue == null || totalValue < maintenance.getTriggerValue()) {
@@ -68,16 +74,61 @@ public class MaintenanceScheduler {
 
             String message =
                     "⚠ Machine Maintenance Alert\n" +
-                    "Machine: " + machine.getModel()  + "\n" +
-                    "Type: " + maintenance.getUsageType() + "\n" +
-                    "Target: " + maintenance.getTriggerValue() + "\n" +
-                    "Current: " + totalValue + "\n\n" +
-                    "🚧 Your machine is in maintenance.";
+                            "Machine: " + machine.getModel() + "\n" +
+                            "Type: " + maintenance.getUsageType() + "\n" +
+                            "Target: " + maintenance.getTriggerValue() + "\n" +
+                            "Current: " + totalValue + "\n\n" +
+                            "🚧 Your machine is in maintenance.";
 
             notifyUsers(superEnginnerRepository.findAll(), "SuperEngineer", message, machine.getId());
             notifyUsers(adminRepository.findAll(), "Admin", message, machine.getId());
         }
     }
+//
+//    @Scheduled(cron = "0 54 17 * * *")
+//    public void sendMaintenanceNotification() throws FirebaseMessagingException {
+//
+//        System.out.println("MaintenanceScheduler triggered");
+//
+//
+//        List<Maintenance> maintenances =
+//                maintenanceRepository.findByStatus("PENDING");
+//
+//        for (Maintenance maintenance : maintenances) {
+//
+//            AddMachine machine = maintenance.getMachine();
+//            Double totalValue;
+//
+////            if (maintenance.getUsageType() == MachineUsageType.PER_KM) {
+////                totalValue = usageRepository.getTotalKm(machine.getId());
+////            } else {
+////                totalValue = usageRepository.getTotalHours(machine.getId());
+////            }
+//
+//            if (maintenance.getUsageType() == MachineUsageType.PER_KM) {
+//                totalValue = usageRepository.getTotalUsage(machine.getId());
+//            } else {
+//                totalValue = usageRepository.getTotalUsage(machine.getId());
+//            }
+//
+//
+//
+//            if (totalValue == null || totalValue < maintenance.getTriggerValue()) {
+//                continue;
+//            }
+//
+//            String message =
+//                    "⚠ Machine Maintenance Alert\n" +
+//                    "Machine: " + machine.getModel()  + "\n" +
+//                    "Type: " + maintenance.getUsageType() + "\n" +
+//                    "Target: " + maintenance.getTriggerValue() + "\n" +
+//                    "Current: " + totalValue + "\n\n" +
+//                    "🚧 Your machine is in maintenance.";
+//
+//            notifyUsers(superEnginnerRepository.findAll(), "SuperEngineer", message, machine.getId());
+//            notifyUsers(adminRepository.findAll(), "Admin", message, machine.getId());
+//        }
+//    }
 
     private <T> void notifyUsers(List<T> users,
                                  String role,

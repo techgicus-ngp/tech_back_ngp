@@ -1,8 +1,7 @@
 package com.nagpurproperty.NagpurProperty.Service;
 
 import com.google.api.client.util.store.AbstractMemoryDataStore;
-import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.AttendanceRequest;
-import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.WorkerAttendanceResponseDTO;
+import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.*;
 import com.nagpurproperty.NagpurProperty.Entity.Worker;
 import com.nagpurproperty.NagpurProperty.Entity.WorkerAttendance;
 import com.nagpurproperty.NagpurProperty.Entity.WorkerPayment;
@@ -234,4 +233,120 @@ public class WorkerService {
         return attendanceRepository.findByWorker(worker);
     }
 
+    public WorkerReportDTO getWorkerReport(Long workerId) {
+
+        Worker worker = workerRepository.findById(workerId)
+                .orElseThrow(() -> new RuntimeException("Worker not found"));
+
+        List<WorkerAttendance> attendanceList =
+                attendanceRepository.findByWorkerId(workerId);
+
+        List<WorkerPayment> paymentList =
+                paymentRepository.findByWorkerId(workerId);
+
+        double daysWorked = 0;
+        List<AttendanceDTO> attendanceDTOList = new ArrayList<>();
+
+        for (WorkerAttendance att : attendanceList) {
+
+            AttendanceDTO dto = new AttendanceDTO();
+            dto.setDate(att.getDate());
+            dto.setAttendanceType(att.getAttendanceType());
+
+            attendanceDTOList.add(dto);
+
+            if (att.getAttendanceType() == AttendanceType.FULL_DAY ||
+                    att.getAttendanceType() == AttendanceType.HALF_DAY ||
+                    att.getAttendanceType() == AttendanceType.NIGHT_SHIFT) {
+                daysWorked++;
+            }
+        }
+
+        double totalWage = daysWorked * worker.getDailyWage();
+
+        double totalPaid = 0;
+        List<PaymentDTO> paymentDTOList = new ArrayList<>();
+
+        for (WorkerPayment pay : paymentList) {
+
+            PaymentDTO dto = new PaymentDTO();
+            dto.setPaymentDate(pay.getPaymentDate());
+            dto.setAmountPaid(pay.getAmountPaid());
+            dto.setRemark(pay.getRemark());
+
+            paymentDTOList.add(dto);
+
+            totalPaid += pay.getAmountPaid();
+        }
+
+        double balance = totalWage - totalPaid;
+
+        WorkerReportDTO report = new WorkerReportDTO();
+        report.setWorkerId(worker.getId());
+        report.setWorkerName(worker.getWorkerName());
+        report.setSiteName(worker.getSiteName());
+
+        report.setTotalDaysWorked(daysWorked);
+        report.setTotalWageAmount(totalWage);
+
+        report.setTotalPaidAmount(totalPaid);
+        report.setBalanceAmount(balance);
+
+        report.setAttendance(attendanceDTOList);
+        report.setPayments(paymentDTOList);
+
+        return report;
+    }
+
+    public SiteReportDTO getSiteReport(String siteName, LocalDate start, LocalDate end) {
+
+        List<Worker> workers = workerRepository.findBySiteName(siteName);
+
+        List<WorkerSummaryDTO> summaryList = new ArrayList<>();
+
+        for (Worker worker : workers) {
+
+            List<WorkerAttendance> attendanceList =
+                    attendanceRepository
+                            .findByWorkerIdAndDateBetween(worker.getId(), start, end);
+
+            List<WorkerPayment> paymentList =
+                    paymentRepository
+                            .findByWorkerIdAndPaymentDateBetween(worker.getId(), start, end);
+
+            double daysWorked = 0;
+
+            for (WorkerAttendance att : attendanceList) {
+                if (att.getAttendanceType() == AttendanceType.FULL_DAY ||
+                        att.getAttendanceType() == AttendanceType.HALF_DAY ||
+                        att.getAttendanceType() == AttendanceType.NIGHT_SHIFT) {
+                    daysWorked++;
+                }
+            }
+
+            double totalSalary = daysWorked * worker.getDailyWage();
+
+            double totalPaid = 0;
+            for (WorkerPayment pay : paymentList) {
+                totalPaid += pay.getAmountPaid();
+            }
+
+            double balance = totalSalary - totalPaid;
+
+            WorkerSummaryDTO dto = new WorkerSummaryDTO();
+            dto.setWorkerName(worker.getWorkerName());
+            dto.setDaysWorked(daysWorked);
+            dto.setTotalSalary(totalSalary);
+            dto.setTotalPaid(totalPaid);
+            dto.setBalance(balance);
+
+            summaryList.add(dto);
+        }
+
+        SiteReportDTO report = new SiteReportDTO();
+        report.setSiteName(siteName);
+        report.setWorkers(summaryList);
+
+        return report;
+    }
 }

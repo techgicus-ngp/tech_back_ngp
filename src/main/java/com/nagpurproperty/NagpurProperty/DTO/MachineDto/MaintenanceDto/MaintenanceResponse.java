@@ -14,6 +14,11 @@ public class MaintenanceResponse {
     private LocalDate serviceDate;
     private String status;
     private String billimage;
+    private String siteEngineerName;
+    private String driverName;
+    private String serviceEngineerName;
+    private String phoneNo;
+
 
     public Long getId() {
         return id;
@@ -79,4 +84,35 @@ public class MaintenanceResponse {
         this.status = status;
     }
 
+    public String getSiteEngineerName() {
+        return siteEngineerName;
+    }
+
+    public void setSiteEngineerName(String siteEngineerName) {
+        this.siteEngineerName = siteEngineerName;
+    }
+
+    public String getDriverName() {
+        return driverName;
+    }
+
+    public void setDriverName(String driverName) {
+        this.driverName = driverName;
+    }
+
+    public String getServiceEngineerName() {
+        return serviceEngineerName;
+    }
+
+    public void setServiceEngineerName(String serviceEngineerName) {
+        this.serviceEngineerName = serviceEngineerName;
+    }
+
+    public String getPhoneNo() {
+        return phoneNo;
+    }
+
+    public void setPhoneNo(String phoneNo) {
+        this.phoneNo = phoneNo;
+    }
 }

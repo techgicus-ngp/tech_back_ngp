@@ -1,7 +1,9 @@
 package com.nagpurproperty.NagpurProperty.Controller;
 
 import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.AttendanceRequest;
+import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.SiteReportDTO;
 import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.WorkerAttendanceResponseDTO;
+import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.WorkerReportDTO;
 import com.nagpurproperty.NagpurProperty.Entity.Worker;
 import com.nagpurproperty.NagpurProperty.Entity.WorkerAttendance;
 import com.nagpurproperty.NagpurProperty.Entity.WorkerPayment;
@@ -13,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -38,22 +41,6 @@ public class WorkerController {
         return ResponseEntity.ok(workerService.addPayment(workerId, amountPaid, remark));
     }
 
-//    @PostMapping("/{workerId}/attendance")
-//    public ResponseEntity<WorkerAttendance> markAttendance(
-//            @PathVariable Long workerId,
-//            @RequestParam boolean present) {
-//        return ResponseEntity.ok(workerService.markAttendance(workerId, present));
-//    }
-
-//    @GetMapping("/{workerId}/attendance")
-//    public ResponseEntity<WorkerAttendance> markAttendance(
-//            @PathVariable Long workerId,
-//            @RequestParam AttendanceType attendanceType) {
-//
-//        return ResponseEntity.ok(
-//                workerService.markAttendance(workerId, attendanceType)
-//        );
-//    }
 
     @GetMapping("/{workerId}/attendance")
     public ResponseEntity<List<WorkerAttendance>> getWorkerAttendance(
@@ -101,4 +88,25 @@ public class WorkerController {
     public ResponseEntity<List<Worker>> getAllWorkers() {
         return ResponseEntity.ok(workerService.getAllWorkers());
     }
+
+    @GetMapping("/worker-report/{workerId}")
+    public ResponseEntity<WorkerReportDTO> getWorkerReport(@PathVariable Long workerId) {
+        return ResponseEntity.ok(workerService.getWorkerReport(workerId));
+    }
+
+    @GetMapping("/site")
+    public ResponseEntity<SiteReportDTO> getSiteReport(
+            @RequestParam String siteName,
+            @RequestParam String startDate,
+            @RequestParam String endDate
+    ) {
+
+        LocalDate start = LocalDate.parse(startDate);
+        LocalDate end = LocalDate.parse(endDate);
+
+        SiteReportDTO report = workerService.getSiteReport(siteName, start, end);
+
+        return ResponseEntity.ok(report);
+    }
+
 }

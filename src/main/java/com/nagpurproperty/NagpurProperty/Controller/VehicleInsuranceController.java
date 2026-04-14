@@ -52,7 +52,8 @@ public class VehicleInsuranceController {
             @RequestParam Long machineId,
             @RequestParam(required = false) MultipartFile insuranceImage,
             @RequestParam(required = false) MultipartFile rcImage,
-            @RequestParam(required = false) MultipartFile driverLicenseImage
+            @RequestParam(required = false) MultipartFile driverLicenseImage,
+            @RequestParam String IDBvalue
     ) throws IOException {
 
         return ResponseEntity.ok(
@@ -67,7 +68,8 @@ public class VehicleInsuranceController {
                         machineId,
                         insuranceImage,
                         rcImage,
-                        driverLicenseImage
+                        driverLicenseImage,
+                        IDBvalue
                 )
         );
     }
@@ -112,7 +114,9 @@ public class VehicleInsuranceController {
             @RequestParam String forwhom,
             @RequestParam(required = false) MultipartFile image,
             @RequestParam(required = false) MultipartFile rcimage,
-            @RequestParam(required = false) MultipartFile driverlicenceimage
+            @RequestParam(required = false) MultipartFile driverlicenceimage,
+            @RequestParam String IDBvalue
+
     ) throws IOException {
 
         return ResponseEntity.ok(
@@ -126,7 +130,9 @@ public class VehicleInsuranceController {
                         forwhom,
                         image,
                         rcimage,
-                        driverlicenceimage
+                        driverlicenceimage,
+                      IDBvalue
+
                 )
         );
     }

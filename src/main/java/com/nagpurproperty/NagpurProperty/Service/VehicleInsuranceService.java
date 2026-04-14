@@ -8,6 +8,7 @@ import com.nagpurproperty.NagpurProperty.Repository.AddMachineRepository;
 import com.nagpurproperty.NagpurProperty.Repository.VehicleInsuranceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
@@ -36,7 +37,8 @@ public class VehicleInsuranceService {
             Long machineId,
             MultipartFile insuranceImage,
             MultipartFile rcImage,
-            MultipartFile driverLicenseImage
+            MultipartFile driverLicenseImage,
+            String IDBvalue
     ) throws IOException {
 
         AddMachine machine = machineRepository.findById(machineId)
@@ -51,6 +53,7 @@ public class VehicleInsuranceService {
         insurance.setInsuranceType(insuranceType);
         insurance.setForwhom(forwhom);
         insurance.setMachine(machine);
+        insurance.setIDBvalue(IDBvalue);
 
         if (insuranceImage != null && !insuranceImage.isEmpty()) {
             insurance.setImages(fileService.uploadFile(insuranceImage));
@@ -68,9 +71,7 @@ public class VehicleInsuranceService {
     }
 
 
-//    public VehicleInsurance create(VehicleInsurance insurance) {
-//        return vehicleInsuranceRepository.save(insurance);
-//    }
+
 
     public List<VehicleInsurance> getAll() {
         return vehicleInsuranceRepository.findAll();
@@ -81,24 +82,7 @@ public class VehicleInsuranceService {
                 .orElseThrow(() -> new RuntimeException("Insurance not found: " + id));
     }
 
-//    public VehicleInsurance update(Long id, VehicleInsurance updatedData) {
-//        VehicleInsurance existing = getById(id);
-//
-//        existing.setMechineName(updatedData.getMechineName());
-//        existing.setInsuranceCompanyName(updatedData.getInsuranceCompanyName());
-//        existing.setAmount(updatedData.getAmount());
-//        existing.setStartDate(updatedData.getStartDate());
-//        existing.setEndDate(updatedData.getEndDate());
-//        existing.setInsuranceType(updatedData.getInsuranceType());
-//
-//        if (updatedData.getImages() != null) {
-//            existing.setImages(updatedData.getImages());
-//        }
-//
-//        existing.setForwhom(updatedData.getForwhom());
-//
-//        return vehicleInsuranceRepository.save(existing);
-//    }
+
 
     public void delete(Long id) {
         vehicleInsuranceRepository.deleteById(id);
@@ -123,6 +107,7 @@ public class VehicleInsuranceService {
             response.setRcimage(insurance.getRcimage());
             response.setDriverlicenceimage(insurance.getDriverlicenceimage());
             response.setForwhom(insurance.getForwhom());
+            response.setIDBvalue(insurance.getIDBvalue());
 
             return response;
         }).toList();
@@ -147,6 +132,7 @@ public class VehicleInsuranceService {
         response.setRcimage(insurance.getRcimage());
         response.setDriverlicenceimage(insurance.getDriverlicenceimage());
         response.setForwhom(insurance.getForwhom());
+        response.setIDBvalue(insurance.getIDBvalue());
 
         return response;
     }
@@ -161,7 +147,9 @@ public class VehicleInsuranceService {
             String forwhom,
             MultipartFile image,
             MultipartFile rcimage,
-            MultipartFile driverlicenceimage
+            MultipartFile driverlicenceimage,
+             String IDBvalue
+
     ) throws IOException {
 
         VehicleInsurance insurance = vehicleInsuranceRepository.findById(id)
@@ -198,6 +186,7 @@ public class VehicleInsuranceService {
         response.setRcimage(saved.getRcimage());
         response.setDriverlicenceimage(saved.getDriverlicenceimage());
         response.setForwhom(saved.getForwhom());
+        response.setIDBvalue(saved.getIDBvalue());
 
         return response;
     }

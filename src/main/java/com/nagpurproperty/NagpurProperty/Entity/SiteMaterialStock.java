@@ -12,11 +12,12 @@ public class SiteMaterialStock {
     private String siteName;
     private String materialName;
 
-    private int totalOrderQuantity;  // total order qty
+     // total order qty
 
-    private int orderReceivedQty;          // from OrderItem deliveries
+    private int totalQty;// from OrderItem deliveries
+    private int TransferQty;
     private int transferReceivedQty;   // from StockTransfer.tosite
-    private int totalReceivedQty;      // calculated = receivedQty + transferReceivedQty
+//    private int totalReceivedQty;      // calculated = receivedQty + transferReceivedQty
 
     private int usedQty;
     private int remainingQty;
@@ -45,12 +46,20 @@ public class SiteMaterialStock {
         this.materialName = materialName;
     }
 
-    public int getOrderReceivedQty() {
-        return orderReceivedQty;
+    public int getTotalQty() {
+        return totalQty;
     }
 
-    public void setOrderReceivedQty(int orderReceivedQty) {
-        this.orderReceivedQty = orderReceivedQty;
+    public void setTotalQty(int totalQty) {
+        this.totalQty = totalQty;
+    }
+
+    public int getTransferQty() {
+        return TransferQty;
+    }
+
+    public void setTransferQty(int transferQty) {
+        TransferQty = transferQty;
     }
 
     public int getTransferReceivedQty() {
@@ -59,14 +68,6 @@ public class SiteMaterialStock {
 
     public void setTransferReceivedQty(int transferReceivedQty) {
         this.transferReceivedQty = transferReceivedQty;
-    }
-
-    public int getTotalReceivedQty() {
-        return totalReceivedQty;
-    }
-
-    public void setTotalReceivedQty(int totalReceivedQty) {
-        this.totalReceivedQty = totalReceivedQty;
     }
 
     public int getUsedQty() {
@@ -83,14 +84,6 @@ public class SiteMaterialStock {
 
     public void setRemainingQty(int remainingQty) {
         this.remainingQty = remainingQty;
-    }
-
-    public int getTotalOrderQuantity() {
-        return totalOrderQuantity;
-    }
-
-    public void setTotalOrderQuantity(int totalOrderQuantity) {
-        this.totalOrderQuantity = totalOrderQuantity;
     }
 }
 

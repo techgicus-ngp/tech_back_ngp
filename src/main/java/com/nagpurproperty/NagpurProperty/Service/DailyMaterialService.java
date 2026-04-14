@@ -51,6 +51,9 @@ public class DailyMaterialService {
 //    @Autowired
 //    private  SuperEnginnerRepository superEnginnerRepository;
 
+    @Autowired
+    private SiteMaterialStockRepository siteMaterialStockRepository;
+
     private final static Logger log = LoggerFactory.getLogger(DailyMaterialService.class);
 
 
@@ -272,6 +275,106 @@ public class DailyMaterialService {
 
 //-----------------------------------new api--------------
 
+//    @Transactional
+//    public DailyMaterial addDailyMaterial(
+//            DailyMaterialRequestDTO dto,
+//            String currentUsername,
+//            boolean isAdmin,
+//            MultipartFile vehicalImg) throws IOException, FirebaseMessagingException {
+//
+//        String engineerEmail;
+//
+//        if (isAdmin) {
+//            engineerEmail = dto.getEngineerName() != null
+//                    ? dto.getEngineerName()
+//                    : "unassigned@admin";
+//        } else {
+//            Engineer engineer = engineerRepository.findByEmail(currentUsername)
+//                    .orElseThrow(() -> new EntityNotFoundException("Engineer not found"));
+//            engineerEmail = engineer.getEmail();
+//        }
+//
+//        Vendor vendor = vendorRepository.findById(dto.getVendorId())
+//                .orElseThrow(() -> new EntityNotFoundException("Vendor not found"));
+//
+//        DailyMaterial dm = new DailyMaterial();
+//        dm.setSiteName(dto.getSiteName());
+//        dm.setSupplierName(dto.getSupplierName());
+//        dm.setVehicleNo(dto.getVehicleNo());
+//        dm.setEngineerName(engineerEmail);
+//        dm.setDmNo(dto.getDmNo());
+//        dm.setDate(LocalDate.now());
+//        dm.setTime(LocalTime.now());
+//        dm.setVendor(vendor);
+//
+//        if (vehicalImg != null && !vehicalImg.isEmpty()) {
+//            dm.setVehicalImg(fileService.uploadFile(vehicalImg));
+//        }
+//
+//        // ---------------------- NULL-SAFE MATERIAL ITEMS ----------------------
+//        List<DailyMaterialitem> items = dto.getMaterialItems().stream().map(i -> {
+//            DailyMaterialitem item = new DailyMaterialitem();
+//
+//            item.setDailyMaterialName(i.getDailyMaterialName());
+//            item.setUnit(i.getUnit());
+//
+//            int qty = i.getMaterialQty() != 0 ? i.getMaterialQty() : 0;
+//            double price = i.getPrice() != null ? i.getPrice() : 0.0;
+//
+//            item.setMaterialQty(qty);
+//            item.setPrice(price);
+//            item.setTotal(qty * price);
+//            item.setSize(i.getSize());
+//            item.setDailyMaterial(dm);
+//
+//            return item;
+//        }).toList();
+//
+//        dm.setMaterialItems(items);
+//
+//        // ---------------------- CALCULATE TOTAL ----------------------
+//        double materialTotal = items.stream()
+//                .mapToDouble(i -> i.getTotal() != null ? i.getTotal() : 0.0)
+//                .sum();
+//
+//        double existingTotal = vendor.getTotalAmount() != null ? vendor.getTotalAmount() : 0.0;
+//        double paidAmount    = vendor.getPaidAmount() != null ? vendor.getPaidAmount() : 0.0;
+//
+//        double newTotal = existingTotal + materialTotal;
+//
+//        vendor.setTotalAmount(newTotal);
+//        vendor.setBalanceAmount(newTotal - paidAmount);
+//
+//        vendor.getDailyMaterials().add(dm);
+//
+//        DailyMaterial savedMaterial = dailyMaterialRepository.save(dm);
+//
+//        // ---------------------- NOTIFICATIONS ----------------------
+//        List<SuperEnginner> superEngineers = superEnginnerRepository.findAll();
+//
+//        for (SuperEnginner s : superEngineers) {
+//            String message =
+//                    "Daily Material Recorded\n" +
+//                            "Vendor: " + vendor.getVendorName() + "\n" +
+//                            "Site: " + dto.getSiteName() + "\n" +
+//                            "Engineer: " + engineerEmail + "\n" +
+//                            "Amount: ₹" + materialTotal;
+//
+//            taskNotificationService.sendNotificationToUser(
+//                    s.getId(),
+//                    "SuperEngineer",
+//                    "Material Delivery",
+//                    message,
+//                    LocalDateTime.now(),
+//                    null
+//            );
+//        }
+//
+//        return savedMaterial;
+//    }
+//
+//
+
     @Transactional
     public DailyMaterial addDailyMaterial(
             DailyMaterialRequestDTO dto,
@@ -308,7 +411,7 @@ public class DailyMaterialService {
             dm.setVehicalImg(fileService.uploadFile(vehicalImg));
         }
 
-        // ---------------------- NULL-SAFE MATERIAL ITEMS ----------------------
+        // ---------------------- MATERIAL ITEMS ----------------------
         List<DailyMaterialitem> items = dto.getMaterialItems().stream().map(i -> {
             DailyMaterialitem item = new DailyMaterialitem();
 
@@ -328,6 +431,45 @@ public class DailyMaterialService {
         }).toList();
 
         dm.setMaterialItems(items);
+
+        // ====================== 🔥 STOCK UPDATE LOGIC ======================
+        for (DailyMaterialitem item : items) {
+
+            String siteName = dm.getSiteName();
+            String materialName = item.getDailyMaterialName();
+            int qty = item.getMaterialQty();
+
+            SiteMaterialStock stock = siteMaterialStockRepository
+                    .findBySiteNameAndMaterialName(siteName, materialName)
+                    .orElse(null);
+
+            if (stock == null) {
+                // CREATE NEW STOCK
+                stock = new SiteMaterialStock();
+                stock.setSiteName(siteName);
+                stock.setMaterialName(materialName);
+
+                stock.setTotalQty(qty);
+                stock.setRemainingQty(qty);
+
+                stock.setTransferQty(0);
+                stock.setTransferReceivedQty(0);
+                stock.setUsedQty(0);
+
+            } else {
+                // UPDATE EXISTING STOCK
+                stock.setTotalQty(
+                        stock.getTotalQty() + qty
+                );
+
+                stock.setRemainingQty(
+                        stock.getRemainingQty() + qty
+                );
+            }
+
+            siteMaterialStockRepository.save(stock);
+        }
+        // ====================== END STOCK LOGIC ======================
 
         // ---------------------- CALCULATE TOTAL ----------------------
         double materialTotal = items.stream()
@@ -369,10 +511,6 @@ public class DailyMaterialService {
 
         return savedMaterial;
     }
-
-
-
-
 
     public VendorMaterialResponseDTO getVendorWithMaterials(Long vendorId) {
 

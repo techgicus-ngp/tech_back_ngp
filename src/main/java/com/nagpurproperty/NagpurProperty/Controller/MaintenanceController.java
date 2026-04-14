@@ -80,11 +80,23 @@ public class MaintenanceController {
     public ResponseEntity<Maintenance> updateStatus(
             @PathVariable Long id,
             @RequestParam String status,
-            @RequestParam(required = false) MultipartFile billimage
+            @RequestParam(required = false) MultipartFile billimage,
+            @RequestParam String siteEngineerName,
+            @RequestParam String driverName,
+            @RequestParam String serviceEngineerName,
+            @RequestParam String phoneNo
     ) throws IOException {
 
         return ResponseEntity.ok(
-                maintenanceService.updateStatus(id, status, billimage)
+                maintenanceService.updateStatus(
+                        id,
+                        status,
+                        billimage,
+                        siteEngineerName,
+                        driverName,
+                        serviceEngineerName,
+                        phoneNo
+                )
         );
     }
 
@@ -97,7 +109,11 @@ public class MaintenanceController {
             @RequestParam MachineUsageType usageType,
             @RequestParam String serviceDate,
             @RequestParam String status,
-            @RequestParam(required = false) MultipartFile billimage
+            @RequestParam(required = false) MultipartFile billimage,
+            @RequestParam String siteEngineerName,
+            @RequestParam String driverName,
+            @RequestParam String serviceEngineerName,
+            @RequestParam String phoneNo
     ) throws IOException {
 
         return ResponseEntity.ok(
@@ -108,7 +124,11 @@ public class MaintenanceController {
                         usageType,
                         LocalDate.parse(serviceDate),
                         status,
-                        billimage
+                        billimage,
+                        siteEngineerName,
+                        driverName,
+                        serviceEngineerName,
+                        phoneNo
                 )
         );
     }

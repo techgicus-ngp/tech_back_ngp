@@ -27,11 +27,11 @@ public class StockTransferController {
     @Autowired
     private DailyMaterialRepository dailyMaterialRepository;
 
-    @PostMapping("/StockTransfer")
-    public ResponseEntity<StockTransfer> createdStockTransfer(@RequestBody StockTransferRequest stockTransferRequest) {
-        StockTransfer savedTransfer = stockTransferService.createdStockTransfer(stockTransferRequest);
-        return ResponseEntity.ok(savedTransfer);
-    }
+//    @PostMapping("/StockTransfer")
+//    public ResponseEntity<StockTransfer> createdStockTransfer(@RequestBody StockTransferRequest stockTransferRequest) {
+//        StockTransfer savedTransfer = stockTransferService.createdStockTransfer(stockTransferRequest);
+//        return ResponseEntity.ok(savedTransfer);
+//    }
     @GetMapping("/StockTransfer")
     public ResponseEntity<List<StockTransfer>> getAllStockTransfers() {
         List<StockTransfer> transfers = stockTransferService.getAllTransfers();

@@ -28,8 +28,10 @@ public class StockTransferService {
     @Autowired
     private SiteMaterialStockRepository siteMaterialStockRepository;
 
-//
+
+
 //    public StockTransfer createdStockTransfer(StockTransferRequest request) {
+//
 //        // ✅ Fetch FROM site stock
 //        SiteMaterialStock fromStock = siteMaterialStockRepository
 //                .findBySiteNameAndMaterialName(request.getFromsite(), request.getMaterialName())
@@ -37,12 +39,10 @@ public class StockTransferService {
 //
 //        int currentTotal = Optional.ofNullable(fromStock.getTotalReceivedQty()).orElse(0);
 //
-//        // 🚨 Check if transfer quantity is valid
+//        // 🚨 Validate transfer quantity
 //        if (request.getTransferQty() > currentTotal) {
 //            throw new IllegalArgumentException("Transfer quantity cannot be greater than available stock (" + currentTotal + ")");
 //        }
-//
-//
 //
 //        // ✅ Create transfer log
 //        StockTransfer transfer = new StockTransfer();
@@ -54,11 +54,17 @@ public class StockTransferService {
 //        transfer.setTodayDate(LocalDate.now());
 //        StockTransfer savedTransfer = stockTransferRepository.save(transfer);
 //
-//        // 🔽 Update FROM site stock
-//        fromStock.setTotalReceivedQty(currentTotal - request.getTransferQty());
+//        // 🔽 UPDATE FROM SITE STOCK (A)
+//        int newTotalFrom = currentTotal - request.getTransferQty();
+//        fromStock.setTotalReceivedQty(newTotalFrom);
+//
+//        int fromUsed = Optional.ofNullable(fromStock.getUsedQty()).orElse(0);
+//        int fromRemaining = newTotalFrom - fromUsed;
+//        fromStock.setRemainingQty(fromRemaining);
+//
 //        siteMaterialStockRepository.save(fromStock);
 //
-//        // 🔼 Update TO site stock
+//        // 🔼 UPDATE TO SITE STOCK (B)
 //        SiteMaterialStock toStock = siteMaterialStockRepository
 //                .findBySiteNameAndMaterialName(request.getTosite(), request.getMaterialName())
 //                .orElseGet(() -> {
@@ -74,91 +80,25 @@ public class StockTransferService {
 //                    return newStock;
 //                });
 //
-//        int toTransfer = Optional.ofNullable(toStock.getTransferReceivedQty()).orElse(0);
-//        toStock.setTransferReceivedQty(toTransfer + request.getTransferQty());
+//        // Add transferred qty to TO site
+//        int toTransfer = Optional.ofNullable(toStock.getTransferReceivedQty()).orElse(0)
+//                + request.getTransferQty();
+//        toStock.setTransferReceivedQty(toTransfer);
 //
+//        // Recalculate total received qty
 //        int toOrderReceived = Optional.ofNullable(toStock.getOrderReceivedQty()).orElse(0);
-//        toStock.setTotalReceivedQty(toOrderReceived + toStock.getTransferReceivedQty());
+//        int newTotalTo = toOrderReceived + toTransfer;
+//        toStock.setTotalReceivedQty(newTotalTo);
 //
-//        int used = Optional.ofNullable(toStock.getUsedQty()).orElse(0);
-//        int remaining = toStock.getTotalReceivedQty() - used;
-//        toStock.setRemainingQty(remaining);
-//
+//        // Recalculate remaining qty for TO site
+//        int toUsed = Optional.ofNullable(toStock.getUsedQty()).orElse(0);
+//        int toRemaining = newTotalTo - toUsed;
+//        toStock.setRemainingQty(toRemaining);
 //
 //        siteMaterialStockRepository.save(toStock);
 //
 //        return savedTransfer;
 //    }
-
-    public StockTransfer createdStockTransfer(StockTransferRequest request) {
-
-        // ✅ Fetch FROM site stock
-        SiteMaterialStock fromStock = siteMaterialStockRepository
-                .findBySiteNameAndMaterialName(request.getFromsite(), request.getMaterialName())
-                .orElseThrow(() -> new IllegalArgumentException("From site stock not found for: " + request.getFromsite()));
-
-        int currentTotal = Optional.ofNullable(fromStock.getTotalReceivedQty()).orElse(0);
-
-        // 🚨 Validate transfer quantity
-        if (request.getTransferQty() > currentTotal) {
-            throw new IllegalArgumentException("Transfer quantity cannot be greater than available stock (" + currentTotal + ")");
-        }
-
-        // ✅ Create transfer log
-        StockTransfer transfer = new StockTransfer();
-        transfer.setMaterialName(request.getMaterialName());
-        transfer.setFromsite(request.getFromsite());
-        transfer.setTosite(request.getTosite());
-        transfer.setTransferQty(request.getTransferQty());
-        transfer.setNote(request.getNote());
-        transfer.setTodayDate(LocalDate.now());
-        StockTransfer savedTransfer = stockTransferRepository.save(transfer);
-
-        // 🔽 UPDATE FROM SITE STOCK (A)
-        int newTotalFrom = currentTotal - request.getTransferQty();
-        fromStock.setTotalReceivedQty(newTotalFrom);
-
-        int fromUsed = Optional.ofNullable(fromStock.getUsedQty()).orElse(0);
-        int fromRemaining = newTotalFrom - fromUsed;
-        fromStock.setRemainingQty(fromRemaining);
-
-        siteMaterialStockRepository.save(fromStock);
-
-        // 🔼 UPDATE TO SITE STOCK (B)
-        SiteMaterialStock toStock = siteMaterialStockRepository
-                .findBySiteNameAndMaterialName(request.getTosite(), request.getMaterialName())
-                .orElseGet(() -> {
-                    SiteMaterialStock newStock = new SiteMaterialStock();
-                    newStock.setSiteName(request.getTosite());
-                    newStock.setMaterialName(request.getMaterialName());
-                    newStock.setTotalOrderQuantity(0);
-                    newStock.setOrderReceivedQty(0);
-                    newStock.setTransferReceivedQty(0);
-                    newStock.setTotalReceivedQty(0);
-                    newStock.setUsedQty(0);
-                    newStock.setRemainingQty(0);
-                    return newStock;
-                });
-
-        // Add transferred qty to TO site
-        int toTransfer = Optional.ofNullable(toStock.getTransferReceivedQty()).orElse(0)
-                + request.getTransferQty();
-        toStock.setTransferReceivedQty(toTransfer);
-
-        // Recalculate total received qty
-        int toOrderReceived = Optional.ofNullable(toStock.getOrderReceivedQty()).orElse(0);
-        int newTotalTo = toOrderReceived + toTransfer;
-        toStock.setTotalReceivedQty(newTotalTo);
-
-        // Recalculate remaining qty for TO site
-        int toUsed = Optional.ofNullable(toStock.getUsedQty()).orElse(0);
-        int toRemaining = newTotalTo - toUsed;
-        toStock.setRemainingQty(toRemaining);
-
-        siteMaterialStockRepository.save(toStock);
-
-        return savedTransfer;
-    }
 
 
     public List<SiteMaterialStock> getAllStocks() {

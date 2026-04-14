@@ -79,6 +79,10 @@ public class MaintenanceService {
                     r.setServiceDate(m.getServiceDate());
                     r.setStatus(m.getStatus());
                     r.setBillimage(m.getBillimage());
+                    r.setSiteEngineerName(m.getSiteEngineerName());
+                    r.setDriverName(m.getDriverName());
+                    r.setServiceEngineerName(m.getServiceEngineerName());
+                    r.setPhoneNo(m.getPhoneNo());
 
                     return r;
                 })
@@ -89,13 +93,21 @@ public class MaintenanceService {
     public Maintenance updateStatus(
             Long id,
             String status,
-            MultipartFile billimage
+            MultipartFile billimage,
+            String siteEngineerName,
+            String driverName,
+            String serviceEngineerName,
+            String phoneNo
     ) throws IOException {
 
         Maintenance maintenance = maintenanceRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Maintenance not found"));
 
         maintenance.setStatus(status);
+        maintenance.setSiteEngineerName(siteEngineerName);
+        maintenance.setDriverName(driverName);
+        maintenance.setServiceEngineerName(serviceEngineerName);
+        maintenance.setPhoneNo(phoneNo);
 
         if (billimage != null && !billimage.isEmpty()) {
             maintenance.setBillimage(fileService.uploadFile(billimage));
@@ -112,7 +124,11 @@ public class MaintenanceService {
             MachineUsageType usageType,
             LocalDate serviceDate,
             String status,
-            MultipartFile billimage
+            MultipartFile billimage,
+            String siteEngineerName,
+            String driverName,
+            String serviceEngineerName,
+            String phoneNo
     ) throws IOException {
 
         Maintenance maintenance = maintenanceRepository.findById(id)
@@ -126,6 +142,11 @@ public class MaintenanceService {
         maintenance.setUsageType(usageType);
         maintenance.setServiceDate(serviceDate);
         maintenance.setStatus(status);
+
+        maintenance.setSiteEngineerName(siteEngineerName);
+        maintenance.setDriverName(driverName);
+        maintenance.setServiceEngineerName(serviceEngineerName);
+        maintenance.setPhoneNo(phoneNo);
 
         if (billimage != null && !billimage.isEmpty()) {
             maintenance.setBillimage(fileService.uploadFile(billimage));
