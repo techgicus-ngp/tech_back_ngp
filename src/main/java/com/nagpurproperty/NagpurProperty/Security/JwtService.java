@@ -271,6 +271,10 @@ public class JwtService implements UserDetailsService {
         Optional<Engineer> engineerOpt = engineerRepository.findByEmail(email);
         if (engineerOpt.isPresent()) {
             Engineer engineer = engineerOpt.get();
+
+            if (!engineer.getEngineerStatus().equals(EmployeeStatus.WORKING)){
+                throw new BadCredentialsException("Sorry, You are not working with organization that's why we block you.");
+            }
             EngineerLoginResponse engineerResponse = engineerHelper.convertToEngineerLoginResponse(engineer);
 
             return new JwtResponse(

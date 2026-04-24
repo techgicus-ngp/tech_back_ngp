@@ -37,7 +37,6 @@ public class AdminController {
     @PostMapping({"/registerSuperAdmin"})
     public SuperAdmin registerSuperAdmin(@RequestBody SuperAdmin superAdmin){
         return adminService.registerSuperAdmin(superAdmin);
-
     }
 
     @PostMapping("/auth/login")

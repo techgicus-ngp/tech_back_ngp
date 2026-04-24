@@ -37,6 +37,8 @@ public class EngineerController {
 //    public Engineer registeEngineerr(@RequestBody Engineer engineer) {
 //        return adminService.registeEngineerr(engineer);
 //    }
+
+
 @PostMapping(value = "/registerEngineer", consumes = {"multipart/form-data", "application/json"})
 @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
 public ResponseEntity<EngineerResponse> registerEngineer(@RequestPart(value = "engineerDto",required = true) EngineerDto engineerDto,
@@ -97,7 +99,6 @@ public ResponseEntity<EngineerResponse> registerEngineer(@RequestPart(value = "e
     public ResponseEntity<String> deleteEngineer(@PathVariable Long id) {
         Engineer engineer = engineerRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Engineer not found"));
-
         engineerRepository.delete(engineer);
         return ResponseEntity.ok("Engineer deleted successfully");
     }
