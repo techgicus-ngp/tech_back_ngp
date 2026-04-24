@@ -2,6 +2,7 @@ package com.nagpurproperty.NagpurProperty.Service;
 
 import com.google.firebase.messaging.FirebaseMessagingException;
 import com.nagpurproperty.NagpurProperty.DTO.DailyMaterialDto.*;
+import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.StockUsedDto.UseItemRequest;
 import com.nagpurproperty.NagpurProperty.DTO.VendorDto.VendorMaterialResponseDTO;
 import com.nagpurproperty.NagpurProperty.Entity.*;
 import com.nagpurproperty.NagpurProperty.Mapper.DailyMaterialMapper;
@@ -22,6 +23,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
@@ -53,6 +55,10 @@ public class DailyMaterialService {
 
     @Autowired
     private SiteMaterialStockRepository siteMaterialStockRepository;
+
+
+    @Autowired
+    private StockUsageHistoryRepository historyRepository;
 
     private final static Logger log = LoggerFactory.getLogger(DailyMaterialService.class);
 
@@ -702,5 +708,50 @@ public class DailyMaterialService {
         }
 
         return dailyMaterialRepository.save(dm);
+    }
+
+
+
+    public String useStock(UseItemRequest request) {
+
+        Optional<SiteMaterialStock> optionalStock =
+                siteMaterialStockRepository
+                        .findBySiteNameAndMaterialName(request.getSiteName(), request.getMaterialName());
+
+        if (optionalStock.isEmpty()) {
+            return "No stock found for site and material.";
+        }
+
+        SiteMaterialStock stock = optionalStock.get();
+
+        int totalQty = Optional.ofNullable(stock.getTotalQty()).orElse(0);
+        int transferQty = Optional.ofNullable(stock.getTransferReceivedQty()).orElse(0);
+
+        int totalAvailable = totalQty + transferQty;
+
+        int usedQty = request.getUsedQty();
+
+        if (usedQty > (totalAvailable - stock.getUsedQty())) {
+            return "Insufficient stock available.";
+        }
+
+        int currentUsed = Optional.ofNullable(stock.getUsedQty()).orElse(0);
+        stock.setUsedQty(currentUsed + usedQty);
+
+        int remaining = totalAvailable - stock.getUsedQty();
+        stock.setRemainingQty(Math.max(remaining, 0));
+
+        siteMaterialStockRepository.save(stock);
+
+        StockUsageHistory history = new StockUsageHistory();
+        history.setSiteName(request.getSiteName());
+        history.setMaterialName(request.getMaterialName());
+        history.setUsedQty(usedQty);
+        history.setUsedFor(request.getUsedFor());
+        history.setUsedAt(LocalDateTime.now());
+
+        historyRepository.save(history);
+
+        return "Stock usage recorded successfully.";
     }
 }

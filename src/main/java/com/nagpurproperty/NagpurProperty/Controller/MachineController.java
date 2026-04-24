@@ -11,7 +11,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 
 @RestController
@@ -66,11 +68,32 @@ public class MachineController {
 
 
 
-    @PostMapping("/create")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
+//    @PostMapping("/create")
+//    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
+//    public ResponseEntity<DailyUsageResponse> createFuel(@RequestBody DailyUsageRequest req) {
+//        return ResponseEntity.ok(machineUsageService.createFuelLog(req));
+//    }
 
-    public ResponseEntity<DailyUsageResponse> createFuel(@RequestBody DailyUsageRequest req) {
-        return ResponseEntity.ok(machineUsageService.createFuelLog(req));
+
+    @PostMapping(value = "/create", consumes = {"multipart/form-data"})
+    public ResponseEntity<DailyUsageResponse> createFuel(
+
+            @RequestPart("data") DailyUsageRequest req,
+
+            @RequestPart(value = "currentReadingImg", required = false) MultipartFile currentReadingImg,
+            @RequestPart(value = "billImg", required = false) MultipartFile billImg,
+            @RequestPart(value = "dashBordImg", required = false) MultipartFile dashBordImg
+
+    ) throws IOException {
+
+        return ResponseEntity.ok(
+                machineUsageService.createFuelLog(
+                        req,
+                        currentReadingImg,
+                        billImg,
+                        dashBordImg
+                )
+        );
     }
 
     // GET BY ID

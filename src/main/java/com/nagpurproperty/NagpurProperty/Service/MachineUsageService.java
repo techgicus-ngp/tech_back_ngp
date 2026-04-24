@@ -9,9 +9,12 @@ import com.nagpurproperty.NagpurProperty.Entity.MachineDailyUsage;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.MachineUsageType;
 import com.nagpurproperty.NagpurProperty.Repository.AddMachineRepository;
 import com.nagpurproperty.NagpurProperty.Repository.MachineDailyUsageRepository;
+import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -26,16 +29,111 @@ public class MachineUsageService {
     private MachineDailyUsageRepository usageRepository;
 
 
-    public DailyUsageResponse createFuelLog(DailyUsageRequest req) {
+
+    @Autowired
+    private FileService fileService;
+
+//
+//    public DailyUsageResponse createFuelLog(DailyUsageRequest req) {
+//
+//        if (req.getTodayWorkingHr() < req.getPreWorkingHr()) {
+//            throw new RuntimeException("Invalid working hours");
+//        }
+//
+//        double totalFuel = req.getPreviousFuel() + req.getFuelAdded();
+//
+//        double useReading = req.getCurrentReading() - req.getPreviousReading();
+//
+//        double difference = req.getTodayWorkingHr() - req.getPreWorkingHr();
+//
+//        Optional<MachineDailyUsage> lastLogOpt =
+//                usageRepository.findTopByVehicleIdOrderByDateDesc(req.getVehicleId());
+//
+//        String status = "NORMAL";
+//
+//        if (lastLogOpt.isPresent()) {
+//
+//            MachineDailyUsage lastLog = lastLogOpt.get();
+//
+//            double lastDifference = lastLog.getDifference();
+//            double lastUseReading = lastLog.getUseReading();
+//
+//            boolean sameDiff = Math.abs(lastDifference - difference) <= 1;
+//            boolean sameReading = Math.abs(lastUseReading - useReading) <= 5;
+//
+//            if (!(sameDiff && sameReading)) {
+//                status = "DIFFERENT";
+//            }
+//        }
+//
+//        MachineDailyUsage log = new MachineDailyUsage();
+//
+//        log.setVehicleId(req.getVehicleId());
+//        log.setDate(req.getDate());
+//
+//        log.setPreviousFuel(req.getPreviousFuel());
+//        log.setFuelAdded(req.getFuelAdded());
+//        log.setTotalFuel(totalFuel);
+//
+//        log.setPreviousReading(req.getPreviousReading());
+//        log.setCurrentReading(req.getCurrentReading());
+//        log.setUseReading(useReading);
+//
+//        log.setPreWorkingHr(req.getPreWorkingHr());
+//        log.setTodayWorkingHr(req.getTodayWorkingHr());
+//
+//        log.setDifference(difference);
+//        log.setStatus(status);
+//
+//        // ✅ image fields
+//        log.setCurrentReadingImg(req.getCurrentReadingImg());
+//        log.setBillImg(req.getBillImg());
+//        log.setDashBordImg(req.getDashBordImg());
+//
+//        MachineDailyUsage saved = usageRepository.save(log);
+//
+//        // ✅ response mapping
+//        DailyUsageResponse res = new DailyUsageResponse();
+//
+//        res.setId(saved.getId());
+//        res.setVehicleId(saved.getVehicleId());
+//        res.setDate(saved.getDate());
+//
+//        res.setPreviousFuel(saved.getPreviousFuel());
+//        res.setFuelAdded(saved.getFuelAdded());
+//        res.setTotalfule(saved.getTotalFuel());
+//
+//        res.setPreviousReading(saved.getPreviousReading());
+//        res.setCurrentReading(saved.getCurrentReading());
+//        res.setUseReading(saved.getUseReading());
+//        res.setPreWorkingHr(saved.getPreWorkingHr());
+//        res.setTotalworkingHr(saved.getTodayWorkingHr());
+//
+//        res.setDifference(saved.getDifference());
+//        res.setStatus(saved.getStatus());
+//
+//        res.setCurrentReadingImg(saved.getCurrentReadingImg());
+//        res.setBillImg(saved.getBillImg());
+//        res.setDashBordImg(saved.getDashBordImg());
+//
+//        return res;
+//    }
+
+
+    @Transactional
+    public DailyUsageResponse createFuelLog(
+            DailyUsageRequest req,
+            MultipartFile currentReadingImg,
+            MultipartFile billImg,
+            MultipartFile dashBordImg
+    ) throws IOException {
 
         if (req.getTodayWorkingHr() < req.getPreWorkingHr()) {
             throw new RuntimeException("Invalid working hours");
         }
 
         double totalFuel = req.getPreviousFuel() + req.getFuelAdded();
-
         double useReading = req.getCurrentReading() - req.getPreviousReading();
-
         double difference = req.getTodayWorkingHr() - req.getPreWorkingHr();
 
         Optional<MachineDailyUsage> lastLogOpt =
@@ -77,14 +175,21 @@ public class MachineUsageService {
         log.setDifference(difference);
         log.setStatus(status);
 
-        // ✅ image fields
-        log.setCurrentReadingImg(req.getCurrentReadingImg());
-        log.setBillImg(req.getBillImg());
-        log.setDashBordImg(req.getDashBordImg());
+        // 🔥 IMAGE UPLOAD (Same as DailyMaterial)
+        if (currentReadingImg != null && !currentReadingImg.isEmpty()) {
+            log.setCurrentReadingImg(fileService.uploadFile(currentReadingImg));
+        }
+
+        if (billImg != null && !billImg.isEmpty()) {
+            log.setBillImg(fileService.uploadFile(billImg));
+        }
+
+        if (dashBordImg != null && !dashBordImg.isEmpty()) {
+            log.setDashBordImg(fileService.uploadFile(dashBordImg));
+        }
 
         MachineDailyUsage saved = usageRepository.save(log);
 
-        // ✅ response mapping
         DailyUsageResponse res = new DailyUsageResponse();
 
         res.setId(saved.getId());
@@ -98,7 +203,7 @@ public class MachineUsageService {
         res.setPreviousReading(saved.getPreviousReading());
         res.setCurrentReading(saved.getCurrentReading());
         res.setUseReading(saved.getUseReading());
-        res.setPreWorkingHr(saved.getPreWorkingHr());
+
         res.setTotalworkingHr(saved.getTodayWorkingHr());
 
         res.setDifference(saved.getDifference());

@@ -4,8 +4,7 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
 @Entity
-public class
-DailyMaterialitem {
+public class DailyMaterialitem {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

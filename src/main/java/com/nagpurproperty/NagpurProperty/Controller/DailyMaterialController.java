@@ -2,13 +2,17 @@ package com.nagpurproperty.NagpurProperty.Controller;
 
 import com.google.firebase.messaging.FirebaseMessagingException;
 import com.nagpurproperty.NagpurProperty.DTO.DailyMaterialDto.*;
+import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.StockUsedDto.SiteMaterialUsageSummaryDto;
+import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.StockUsedDto.UseItemRequest;
 import com.nagpurproperty.NagpurProperty.DTO.VendorDto.VendorMaterialResponseDTO;
 import com.nagpurproperty.NagpurProperty.DTO.VendorDto.VendorPaymentRequest;
 import com.nagpurproperty.NagpurProperty.DTO.VendorDto.VendorPaymentResponsed;
 import com.nagpurproperty.NagpurProperty.Entity.DailyMaterial;
 import com.nagpurproperty.NagpurProperty.Entity.DailyMaterialitem;
 import com.nagpurproperty.NagpurProperty.Entity.MaterialPayment;
+import com.nagpurproperty.NagpurProperty.Entity.StockUsageHistory;
 import com.nagpurproperty.NagpurProperty.Repository.DailyMaterialItemRepository;
+import com.nagpurproperty.NagpurProperty.Repository.StockUsageHistoryRepository;
 import com.nagpurproperty.NagpurProperty.Service.DailyMaterialService;
 import com.nagpurproperty.NagpurProperty.Service.MaterialAccountService;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,6 +30,8 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
@@ -42,7 +48,8 @@ public class DailyMaterialController {
     @Autowired
     private MaterialAccountService materialAccountService;
 
-
+    @Autowired
+    private StockUsageHistoryRepository historyRepository;
 
 
     @PostMapping(value = "/add", consumes = {"multipart/form-data", "application/json"})
@@ -288,5 +295,43 @@ public class DailyMaterialController {
         return ResponseEntity.ok(materialAccountService.getPaymentsByVendorAndSite(vendorId,siteName));
     }
 
+
+    //---------------used stock api----
+
+    @PostMapping("/use-stock")
+    public ResponseEntity<String> useStock(@RequestBody UseItemRequest request) {
+        String result = dailyMaterialService.useStock(request);
+
+        if (result.equals("No stock found for site and material.") || result.equals("Insufficient stock available.")) {
+            return ResponseEntity.badRequest().body(result);
+        }
+
+        return ResponseEntity.ok(result);
+    }
+
+    @GetMapping("/used-summary")
+    public ResponseEntity<List<SiteMaterialUsageSummaryDto>> getUsedSummary() {
+        List<StockUsageHistory> allHistory = historyRepository.findAll();
+
+        List<SiteMaterialUsageSummaryDto> summaryList = allHistory.stream()
+                .collect(Collectors.groupingBy(
+                        h -> h.getSiteName() + "|" + h.getMaterialName() + "|" + h.getUsedFor(),
+                        Collectors.summingInt(StockUsageHistory::getUsedQty)
+                ))
+                .entrySet()
+                .stream()
+                .map(entry -> {
+                    String[] keys = entry.getKey().split("\\|");
+                    return new SiteMaterialUsageSummaryDto(
+                            keys[0], // siteName
+                            keys[1], // materialName
+                            keys[2], // usedFor (remark)
+                            entry.getValue() // totalUsedQty
+                    );
+                })
+                .collect(Collectors.toList());
+
+        return ResponseEntity.ok(summaryList);
+    }
 
 }

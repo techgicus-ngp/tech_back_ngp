@@ -38,7 +38,7 @@ public class EngineerController {
 //        return adminService.registeEngineerr(engineer);
 //    }
 @PostMapping(value = "/registerEngineer", consumes = {"multipart/form-data", "application/json"})
-@PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+@PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
 public ResponseEntity<EngineerResponse> registerEngineer(@RequestPart(value = "engineerDto",required = true) EngineerDto engineerDto,
                                                          @RequestPart(value = "aadharCardImg",required = false)MultipartFile aadharCardImg,
                                                          @RequestPart(value = "resume",required = false)MultipartFile resume) throws IOException {
@@ -46,27 +46,27 @@ public ResponseEntity<EngineerResponse> registerEngineer(@RequestPart(value = "e
     return ResponseEntity.ok(registered);
 }
     @GetMapping("/allEngineers")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<List<EngineerResponse>> getAllEngineers() {
         List<EngineerResponse> engineers = adminService.getAllEngineers();
         return ResponseEntity.ok(engineers);
     }
 
     @GetMapping("/engineer/working")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<List<EngineerResponse>> getAllWorkingEngineers() {
         return ResponseEntity.ok(adminService.getAllWorkingEngineers());
     }
 
     @GetMapping("/engineer/{engineerId}")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<EngineerResponse> getEngineerById(@PathVariable Long engineerId) {
         return ResponseEntity.ok(adminService.getEngineerById(engineerId));
     }
 
 
     @PutMapping("/engineer/update/{engineerId}")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<EngineerResponse> updateEngineer(
             @PathVariable Long engineerId,
             @RequestPart EngineerDto request,
@@ -77,7 +77,7 @@ public ResponseEntity<EngineerResponse> registerEngineer(@RequestPart(value = "e
     }
 
     @PatchMapping("/engineer/update/{engineerId}/status")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<EngineerResponse> updateEngineerStatus(
             @PathVariable Long engineerId,
             @RequestParam EmployeeStatus engineerStatus) {
@@ -85,7 +85,7 @@ public ResponseEntity<EngineerResponse> registerEngineer(@RequestPart(value = "e
     }
 
     @GetMapping("/engineer/filter")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<List<EngineerResponse>> getEngineersByStatus(
             @RequestParam EmployeeStatus engineerStatus) {
         return ResponseEntity.ok(adminService.getEngineersByStatus(engineerStatus));
@@ -93,7 +93,7 @@ public ResponseEntity<EngineerResponse> registerEngineer(@RequestPart(value = "e
 
 
     @DeleteMapping("/deleteEngineer/{id}")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<String> deleteEngineer(@PathVariable Long id) {
         Engineer engineer = engineerRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Engineer not found"));

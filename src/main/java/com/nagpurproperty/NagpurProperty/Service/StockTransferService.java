@@ -101,6 +101,88 @@ public class StockTransferService {
 //    }
 
 
+
+    public StockTransfer createdStockTransfer(StockTransferRequest request) {
+
+        // ✅ FROM SITE STOCK
+        SiteMaterialStock fromStock = siteMaterialStockRepository
+                .findBySiteNameAndMaterialName(request.getFromsite(), request.getMaterialName())
+                .orElseThrow(() -> new IllegalArgumentException("From site stock not found"));
+
+        int availableStock = Optional.ofNullable(fromStock.getRemainingQty()).orElse(0);
+
+        // 🚨 VALIDATION
+        if (request.getTransferQty() > availableStock) {
+            throw new IllegalArgumentException(
+                    "Transfer qty cannot be greater than available stock: " + availableStock);
+        }
+
+        // ✅ SAVE TRANSFER ENTRY
+        StockTransfer transfer = new StockTransfer();
+        transfer.setMaterialName(request.getMaterialName());
+        transfer.setFromsite(request.getFromsite());
+        transfer.setTosite(request.getTosite());
+        transfer.setTransferQty(request.getTransferQty());
+        transfer.setNote(request.getNote());
+        transfer.setTodayDate(LocalDate.now());
+
+        StockTransfer savedTransfer = stockTransferRepository.save(transfer);
+
+        // ============================
+        // 🔽 UPDATE FROM SITE
+        // ============================
+        int fromTransferQty = Optional.ofNullable(fromStock.getTransferQty()).orElse(0)
+                + request.getTransferQty();
+
+        fromStock.setTransferQty(fromTransferQty);
+
+        int fromTotal = Optional.ofNullable(fromStock.getTotalQty()).orElse(0);
+        int fromReceivedTransfer = Optional.ofNullable(fromStock.getTransferReceivedQty()).orElse(0);
+        int fromUsed = Optional.ofNullable(fromStock.getUsedQty()).orElse(0);
+
+        int newRemainingFrom = fromTotal + fromReceivedTransfer - fromTransferQty - fromUsed;
+
+        fromStock.setRemainingQty(newRemainingFrom);
+
+        siteMaterialStockRepository.save(fromStock);
+
+        // ============================
+        // 🔼 UPDATE TO SITE
+        // ============================
+        SiteMaterialStock toStock = siteMaterialStockRepository
+                .findBySiteNameAndMaterialName(request.getTosite(), request.getMaterialName())
+                .orElseGet(() -> {
+                    SiteMaterialStock s = new SiteMaterialStock();
+                    s.setSiteName(request.getTosite());
+                    s.setMaterialName(request.getMaterialName());
+                    s.setTotalQty(0);
+                    s.setTransferQty(0);
+                    s.setTransferReceivedQty(0);
+                    s.setUsedQty(0);
+                    s.setRemainingQty(0);
+                    return s;
+                });
+
+        int toTransferReceived = Optional.ofNullable(toStock.getTransferReceivedQty()).orElse(0)
+                + request.getTransferQty();
+
+        toStock.setTransferReceivedQty(toTransferReceived);
+
+        int toTotal = Optional.ofNullable(toStock.getTotalQty()).orElse(0);
+        int toTransferSent = Optional.ofNullable(toStock.getTransferQty()).orElse(0);
+        int toUsed = Optional.ofNullable(toStock.getUsedQty()).orElse(0);
+
+        int newRemainingTo = toTotal + toTransferReceived - toTransferSent - toUsed;
+
+        toStock.setRemainingQty(newRemainingTo);
+
+        siteMaterialStockRepository.save(toStock);
+
+        return savedTransfer;
+    }
+
+
+
     public List<SiteMaterialStock> getAllStocks() {
         return  siteMaterialStockRepository.findAll();
     }

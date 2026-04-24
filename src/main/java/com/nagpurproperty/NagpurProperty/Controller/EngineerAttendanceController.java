@@ -31,7 +31,7 @@ public class EngineerAttendanceController {
      * Returns attendance list for a date (existing or fresh engineer list).
      */
     @GetMapping("/attendance")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<List<EngineerAttendanceResponse>> getEngineerAttendance(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         return ResponseEntity.ok(attendanceService.getEngineerAttendance(date));
@@ -42,7 +42,7 @@ public class EngineerAttendanceController {
      * Marks or updates attendance for the given date.
      */
     @PostMapping("/attendance/mark")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<List<EngineerAttendanceResponse>> markAttendance(
             @RequestBody MarkedEngineerAttendanceRequest request) {
         return ResponseEntity.ok(attendanceService.markAttendance(request));
@@ -53,7 +53,7 @@ public class EngineerAttendanceController {
      * Generates monthly attendance summary for all engineers.
      */
     @GetMapping("/attendance/monthly-report")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<List<EngineerMonthlyAttendanceReportResponse>> getMonthlyReport(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate monthStartDate) {
         return ResponseEntity.ok(attendanceService.getMonthlyReport(monthStartDate));
