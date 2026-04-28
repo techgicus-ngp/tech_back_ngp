@@ -518,7 +518,7 @@ public class DailyMaterialService {
         return savedMaterial;
     }
 
-    public VendorMaterialResponseDTO getVendorWithMaterials(Long vendorId) {
+    public VendorMaterialResponseDTO getVendorWithMaterials(Long vendorId,String siteName) {
 
         Vendor vendor = vendorRepository.findById(vendorId)
                 .orElseThrow(() -> new EntityNotFoundException("Vendor not found"));
@@ -530,38 +530,13 @@ public class DailyMaterialService {
         response.setPaidAmount(vendor.getPaidAmount());
         response.setBalanceAmount(vendor.getBalanceAmount());
 
-        response.setDailyMaterials(
-                vendor.getDailyMaterials().stream().map(dm -> {
+        List<DailyMaterialResponseDTO> dailyMaterials = vendor.getDailyMaterials().stream()
+                .filter(dm-> siteName== null || siteName.equals(dm.getSiteName()))
+                .map(this::mapToDailyMaterialResponseDTO)
+                .toList();
 
-                    DailyMaterialResponseDTO dmDto = new DailyMaterialResponseDTO();
-                    dmDto.setDailyMaterialId(dm.getDailyMaterialId());
-                    dmDto.setSiteName(dm.getSiteName());
-                    dmDto.setEngineerName(dm.getEngineerName());
-                    dmDto.setSupplierName(dm.getSupplierName());
-                    dmDto.setVehicleNo(dm.getVehicleNo());
-                    dmDto.setDate(dm.getDate());
-                    dmDto.setTime(dm.getTime());
-                    dmDto.setVehicalImg(dm.getVehicalImg());
-                    dmDto.setRemark(dm.getRemark());
-                    dmDto.setDmNo(dm.getDmNo());
+        response.setDailyMaterials(dailyMaterials);
 
-                    dmDto.setMaterialItems(
-                            dm.getMaterialItems().stream().map(item -> {
-                                DailyMaterialItemDTO itemDto = new DailyMaterialItemDTO();
-                                itemDto.setItemId(item.getDailyMaterialItemId());
-                                itemDto.setDailyMaterialName(item.getDailyMaterialName());
-                                itemDto.setUnit(item.getUnit());
-                                itemDto.setSize(item.getSize());
-                                itemDto.setMaterialQty(item.getMaterialQty());
-                                itemDto.setPrice(item.getPrice());
-                                itemDto.setTotal(item.getMaterialQty()*item.getPrice());
-                                return itemDto;
-                            }).toList()
-                    );
-
-                    return dmDto;
-                }).toList()
-        );
 
         return response;
     }
@@ -753,5 +728,37 @@ public class DailyMaterialService {
         historyRepository.save(history);
 
         return "Stock usage recorded successfully.";
+    }
+
+    private DailyMaterialResponseDTO mapToDailyMaterialResponseDTO(DailyMaterial dm) {
+        DailyMaterialResponseDTO dmDto = new DailyMaterialResponseDTO();
+        dmDto.setDailyMaterialId(dm.getDailyMaterialId());
+        dmDto.setSiteName(dm.getSiteName());
+        dmDto.setEngineerName(dm.getEngineerName());
+        dmDto.setSupplierName(dm.getSupplierName());
+        dmDto.setVehicleNo(dm.getVehicleNo());
+        dmDto.setDate(dm.getDate());
+        dmDto.setTime(dm.getTime());
+        dmDto.setVehicalImg(dm.getVehicalImg());
+        dmDto.setRemark(dm.getRemark());
+        dmDto.setDmNo(dm.getDmNo());
+        dmDto.setMaterialItems(
+                dm.getMaterialItems().stream()
+                        .map(this::mapToMaterialItemDTO)
+                        .toList()
+        );
+        return dmDto;
+    }
+
+    private DailyMaterialItemDTO mapToMaterialItemDTO(DailyMaterialitem item) {
+        DailyMaterialItemDTO itemDto = new DailyMaterialItemDTO();
+        itemDto.setItemId(item.getDailyMaterialItemId());
+        itemDto.setDailyMaterialName(item.getDailyMaterialName());
+        itemDto.setUnit(item.getUnit());
+        itemDto.setSize(item.getSize());
+        itemDto.setMaterialQty(item.getMaterialQty());
+        itemDto.setPrice(item.getPrice());
+        itemDto.setTotal(item.getMaterialQty() * item.getPrice());
+        return itemDto;
     }
 }

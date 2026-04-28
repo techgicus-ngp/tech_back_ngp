@@ -222,10 +222,11 @@ public class DailyMaterialController {
     @GetMapping("/{vendorId}/materials")
     @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<VendorMaterialResponseDTO> getVendorMaterials(
-            @PathVariable Long vendorId) {
+            @PathVariable Long vendorId,
+            @RequestParam(required = false) String siteName) {
 
         return ResponseEntity.ok(
-                dailyMaterialService.getVendorWithMaterials(vendorId)
+                dailyMaterialService.getVendorWithMaterials(vendorId,siteName)
         );
     }
 
@@ -278,14 +279,14 @@ public class DailyMaterialController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/site-name/{siteName}")
+    @GetMapping("/site-name/{siteName}/payments")
     @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<List<VendorPaymentResponsed>> getPaymentsBySiteName(
             @PathVariable String siteName) {
         return ResponseEntity.ok(materialAccountService.getPaymentsBySite(siteName));
     }
 
-    @GetMapping("/vendor/{vendorId}/site-name/{siteName}")
+    @GetMapping("/vendor/{vendorId}/site-name/{siteName}/payments")
     @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
     public ResponseEntity<List<VendorPaymentResponsed>> getPaymentsByVendorIdAndSiteName(
             @PathVariable Long  vendorId,
