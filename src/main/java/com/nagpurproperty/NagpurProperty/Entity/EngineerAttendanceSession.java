@@ -20,7 +20,8 @@ import java.time.LocalDateTime;
         name = "engineer_attendance_session",
         indexes = {
                 @Index(name = "idx_engineer_attendance_date", columnList = "attendanceDate")
-        }
+        },
+        uniqueConstraints = @UniqueConstraint(columnNames = "attendanceDate")
 )
 public class EngineerAttendanceSession {
 

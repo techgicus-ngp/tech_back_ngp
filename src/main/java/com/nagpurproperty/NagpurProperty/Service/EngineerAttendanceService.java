@@ -10,9 +10,11 @@ import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.response.EngineerMonthl
 import com.nagpurproperty.NagpurProperty.Entity.*;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.AttendanceStatus;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
+import com.nagpurproperty.NagpurProperty.Exception.AttendanceAlreadyMarkedException;
 import com.nagpurproperty.NagpurProperty.Exception.HolidayException;
 import com.nagpurproperty.NagpurProperty.Repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.DayOfWeek;
@@ -93,62 +95,70 @@ public class EngineerAttendanceService {
      */
     public List<EngineerAttendanceResponse> markAttendance(MarkedEngineerAttendanceRequest request) {
 
-        Optional<EngineerAttendanceSession> existingSession =
-                sessionRepository.findByAttendanceDate(request.getAttendanceDate());
+        try {
+            Optional<EngineerAttendanceSession> existingSession =
+                    sessionRepository.findByAttendanceDate(request.getAttendanceDate());
 
-        Map<Long, AttendanceStatus> statusMap = request.getAttendanceDetails()
-                .stream()
-                .collect(Collectors.toMap(
-                        MarkedEngineerAttendanceDetail::getEngineerId,
-                        MarkedEngineerAttendanceDetail::getAttendanceStatus
-                ));
+            Map<Long, AttendanceStatus> statusMap = request.getAttendanceDetails()
+                    .stream()
+                    .collect(Collectors.toMap(
+                            MarkedEngineerAttendanceDetail::getEngineerId,
+                            MarkedEngineerAttendanceDetail::getAttendanceStatus
+                    ));
 
-        if (existingSession.isEmpty()) {
-            // Create new session
-            EngineerAttendanceSession newSession = new EngineerAttendanceSession();
-            newSession.setAttendanceDate(request.getAttendanceDate());
-            newSession.setCreatedAt(LocalDateTime.now());
-            newSession.setUpdatedAt(LocalDateTime.now());
-            EngineerAttendanceSession savedSession = sessionRepository.save(newSession);
+            if (existingSession.isEmpty()) {
+                // Create new session
+                EngineerAttendanceSession newSession = new EngineerAttendanceSession();
+                newSession.setAttendanceDate(request.getAttendanceDate());
+                newSession.setCreatedAt(LocalDateTime.now());
+                newSession.setUpdatedAt(LocalDateTime.now());
+                EngineerAttendanceSession savedSession = sessionRepository.save(newSession);
 
-            List<Engineer> eligibleEngineers = engineerRepository
-                    .findAllByEngineerStatusAndDateOfJoiningLessThanEqual(
-                            EmployeeStatus.WORKING, request.getAttendanceDate());
+                List<Engineer> eligibleEngineers = engineerRepository
+                        .findAllByEngineerStatusAndDateOfJoiningLessThanEqual(
+                                EmployeeStatus.WORKING, request.getAttendanceDate());
 
-            List<EngineerAttendance> attendances = eligibleEngineers.stream().map(eng -> {
-                EngineerAttendance ea = new EngineerAttendance();
-                ea.setEngineer(eng);
-                ea.setAttendanceStatus(statusMap.getOrDefault(eng.getId(), AttendanceStatus.ABSENT));
-                ea.setEngineerAttendanceSession(savedSession);
-                return ea;
-            }).collect(Collectors.toList());
+                List<EngineerAttendance> attendances = eligibleEngineers.stream().map(eng -> {
+                    EngineerAttendance ea = new EngineerAttendance();
+                    ea.setEngineer(eng);
+                    ea.setAttendanceStatus(statusMap.getOrDefault(eng.getId(), AttendanceStatus.ABSENT));
+                    ea.setEngineerAttendanceSession(savedSession);
+                    return ea;
+                }).collect(Collectors.toList());
 
-            return attendanceRepository.saveAll(attendances)
+                return attendanceRepository.saveAll(attendances)
+                        .stream()
+                        .map(this::toResponse)
+                        .toList();
+            }
+
+            // ── EXISTING SESSION ──────────────────────────────────────────
+            // Sync newly registered engineers first before applying updates
+            syncNewlyRegisteredEngineersIntoSession(
+                    existingSession.get(), request.getAttendanceDate());
+
+            // Update existing session
+            List<EngineerAttendance> existing =
+                    attendanceRepository.findAllByEngineerAttendanceSession(existingSession.get());
+
+            for (EngineerAttendance ea : existing) {
+                AttendanceStatus newStatus = statusMap.get(ea.getEngineer().getId());
+                if (newStatus != null) {
+                    ea.setAttendanceStatus(newStatus);
+                }
+            }
+
+            return attendanceRepository.saveAll(existing)
                     .stream()
                     .map(this::toResponse)
                     .toList();
         }
-
-        // ── EXISTING SESSION ──────────────────────────────────────────
-        // Sync newly registered engineers first before applying updates
-        syncNewlyRegisteredEngineersIntoSession(
-                existingSession.get(), request.getAttendanceDate());
-
-        // Update existing session
-        List<EngineerAttendance> existing =
-                attendanceRepository.findAllByEngineerAttendanceSession(existingSession.get());
-
-        for (EngineerAttendance ea : existing) {
-            AttendanceStatus newStatus = statusMap.get(ea.getEngineer().getId());
-            if (newStatus != null) {
-                ea.setAttendanceStatus(newStatus);
-            }
+        catch (DataIntegrityViolationException exception){
+            throw new AttendanceAlreadyMarkedException(
+                    "Attendance for " + request.getAttendanceDate() +
+                            " is already being marked by someone else. Please refresh and try again."
+            );
         }
-
-        return attendanceRepository.saveAll(existing)
-                .stream()
-                .map(this::toResponse)
-                .toList();
     }
 
     /**

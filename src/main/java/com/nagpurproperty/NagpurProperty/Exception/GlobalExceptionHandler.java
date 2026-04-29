@@ -35,6 +35,11 @@ public class  GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.INTERNAL_SERVER_ERROR);
     }
 
+    @ExceptionHandler(AttendanceAlreadyMarkedException.class)
+    public ResponseEntity<Map<String,Object>> handleAttendanceAlreadyMarkedException(AttendanceAlreadyMarkedException ex) {
+    return buildResponse(HttpStatus.CONFLICT,ex.getMessage());
+    }
+
     @ExceptionHandler(UnauthorizedException.class)
     public ResponseEntity<Map<String,Object>> handleUnauthorizedException(UnauthorizedException unauthorizedException){
         return buildResponse(HttpStatus.UNAUTHORIZED,unauthorizedException.getMessage());
