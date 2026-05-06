@@ -4,6 +4,7 @@ package com.nagpurproperty.NagpurProperty.Controller;
 import com.nagpurproperty.NagpurProperty.DTO.MachineDto.VehicleInsuranceResponse;
 import com.nagpurproperty.NagpurProperty.Entity.VehicleInsurance;
 import com.nagpurproperty.NagpurProperty.Service.FileService;
+import com.nagpurproperty.NagpurProperty.Service.FirebaseStorageService;
 import com.nagpurproperty.NagpurProperty.Service.VehicleInsuranceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -21,8 +22,13 @@ public class VehicleInsuranceController {
 
     @Autowired
     private VehicleInsuranceService vehicleInsuranceService;
-    @Autowired
-    private FileService fileService;
+
+//    @Autowired
+//    private FirebaseStorageService firebaseStorageService;
+
+      
+//      @Autowired
+//      private FileService fileService;
 
 
 //    @PostMapping("/create")

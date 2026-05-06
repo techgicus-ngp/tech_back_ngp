@@ -22,8 +22,11 @@ public class VehicleInsuranceService {
 
     @Autowired
     private AddMachineRepository machineRepository;
+//    @Autowired
+//    private FileService fileService;
+
     @Autowired
-    private FileService fileService;
+    private FirebaseStorageService firebaseStorageService;
 
 
     public VehicleInsurance create(
@@ -56,15 +59,15 @@ public class VehicleInsuranceService {
         insurance.setIDBvalue(IDBvalue);
 
         if (insuranceImage != null && !insuranceImage.isEmpty()) {
-            insurance.setImages(fileService.uploadFile(insuranceImage));
+            insurance.setImages(firebaseStorageService.uploadFile(insuranceImage));
         }
 
         if (rcImage != null && !rcImage.isEmpty()) {
-            insurance.setRcimage(fileService.uploadFile(rcImage));
+            insurance.setRcimage(firebaseStorageService.uploadFile(rcImage));
         }
 
         if (driverLicenseImage != null && !driverLicenseImage.isEmpty()) {
-            insurance.setDriverlicenceimage(fileService.uploadFile(driverLicenseImage));
+            insurance.setDriverlicenceimage(firebaseStorageService.uploadFile(driverLicenseImage));
         }
 
         return vehicleInsuranceRepository.save(insurance);
@@ -163,13 +166,13 @@ public class VehicleInsuranceService {
         insurance.setForwhom(forwhom);
 
         if (image != null && !image.isEmpty()) {
-            insurance.setImages(fileService.uploadFile(image));
+            insurance.setImages(firebaseStorageService.uploadFile(image));
         }
         if (rcimage != null && !rcimage.isEmpty()) {
-            insurance.setRcimage(fileService.uploadFile(rcimage));
+            insurance.setRcimage(firebaseStorageService.uploadFile(rcimage));
         }
         if (driverlicenceimage != null && !driverlicenceimage.isEmpty()) {
-            insurance.setDriverlicenceimage(fileService.uploadFile(driverlicenceimage));
+            insurance.setDriverlicenceimage(firebaseStorageService.uploadFile(driverlicenceimage));
         }
 
         VehicleInsurance saved = vehicleInsuranceRepository.save(insurance);

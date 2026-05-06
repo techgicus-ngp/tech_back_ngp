@@ -26,15 +26,15 @@ package com.nagpurproperty.NagpurProperty.Service;
 //      private TransactionRepository transactionRepository;
 //      private CompanyRepository companyRepository;
 //      private PartyRepository partyRepository;
-//      private FileService fileService;
+//      private firebaseStorageService firebaseStorageService;
 //      private TransactionMapper transactionMapper;
 //
 //    public TransactionService(TransactionRepository transactionRepository, CompanyRepository companyRepository, PartyRepository partyRepository,
-//                              FileService fileService,TransactionMapper transactionMapper) {
+//                              firebaseStorageService firebaseStorageService,TransactionMapper transactionMapper) {
 //        this.transactionRepository = transactionRepository;
 //        this.companyRepository = companyRepository;
 //        this.partyRepository = partyRepository;
-//        this.fileService = fileService;
+//        this.firebaseStorageService = firebaseStorageService;
 //        this.transactionMapper = transactionMapper;
 //    }
 //
@@ -52,7 +52,7 @@ package com.nagpurproperty.NagpurProperty.Service;
 //
 //        try{
 //           if ( document != null && !document.isEmpty()){
-//               documentUrl = fileService.uploadFile(document);
+//               documentUrl = firebaseStorageService.uploadFile(document);
 //           }
 //
 //            Transaction transaction = new Transaction();
@@ -157,18 +157,20 @@ public class TransactionService {
 
     private TransactionRepository transactionRepository;
     private PartyRepository partyRepository;
-    private FileService fileService;
+    //private firebaseStorageService firebaseStorageService;
     private TransactionMapper transactionMapper;
     private BankDetailsRepository bankDetailsRepository;
+    private FirebaseStorageService firebaseStorageService;
+    //private FileService fileService;
 
     private final static Logger logger = LoggerFactory.getLogger(TransactionService.class);
 
 
     @Autowired
-    public TransactionService(TransactionRepository transactionRepository, PartyRepository partyRepository, FileService fileService, TransactionMapper transactionMapper, BankDetailsRepository bankDetailsRepository) {
+    public TransactionService(TransactionRepository transactionRepository, PartyRepository partyRepository,FirebaseStorageService firebaseStorageService, TransactionMapper transactionMapper, BankDetailsRepository bankDetailsRepository) {
         this.transactionRepository = transactionRepository;
         this.partyRepository = partyRepository;
-        this.fileService = fileService;
+        this.firebaseStorageService = firebaseStorageService;
         this.transactionMapper = transactionMapper;
         this.bankDetailsRepository = bankDetailsRepository;
     }
@@ -198,7 +200,7 @@ public class TransactionService {
         String documentUrl = null;
         if (document != null &&  !document.isEmpty()) {
             try {
-                documentUrl = fileService.uploadFile(document);
+                documentUrl = firebaseStorageService.uploadFile(document);
 
             } catch (IOException e) {
                 logger.info("The error is : ");
@@ -446,7 +448,7 @@ public class TransactionService {
         String documentUrl = null;
         if (document != null &&  !document.isEmpty()) {
             try {
-                documentUrl = fileService.uploadFile(document);
+                documentUrl = firebaseStorageService.uploadFile(document);
 
             } catch (IOException e) {
                 logger.info("The error is : "+e.getMessage());
@@ -509,7 +511,7 @@ public class TransactionService {
 //
 //        try{
 //            if ( document != null && !document.isEmpty()){
-//                documentUrl = fileService.uploadFile(document);
+//                documentUrl = firebaseStorageService.uploadFile(document);
 //            }
 //
 //            Transaction transaction = new Transaction();

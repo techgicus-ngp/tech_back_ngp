@@ -19,8 +19,11 @@ import java.util.List;
 @Service
 public class MaintenanceService {
 
+//    @Autowired
+//    private FileService fileService;
+
     @Autowired
-    private FileService fileService;
+    private FirebaseStorageService firebaseStorageService;
 
     private final MaintenanceRepository maintenanceRepository;
     private final AddMachineRepository machineRepository;
@@ -56,7 +59,7 @@ public class MaintenanceService {
         maintenance.setStatus(status != null ? status : "PENDING");
 
         if (billimage != null && !billimage.isEmpty()) {
-            maintenance.setBillimage(fileService.uploadFile(billimage));
+            maintenance.setBillimage(firebaseStorageService.uploadFile(billimage));
         }
 
         return maintenanceRepository.save(maintenance);
@@ -78,7 +81,8 @@ public class MaintenanceService {
                     r.setTriggerValue(m.getTriggerValue());
                     r.setServiceDate(m.getServiceDate());
                     r.setStatus(m.getStatus());
-                    r.setBillimage(m.getBillimage());
+                   // r.setBillimage(m.getBillimage());
+                    r.setBillimage(firebaseStorageService.attachSignedUrls(m.getBillimage()));
                     r.setSiteEngineerName(m.getSiteEngineerName());
                     r.setDriverName(m.getDriverName());
                     r.setServiceEngineerName(m.getServiceEngineerName());
@@ -110,7 +114,7 @@ public class MaintenanceService {
         maintenance.setPhoneNo(phoneNo);
 
         if (billimage != null && !billimage.isEmpty()) {
-            maintenance.setBillimage(fileService.uploadFile(billimage));
+            maintenance.setBillimage(firebaseStorageService.uploadFile(billimage));
         }
 
         return maintenanceRepository.save(maintenance);
@@ -149,7 +153,7 @@ public class MaintenanceService {
         maintenance.setPhoneNo(phoneNo);
 
         if (billimage != null && !billimage.isEmpty()) {
-            maintenance.setBillimage(fileService.uploadFile(billimage));
+            maintenance.setBillimage(firebaseStorageService.uploadFile(billimage));
         }
 
         return maintenanceRepository.save(maintenance);
@@ -168,7 +172,8 @@ public class MaintenanceService {
         response.setUsageType(maintenance.getUsageType());
         response.setServiceDate(maintenance.getServiceDate());
         response.setStatus(maintenance.getStatus());
-        response.setBillimage(maintenance.getBillimage());
+      //  response.setBillimage(maintenance.getBillimage());
+        response.setBillimage(firebaseStorageService.attachSignedUrls(maintenance.getBillimage()));
 
         return response;
     }

@@ -4,6 +4,7 @@ import com.nagpurproperty.NagpurProperty.DTO.MachineDto.AverageHistoryDTO;
 import com.nagpurproperty.NagpurProperty.DTO.MachineDto.FuelLogResponseDto;
 import com.nagpurproperty.NagpurProperty.Entity.FuelLog;
 import com.nagpurproperty.NagpurProperty.Service.FileService;
+import com.nagpurproperty.NagpurProperty.Service.FirebaseStorageService;
 import com.nagpurproperty.NagpurProperty.Service.FuelLogService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -17,13 +18,21 @@ import java.util.List;
 @RestController
 @RequestMapping("/api")
 public class FuelLogController {
+    
     private final FuelLogService fuelLogService;
-    @Autowired
-    private FileService fileService;
 
-    public FuelLogController(FuelLogService fuelLogService) {
+
+    private FirebaseStorageService firebaseStorageService;
+    
+
+   // private FileService fileService;
+
+    @Autowired 
+    public FuelLogController(FuelLogService fuelLogService, FirebaseStorageService firebaseStorageService) {
         this.fuelLogService = fuelLogService;
+        this.firebaseStorageService = firebaseStorageService;
     }
+
 
     // 🚗 Add Fuel Log (POST)
 //        @PostMapping("/add")
@@ -40,11 +49,11 @@ public class FuelLogController {
     ) throws IOException {
 
         if (odometerImage != null && !odometerImage.isEmpty()) {
-            String odometerUrl = fileService.uploadFile(odometerImage);
+            String odometerUrl = firebaseStorageService.uploadFile(odometerImage);
             fuelLog.setOdometerReadingImage(odometerUrl);
         }
         if (petrolImage != null && !petrolImage.isEmpty()) {
-            String petrolUrl = fileService.uploadFile(petrolImage);
+            String petrolUrl = firebaseStorageService.uploadFile(petrolImage);
             fuelLog.setPetrolPumpImage(petrolUrl);
         }
 

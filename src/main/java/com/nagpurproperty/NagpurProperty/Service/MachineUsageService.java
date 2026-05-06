@@ -28,10 +28,12 @@ public class MachineUsageService {
     @Autowired
     private MachineDailyUsageRepository usageRepository;
 
-
-
     @Autowired
-    private FileService fileService;
+    private FirebaseStorageService firebaseStorageService;
+
+
+//    @Autowired
+//    private FileService fileService;
 
 //
 //    public DailyUsageResponse createFuelLog(DailyUsageRequest req) {
@@ -177,15 +179,15 @@ public class MachineUsageService {
 
         // 🔥 IMAGE UPLOAD (Same as DailyMaterial)
         if (currentReadingImg != null && !currentReadingImg.isEmpty()) {
-            log.setCurrentReadingImg(fileService.uploadFile(currentReadingImg));
+            log.setCurrentReadingImg(firebaseStorageService.uploadFile(currentReadingImg));
         }
 
         if (billImg != null && !billImg.isEmpty()) {
-            log.setBillImg(fileService.uploadFile(billImg));
+            log.setBillImg(firebaseStorageService.uploadFile(billImg));
         }
 
         if (dashBordImg != null && !dashBordImg.isEmpty()) {
-            log.setDashBordImg(fileService.uploadFile(dashBordImg));
+            log.setDashBordImg(firebaseStorageService.uploadFile(dashBordImg));
         }
 
         MachineDailyUsage saved = usageRepository.save(log);
@@ -209,9 +211,13 @@ public class MachineUsageService {
         res.setDifference(saved.getDifference());
         res.setStatus(saved.getStatus());
 
-        res.setCurrentReadingImg(saved.getCurrentReadingImg());
-        res.setBillImg(saved.getBillImg());
-        res.setDashBordImg(saved.getDashBordImg());
+       // res.setCurrentReadingImg(saved.getCurrentReadingImg());
+       // res.setBillImg(saved.getBillImg());
+        res.setCurrentReadingImg(firebaseStorageService.attachSignedUrls(saved.getCurrentReadingImg()));
+        res.setBillImg(firebaseStorageService.attachSignedUrls(saved.getBillImg()));
+        //res.setDashBordImg(saved.getDashBordImg());
+        res.setDashBordImg(firebaseStorageService.attachSignedUrls(saved.getDashBordImg()));
+
 
         return res;
     }
@@ -238,9 +244,15 @@ public class MachineUsageService {
         res.setDifference(log.getDifference());
         res.setStatus(log.getStatus());
 
-        res.setCurrentReadingImg(log.getCurrentReadingImg());
-        res.setBillImg(log.getBillImg());
-        res.setDashBordImg(log.getDashBordImg());
+       // res.setCurrentReadingImg(log.getCurrentReadingImg());
+        res.setCurrentReadingImg(firebaseStorageService.attachSignedUrls(log.getCurrentReadingImg()));
+
+        // res.setBillImg(log.getBillImg());
+        res.setBillImg(firebaseStorageService.attachSignedUrls(log.getBillImg()));
+
+       // res.setDashBordImg(log.getDashBordImg());
+        res.setDashBordImg(firebaseStorageService.attachSignedUrls(log.getDashBordImg()));
+
 
         return res;
     }
@@ -329,9 +341,13 @@ public class MachineUsageService {
         log.setDifference(difference);
         log.setStatus(status);
 
-        log.setCurrentReadingImg(req.getCurrentReadingImg());
-        log.setBillImg(req.getBillImg());
-        log.setDashBordImg(req.getDashBordImg());
+//        log.setCurrentReadingImg(req.getCurrentReadingImg());
+//        log.setBillImg(req.getBillImg());
+//        log.setDashBordImg(req.getDashBordImg());
+
+        log.setCurrentReadingImg(firebaseStorageService.attachSignedUrls(req.getCurrentReadingImg()));
+        log.setBillImg(firebaseStorageService.attachSignedUrls(req.getBillImg()));
+        log.setDashBordImg(firebaseStorageService.attachSignedUrls(req.getDashBordImg()));
 
         return map(usageRepository.save(log));
     }

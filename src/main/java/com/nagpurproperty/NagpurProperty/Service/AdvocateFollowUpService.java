@@ -2,10 +2,8 @@ package com.nagpurproperty.NagpurProperty.Service;
 
 
 import com.nagpurproperty.NagpurProperty.DTO.AdvocateAssignmentFollowUpDto.*;
-import com.nagpurproperty.NagpurProperty.Entity.AdvocateAssignment;
-import com.nagpurproperty.NagpurProperty.Entity.AdvocateFollowUp;
-import com.nagpurproperty.NagpurProperty.Entity.AdvocateFollowUpTransferHistory;
-import com.nagpurproperty.NagpurProperty.Entity.EmployeeRegister;
+import com.nagpurproperty.NagpurProperty.DTO.EngineerDto.response.EngineerResponse;
+import com.nagpurproperty.NagpurProperty.Entity.*;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.WorkStatus;
 import com.nagpurproperty.NagpurProperty.Exception.AssignmentAlreadyCompletedException;
@@ -38,18 +36,22 @@ public class AdvocateFollowUpService {
     private AdvocateFollowUpMapper advocateFollowUpMapper;
     private EmployeeRegisterRepository employeeRegisterRepository;
     private AdvocateFollowUpTransferHistoryRepository followUpTransferHistoryRepository;
-    private FileService fileService;
+    private FirebaseStorageService firebaseStorageService;
+   // private FileService fileService;
 
 
     @Autowired
-    public AdvocateFollowUpService(AdvocateAssignmentRepository advocateAssignmentRepository, AdvocateFollowUpRepository advocateFollowUpRepository, AdvocateFollowUpMapper advocateFollowUpMapper, EmployeeRegisterRepository employeeRegisterRepository, AdvocateFollowUpTransferHistoryRepository followUpTransferHistoryRepository, FileService fileService) {
+    public AdvocateFollowUpService(AdvocateAssignmentRepository advocateAssignmentRepository, AdvocateFollowUpRepository advocateFollowUpRepository, AdvocateFollowUpMapper advocateFollowUpMapper, EmployeeRegisterRepository employeeRegisterRepository, AdvocateFollowUpTransferHistoryRepository followUpTransferHistoryRepository, FirebaseStorageService firebaseStorageService) {
         this.advocateAssignmentRepository = advocateAssignmentRepository;
         this.advocateFollowUpRepository = advocateFollowUpRepository;
         this.advocateFollowUpMapper = advocateFollowUpMapper;
         this.employeeRegisterRepository = employeeRegisterRepository;
         this.followUpTransferHistoryRepository = followUpTransferHistoryRepository;
-        this.fileService = fileService;
+        this.firebaseStorageService = firebaseStorageService;
     }
+
+   
+   
 
     @Transactional
     public AdvocateFollowUpResponse addFollowUp(Long advocateAssignmentId, AdvocateFollowUpRequest advocateFollowUpRequest, Long currentUserId, MultipartFile img) throws IOException {
@@ -123,7 +125,7 @@ public class AdvocateFollowUpService {
         String uploadImg = null;
 
         if (img !=null && !img.isEmpty()){
-           uploadImg = fileService.uploadFile(img);
+           uploadImg = firebaseStorageService.uploadFile(img);
         }
 
         advocateFollowUp.setImg(uploadImg);
@@ -131,6 +133,7 @@ public class AdvocateFollowUpService {
         advocateFollowUpRepository.save(advocateFollowUp);
 
         AdvocateFollowUpResponse advocateFollowUpResponse = advocateFollowUpMapper.convertEntityToResponse(advocateFollowUp);
+        attachSignedUrls(advocateFollowUp,advocateFollowUpResponse);
 
         return advocateFollowUpResponse;
     }
@@ -154,7 +157,7 @@ public class AdvocateFollowUpService {
                 .orElseThrow(()-> new ResourceNotFoundException("Follow Up not found by id : "+followUpId));
 
         AdvocateFollowUpResponse advocateFollowUpResponse = advocateFollowUpMapper.convertEntityToResponse(advocateFollowUp);
-
+         attachSignedUrls(advocateFollowUp,advocateFollowUpResponse);
         return advocateFollowUpResponse;
     }
 
@@ -229,7 +232,7 @@ public class AdvocateFollowUpService {
         String uploadImg = null;
 
         if (img !=null && !img.isEmpty()){
-            uploadImg = fileService.uploadFile(img);
+            uploadImg = firebaseStorageService.uploadFile(img);
         }
 
         advocateFollowUp.setImg(uploadImg);
@@ -237,7 +240,7 @@ public class AdvocateFollowUpService {
         advocateFollowUpRepository.save(advocateFollowUp);
 
         AdvocateFollowUpResponse advocateFollowUpResponse = advocateFollowUpMapper.convertEntityToResponse(advocateFollowUp);
-
+        attachSignedUrls(advocateFollowUp,advocateFollowUpResponse);
         return advocateFollowUpResponse;
     }
 
@@ -254,7 +257,9 @@ public class AdvocateFollowUpService {
             advocateAssignmentRepository.save(advocateAssignment);
         }
 
+        firebaseStorageService.deleteFile(advocateFollowUp.getImg());
         advocateFollowUpRepository.delete(advocateFollowUp);
+
 
         return "Advocate followUp delete successfully.";
     }
@@ -382,6 +387,7 @@ public class AdvocateFollowUpService {
 
     private AdvocateFollowUpResponse convertFollowUpIntoResponse(AdvocateFollowUp advocateFollowUp){
         AdvocateFollowUpResponse response = advocateFollowUpMapper.convertEntityToResponse(advocateFollowUp);
+        attachSignedUrls(advocateFollowUp,response);
         return response;
     }
 
@@ -404,7 +410,9 @@ public class AdvocateFollowUpService {
         upcomingFollowUpResponse.setStatus(followUp.getStatus());
         upcomingFollowUpResponse.setPreviousFollowUpRemark(followUp.getRemark());
         upcomingFollowUpResponse.setPreviousFollowUpOutcome(followUp.getOutCome());
-        upcomingFollowUpResponse.setImg(followUp.getImg());
+       // upcomingFollowUpResponse.setImg(followUp.getImg());
+        String image = firebaseStorageService.generateSignedUrl(followUp.getImg());
+        upcomingFollowUpResponse.setImg(image);
 
         return upcomingFollowUpResponse;
     }
@@ -426,10 +434,19 @@ public class AdvocateFollowUpService {
         pastFollowUpResponse.setStatus(followUp.getStatus());
         pastFollowUpResponse.setRemark(followUp.getRemark());
         pastFollowUpResponse.setOutcome(followUp.getOutCome());
+      //  pastFollowUpResponse.setImg(followUp.getImg());
+        String image = firebaseStorageService.generateSignedUrl(followUp.getImg());
         pastFollowUpResponse.setImg(followUp.getImg());
 
         return pastFollowUpResponse;
     }
 
+    private void attachSignedUrls(AdvocateFollowUp followUp,AdvocateFollowUpResponse response) {
 
+        if (followUp.getImg() != null) {
+            response.setImg(
+                    firebaseStorageService.generateSignedUrl(followUp.getImg())
+            );
+        }
+    }
 }

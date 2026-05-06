@@ -45,10 +45,11 @@ public class AdvocateAssignmentService {
        private AdvocateAssignmnetMapper advocateAssignmnetMapper;
        private AdvocateFollowUpMapper advocateFollowUpMapper;
        private AssignmentHistoryRepository assignmentHistoryRepository;
-       private FileService fileService;
+       private FirebaseStorageService firebaseStorageService;
+    //  private FileService fileService;
 
     @Autowired
-    public AdvocateAssignmentService(AdvocateRepository advocateRepository, AdvocateMapper advocateMapper, EmployeeRegisterRepository employeeRegisterRepository, AdvocateAssignmentRepository advocateAssignmentRepository, AdvocateFollowUpRepository advocateFollowUpRepository, AdvocateAssignmnetMapper advocateAssignmnetMapper, AdvocateFollowUpMapper advocateFollowUpMapper, AssignmentHistoryRepository assignmentHistoryRepository, FileService fileService) {
+    public AdvocateAssignmentService(AdvocateRepository advocateRepository, AdvocateMapper advocateMapper, EmployeeRegisterRepository employeeRegisterRepository, AdvocateAssignmentRepository advocateAssignmentRepository, AdvocateFollowUpRepository advocateFollowUpRepository, AdvocateAssignmnetMapper advocateAssignmnetMapper, AdvocateFollowUpMapper advocateFollowUpMapper, AssignmentHistoryRepository assignmentHistoryRepository, FirebaseStorageService firebaseStorageService) {
         this.advocateRepository = advocateRepository;
         this.advocateMapper = advocateMapper;
         this.employeeRegisterRepository = employeeRegisterRepository;
@@ -57,7 +58,7 @@ public class AdvocateAssignmentService {
         this.advocateAssignmnetMapper = advocateAssignmnetMapper;
         this.advocateFollowUpMapper = advocateFollowUpMapper;
         this.assignmentHistoryRepository = assignmentHistoryRepository;
-        this.fileService = fileService;
+        this.firebaseStorageService = firebaseStorageService;
     }
 
     public AdvocateAssignmentResponse assignAdvocate(AdvocateAssignmentRequest request, MultipartFile img) throws IOException {
@@ -75,7 +76,7 @@ public class AdvocateAssignmentService {
         String uploadUrl =null;
 
         if (img !=null && !img.isEmpty()){
-             uploadUrl = fileService.uploadFile(img);
+             uploadUrl = firebaseStorageService.uploadFile(img);
         }
 
         advocateAssignment.setImg(uploadUrl);
@@ -87,6 +88,7 @@ public class AdvocateAssignmentService {
 
         AdvocateAssignmentResponse advocateAssignmentResponse = advocateAssignmnetMapper.convertEntityToResponse(advocateAssignment);
         advocateAssignmentResponse =  setEmpAndAdvocate(advocateAssignmentResponse,getAssignmentEmployee,getAssignmentAdvocate);
+        advocateAssignmentResponse.setImg(firebaseStorageService.attachSignedUrls(advocateAssignment.getImg()));
 
       return advocateAssignmentResponse;
     }
@@ -123,7 +125,7 @@ public class AdvocateAssignmentService {
 
       AdvocateAssignmentResponse advocateAssignmentResponse = advocateAssignmnetMapper.convertEntityToResponse(advocateAssignment);
       advocateAssignmentResponse = setEmpAndAdvocate(advocateAssignmentResponse,employee,advocate);
-
+      advocateAssignmentResponse.setImg(firebaseStorageService.attachSignedUrls(advocateAssignment.getImg()));
       return advocateAssignmentResponse;
     }
 
@@ -138,7 +140,7 @@ public class AdvocateAssignmentService {
         String uploadUrl =null;
 
         if (img !=null && !img.isEmpty()){
-             uploadUrl = fileService.uploadFile(img);
+             uploadUrl = firebaseStorageService.uploadFile(img);
         }
 
         advocateAssignment.setImg(uploadUrl);
@@ -150,7 +152,7 @@ public class AdvocateAssignmentService {
 
         AdvocateAssignmentResponse advocateAssignmentResponse = advocateAssignmnetMapper.convertEntityToResponse(advocateAssignment);
          advocateAssignmentResponse = setEmpAndAdvocate(advocateAssignmentResponse,employee,advocate);
-
+        advocateAssignmentResponse.setImg(advocateAssignment.getImg());
         return advocateAssignmentResponse;
     }
 
@@ -165,6 +167,7 @@ public class AdvocateAssignmentService {
              throw new FollowUpExistsException("Cannot delete assignment. Follow-ups exist for this assignment.");
          }
 
+         firebaseStorageService.deleteFile(advocateAssignment.getImg());
          advocateAssignmentRepository.delete(advocateAssignment);
 
          return "Advocate Assignment delete successfully.";
@@ -308,7 +311,7 @@ public class AdvocateAssignmentService {
 
         AdvocateAssignmentResponse advocateAssignmentResponse = advocateAssignmnetMapper.convertEntityToResponse(assignment);
         advocateAssignmentResponse = setEmpAndAdvocate(advocateAssignmentResponse,assignment.getEmployeeRegister(),assignment.getAdvocate());
-
+        advocateAssignmentResponse.setImg(assignment.getImg());
         return advocateAssignmentResponse;
     }
 
@@ -354,6 +357,7 @@ public class AdvocateAssignmentService {
     private AdvocateAssignmentResponse convertAdvocateAssignmentToResponse(AdvocateAssignment assignment) {
         AdvocateAssignmentResponse response = advocateAssignmnetMapper.convertEntityToResponse(assignment);
         response = setEmpAndAdvocate(response,assignment.getEmployeeRegister(),assignment.getAdvocate());
+        response.setImg(firebaseStorageService.attachSignedUrls(assignment.getImg()));
         return response;
     }
 

@@ -13,6 +13,7 @@ import java.net.URI;
 
 @Configuration
 public class S3ClientConfig {
+
     @Value("${do.spaces.access-key}")
     private String accessKey;
 

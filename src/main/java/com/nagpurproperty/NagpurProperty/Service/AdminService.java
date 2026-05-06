@@ -70,8 +70,14 @@ public class AdminService {
     @Autowired
     private EngineerMapper engineerMapper;
 
-    @Autowired
-    private FileService fileService;
+//    @Autowired
+//    private firebaseStorageService firebaseStorageService;
+
+      @Autowired
+      private FirebaseStorageService firebaseStorageService;
+      
+//      @Autowired
+//      private FileService fileService;
 
     private static final Logger logger = LoggerFactory.getLogger(AdminService.class);
 
@@ -404,12 +410,12 @@ public class AdminService {
         String aadharCardStr = null;
         String resumeStr = null;
 
-        if (aadharCard !=null && aadharCard.isEmpty()){
-            aadharCardStr = fileService.uploadFile(aadharCard);
+        if (aadharCard !=null && !aadharCard.isEmpty()){
+            aadharCardStr = firebaseStorageService.uploadFile(aadharCard);
         }
 
-        if (resume !=null && resume.isEmpty()){
-            resumeStr = fileService.uploadFile(resume);
+        if (resume !=null && !resume.isEmpty()){
+            resumeStr = firebaseStorageService.uploadFile(resume);
         }
 
 
@@ -438,27 +444,42 @@ public class AdminService {
 
         Engineer saved = engineerRepository.save(engineer);
 
-        return engineerMapper.toResponse(saved);
+        EngineerResponse response = engineerMapper.toResponse(saved);
+        attachSignedUrls(saved,response);
 
+        return  response;
     }
 
     public List<EngineerResponse> getAllEngineers() {
         return engineerRepository.findAll()
                 .stream()
-                .map(engineerMapper::toResponse)
+                .map(engineer -> {
+                    EngineerResponse response = engineerMapper.toResponse(engineer);
+                    attachSignedUrls(engineer,response);
+
+                    return  response;
+                })
                 .toList();
     }
 
     public List<EngineerResponse> getAllWorkingEngineers() {
         return engineerRepository.findAllByEngineerStatus(EmployeeStatus.WORKING)
                 .stream()
-                .map(engineerMapper::toResponse)
+                .map(engineer -> {
+                    EngineerResponse response = engineerMapper.toResponse(engineer);
+                    attachSignedUrls(engineer,response);
+
+                    return  response;
+                })
                 .toList();
     }
 
     public EngineerResponse getEngineerById(Long engineerId) {
         Engineer engineer = findEngineerOrThrow(engineerId);
-        return engineerMapper.toResponse(engineer);
+        EngineerResponse response = engineerMapper.toResponse(engineer);
+        attachSignedUrls(engineer,response);
+
+        return  response;
     }
 
     public EngineerResponse updateEngineer(Long engineerId, EngineerDto request, EmployeeStatus status,MultipartFile aadharCard,MultipartFile resume) throws IOException {
@@ -467,12 +488,12 @@ public class AdminService {
         String aadharCardStr = null;
         String resumeStr = null;
 
-        if (aadharCard !=null && aadharCard.isEmpty()){
-            aadharCardStr =fileService.uploadFile(aadharCard);
+        if (aadharCard !=null && !aadharCard.isEmpty()){
+            aadharCardStr =firebaseStorageService.uploadFile(aadharCard);
         }
 
-        if (resume !=null && resume.isEmpty()){
-            resumeStr =fileService.uploadFile(resume);
+        if (resume !=null && !resume.isEmpty()){
+            resumeStr =firebaseStorageService.uploadFile(resume);
         }
 
         engineer.setName(request.getName());
@@ -509,7 +530,12 @@ public class AdminService {
             );
         }
 
-        return engineerMapper.toResponse(engineerRepository.save(engineer));
+        EngineerResponse response = engineerMapper.toResponse(engineerRepository.save(engineer));
+        attachSignedUrls(engineer,response);
+
+        return  response;
+
+
     }
 
     public EngineerResponse updateEngineerStatus(Long engineerId, EmployeeStatus status) {
@@ -525,13 +551,21 @@ public class AdminService {
                 engineer.setLastWorkingDate(LocalDate.now());
             }
         }
-        return engineerMapper.toResponse(engineerRepository.save(engineer));
+        EngineerResponse response = engineerMapper.toResponse(engineerRepository.save(engineer));
+        attachSignedUrls(engineer,response);
+
+        return  response;
     }
 
     public List<EngineerResponse> getEngineersByStatus(EmployeeStatus status) {
         return engineerRepository.findAllByEngineerStatus(status)
                 .stream()
-                .map(engineerMapper::toResponse)
+                .map(engineer -> {
+                    EngineerResponse response = engineerMapper.toResponse(engineer);
+                    attachSignedUrls(engineer,response);
+
+                    return  response;
+                })
                 .toList();
     }
 
@@ -558,6 +592,21 @@ public class AdminService {
         return engineerRepository.findById(engineerId)
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Engineer not found with id: " + engineerId));
+    }
+
+    private void attachSignedUrls(Engineer engineer, EngineerResponse response) {
+
+        if (engineer.getAadharCardStr() != null) {
+            response.setAadharCardStr(
+                    firebaseStorageService.generateSignedUrl(engineer.getAadharCardStr())
+            );
+        }
+
+        if (engineer.getResumeStr() != null) {
+            response.setResumeStr(
+                    firebaseStorageService.generateSignedUrl(engineer.getResumeStr())
+            );
+        }
     }
 
 }

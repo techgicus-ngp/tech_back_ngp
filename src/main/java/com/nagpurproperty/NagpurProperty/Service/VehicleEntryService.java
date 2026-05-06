@@ -31,9 +31,14 @@ public class VehicleEntryService {
     @Autowired
     private AdminRepository adminRepository;
 
-    @Autowired
-    private FileService fileService;
+//    @Autowired
+//    private firebaseStorageService firebaseStorageService;
 
+    @Autowired
+    private FirebaseStorageService firebaseStorageService;
+
+//    @Autowired
+//    private FileService fileService;
 
     public VehicleEntry createVehicleEntry(VehicleEntryRequest request, String email, MultipartFile file) throws IOException, IOException {
         Optional<Engineer> engineerOpt = engineerRepository.findByEmail(email);
@@ -56,7 +61,7 @@ public class VehicleEntryService {
 
 
         if (file != null && !file.isEmpty()) {
-            String imageUrl = fileService.uploadFile(file);
+            String imageUrl = firebaseStorageService.uploadFile(file);
             entry.setImages(imageUrl);
         }
 
@@ -84,7 +89,7 @@ public class VehicleEntryService {
 
         // Optionally delete associated uploaded image
         if (entry.getImages() != null && !entry.getImages().isEmpty()) {
-            fileService.deleteFile(entry.getImages()); // Ensure this method exists in fileService
+            firebaseStorageService.deleteFile(entry.getImages()); // Ensure this method exists in firebaseStorageService
         }
 
         vehicleEntryRepository.delete(entry);

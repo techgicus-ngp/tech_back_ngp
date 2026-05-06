@@ -65,17 +65,18 @@ public class DailyMaterialService {
 
     @Autowired
     private SuperEnginnerRepository superEnginnerRepository;
-    private final DailyMaterialRepository dailyMaterialRepository;
-    private final FileService fileService;
-    private final TaskNotificationService taskNotificationService;
+    
+    @Autowired
+    private  DailyMaterialRepository dailyMaterialRepository;
 
-    public DailyMaterialService(DailyMaterialRepository dailyMaterialRepository, FileService fileService,TaskNotificationService taskNotificationService) {
-        this.dailyMaterialRepository = dailyMaterialRepository;
-        this.fileService = fileService;
-        this.taskNotificationService=taskNotificationService;
-    }
+    @Autowired
+    private  TaskNotificationService taskNotificationService;
+    
+    @Autowired
+    private FirebaseStorageService firebaseStorageService;
 
-
+//     @Autowired
+//     private FileService fileService;
 
 
 
@@ -120,7 +121,8 @@ public class DailyMaterialService {
             dto.setVehicleNo(dm.getVehicleNo());
             dto.setDate(dm.getDate());
             dto.setTime(dm.getTime());
-            dto.setVehicalImg(dm.getVehicalImg());
+           // dto.setVehicalImg(dm.getVehicalImg());
+            dto.setVehicalImg(firebaseStorageService.attachSignedUrls(dm.getVehicalImg()));
             dto.setRemark(dm.getRemark());
             dto.setDmNo(dm.getDmNo());
 
@@ -262,7 +264,7 @@ public class DailyMaterialService {
 //        }
 //
 //        if (vehicalImg != null && !vehicalImg.isEmpty()) {
-//            dm.setVehicalImg(fileService.uploadFile(vehicalImg));
+//            dm.setVehicalImg(firebaseStorageService.uploadFile(vehicalImg));
 //        }
 //
 //        return dailyMaterialRepository.save(dm);
@@ -314,7 +316,7 @@ public class DailyMaterialService {
 //        dm.setVendor(vendor);
 //
 //        if (vehicalImg != null && !vehicalImg.isEmpty()) {
-//            dm.setVehicalImg(fileService.uploadFile(vehicalImg));
+//            dm.setVehicalImg(firebaseStorageService.uploadFile(vehicalImg));
 //        }
 //
 //        // ---------------------- NULL-SAFE MATERIAL ITEMS ----------------------
@@ -414,7 +416,7 @@ public class DailyMaterialService {
         dm.setVendor(vendor);
 
         if (vehicalImg != null && !vehicalImg.isEmpty()) {
-            dm.setVehicalImg(fileService.uploadFile(vehicalImg));
+            dm.setVehicalImg(firebaseStorageService.uploadFile(vehicalImg));
         }
 
         // ---------------------- MATERIAL ITEMS ----------------------
@@ -679,7 +681,7 @@ public class DailyMaterialService {
         }
 
         if (vehicalImg != null && !vehicalImg.isEmpty()) {
-            dm.setVehicalImg(fileService.uploadFile(vehicalImg));
+            dm.setVehicalImg(firebaseStorageService.uploadFile(vehicalImg));
         }
 
         return dailyMaterialRepository.save(dm);
@@ -739,7 +741,8 @@ public class DailyMaterialService {
         dmDto.setVehicleNo(dm.getVehicleNo());
         dmDto.setDate(dm.getDate());
         dmDto.setTime(dm.getTime());
-        dmDto.setVehicalImg(dm.getVehicalImg());
+       // dmDto.setVehicalImg(dm.getVehicalImg());
+        dmDto.setVehicalImg(firebaseStorageService.attachSignedUrls(dm.getVehicalImg()));
         dmDto.setRemark(dm.getRemark());
         dmDto.setDmNo(dm.getDmNo());
         dmDto.setMaterialItems(
