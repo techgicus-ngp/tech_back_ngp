@@ -427,8 +427,16 @@ public class AdminService {
         Set<Role> roles = new HashSet<>();
         roles.add(role);
 
+        logger.info("role add");
+
         Engineer engineer = engineerMapper.toEntity(dto);
+
+        logger.info("Engineer  : "+engineer);
+
         engineer.setRole(roles);
+
+        logger.info("Engineer role set ");
+
         engineer.setSalaryPerDay(
                 dto.getSalaryPerMonth()
                         .divide(BigDecimal.valueOf(30), 2, RoundingMode.HALF_UP)
