@@ -22,6 +22,7 @@ public class Engineer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
+
     @Column(unique = true)
     private String email;
     private String password;
@@ -62,7 +63,7 @@ public class Engineer {
 
     @ManyToMany(fetch = FetchType.EAGER, cascade = CascadeType.ALL)
     @JoinTable(name = "USER_ROLE", joinColumns = {
-            @JoinColumn(name = "USER_ID", referencedColumnName = "email")
+            @JoinColumn(name = "USER_ID", referencedColumnName = "email",unique = true)
     },
             inverseJoinColumns = {
                     @JoinColumn(name = "ROLE_ID")
