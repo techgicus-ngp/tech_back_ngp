@@ -22,6 +22,7 @@ public class Engineer {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String name;
+    @Column(unique = true)
     private String email;
     private String password;
     private String phoneNumber;
@@ -69,6 +70,7 @@ public class Engineer {
 
     )
     private Set<Role> role;
+
 
     @Column(nullable = false, updatable = false)
     private LocalDateTime createdAt;
