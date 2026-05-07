@@ -444,6 +444,8 @@ public class AdminService {
 
         Engineer saved = engineerRepository.save(engineer);
 
+        logger.info("Engineer save : "+saved);
+
         EngineerResponse response = engineerMapper.toResponse(saved);
         attachSignedUrls(saved,response);
 
