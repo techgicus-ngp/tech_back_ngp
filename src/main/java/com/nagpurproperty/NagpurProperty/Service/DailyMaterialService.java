@@ -128,6 +128,7 @@ public class DailyMaterialService {
 
             List<DailyMaterialItemDTO> items = dm.getMaterialItems().stream().map(item -> {
                 DailyMaterialItemDTO itemDto = new DailyMaterialItemDTO();
+                itemDto.setItemId(item.getDailyMaterialItemId());
                 itemDto.setDailyMaterialName(item.getDailyMaterialName());
                 itemDto.setUnit(item.getUnit());
                 itemDto.setSize(item.getSize());

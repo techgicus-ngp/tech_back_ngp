@@ -241,6 +241,7 @@ import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Set;
 
 
@@ -309,6 +310,9 @@ public class EmployeeRegister {
     @ManyToOne
     @JoinColumn(name = "department_id")
     private Department department;
+
+    @OneToMany(mappedBy = "employeeRegister", cascade = CascadeType.ALL)
+    private List<EmployeeSiteVist> siteVisits;
 
     public EmployeeRegister(){}
 
@@ -529,5 +533,13 @@ public class EmployeeRegister {
 
     public void setEmployeeZone(EmployeeZone employeeZone) {
         this.employeeZone = employeeZone;
+    }
+
+    public List<EmployeeSiteVist> getSiteVisits() {
+        return siteVisits;
+    }
+
+    public void setSiteVisits(List<EmployeeSiteVist> siteVisits) {
+        this.siteVisits = siteVisits;
     }
 }

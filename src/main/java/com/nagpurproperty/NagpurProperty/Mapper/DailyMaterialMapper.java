@@ -12,8 +12,10 @@ import java.util.List;
 @Mapper(componentModel = "spring")
 public interface DailyMaterialMapper {
 
-    @Mapping(target = "materialItems", source = "materialItems")
-    DailyMaterialResponseDTO toDto(DailyMaterial entity);
+//    @Mapping(target = "materialItems", source = "materialItems")
+//    DailyMaterialResponseDTO toDto(DailyMaterial entity);
+@Mapping(target = "materialItems", source = "materialItems")
+DailyMaterialResponseDTO toDto(DailyMaterial entity);
 
     DailyMaterialItemDTO toItemDto(DailyMaterialitem item);
 
