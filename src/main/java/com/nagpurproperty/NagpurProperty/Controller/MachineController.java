@@ -135,57 +135,27 @@ public class MachineController {
     }
 
 
+    @PutMapping(value = "/fuleupdate/{id}", consumes = {"multipart/form-data"})
+    public ResponseEntity<DailyUsageResponse> updateFuel(
 
+            @PathVariable Long id,
 
-//    @PostMapping("/machine-usage/daily")
-//    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
-//    public ResponseEntity<DailyUsageResponse> addUsage(
-//            @RequestBody DailyUsageRequest request) {
-//        return ResponseEntity.ok(machineUsageService.addDailyUsage(request));
-//    }
-//    @GetMapping("/machine-usage")
-//    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
-//    public ResponseEntity<List<DailyUsageResponse>> getAllUsage() {
-//        return ResponseEntity.ok(machineUsageService.getAllUsage());
-//    }
-//    @GetMapping("/machine-usage/{id}")
-//    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
-//    public ResponseEntity<DailyUsageResponse> getUsageById(@PathVariable Long id) {
-//        return ResponseEntity.ok(machineUsageService.getUsageById(id));
-//    }
-//
-//
-//    @GetMapping("/machine-usage/by-machine/{machineId}")
-//    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
-//    public ResponseEntity<List<DailyUsageResponse>> getUsageByMachineId(
-//            @PathVariable Long machineId) {
-//
-//        return ResponseEntity.ok(machineUsageService.getUsageByMachineId(machineId));
-//    }
-//
-//    @PutMapping("/machine-usage/{id}")
-//    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
-//    public ResponseEntity<DailyUsageResponse> updateUsage(
-//            @PathVariable Long id,
-//            @RequestBody UpdateDailyUsageRequest request) {
-//        return ResponseEntity.ok(machineUsageService.updateUsage(id, request));
-//    }
-//
-//    @DeleteMapping("/machine-usage/{id}")
-//    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
-//    public ResponseEntity<String> deleteUsage(@PathVariable Long id) {
-//        machineUsageService.deleteUsage(id);
-//        return ResponseEntity.ok("Daily usage deleted successfully");
-//    }
-//    @PutMapping("/machine-usage/daily/{usageId}")
-//    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
-//    public ResponseEntity<DailyUsageResponse> updateUsage(
-//            @PathVariable Long usageId,
-//            @RequestBody DailyUsageRequest request) {
-//
-//        return ResponseEntity.ok(machineUsageService.updateDailyUsage(usageId, request));
-//    }
+            @RequestPart("data") DailyUsageRequest req,
 
+            @RequestPart(value = "currentReadingImg", required = false) MultipartFile currentReadingImg,
+            @RequestPart(value = "billImg", required = false) MultipartFile billImg,
+            @RequestPart(value = "dashBordImg", required = false) MultipartFile dashBordImg
 
+    ) throws IOException {
 
+        return ResponseEntity.ok(
+                machineUsageService.updateFuelLog(
+                        id,
+                        req,
+                        currentReadingImg,
+                        billImg,
+                        dashBordImg
+                )
+        );
+    }
 }

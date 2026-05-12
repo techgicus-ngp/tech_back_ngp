@@ -352,276 +352,122 @@ public class MachineUsageService {
         return map(usageRepository.save(log));
     }
 
+    @Transactional
+    public DailyUsageResponse updateFuelLog(
+            Long id,
+            DailyUsageRequest req,
+            MultipartFile currentReadingImg,
+            MultipartFile billImg,
+            MultipartFile dashBordImg
+    ) throws IOException {
+
+        MachineDailyUsage log = usageRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Fuel log not found"));
+
+        if (req.getTodayWorkingHr() < req.getPreWorkingHr()) {
+            throw new RuntimeException("Invalid working hours");
+        }
+
+        double totalFuel = req.getPreviousFuel() + req.getFuelAdded();
+        double useReading = req.getCurrentReading() - req.getPreviousReading();
+        double difference = req.getTodayWorkingHr() - req.getPreWorkingHr();
+
+        Optional<MachineDailyUsage> lastLogOpt =
+                usageRepository.findTopByVehicleIdOrderByDateDesc(req.getVehicleId());
+
+        String status = "NORMAL";
+
+        if (lastLogOpt.isPresent()) {
+
+            MachineDailyUsage lastLog = lastLogOpt.get();
+
+            if (!lastLog.getId().equals(id)) {
+
+                double lastDifference = lastLog.getDifference();
+                double lastUseReading = lastLog.getUseReading();
+
+                boolean sameDiff = Math.abs(lastDifference - difference) <= 1;
+                boolean sameReading = Math.abs(lastUseReading - useReading) <= 5;
+
+                if (!(sameDiff && sameReading)) {
+                    status = "DIFFERENT";
+                }
+            }
+        }
+
+        log.setVehicleId(req.getVehicleId());
+        log.setDate(req.getDate());
+
+        log.setPreviousFuel(req.getPreviousFuel());
+        log.setFuelAdded(req.getFuelAdded());
+        log.setTotalFuel(totalFuel);
+
+        log.setPreviousReading(req.getPreviousReading());
+        log.setCurrentReading(req.getCurrentReading());
+        log.setUseReading(useReading);
+
+        log.setPreWorkingHr(req.getPreWorkingHr());
+        log.setTodayWorkingHr(req.getTodayWorkingHr());
+
+        log.setDifference(difference);
+        log.setStatus(status);
+
+        // IMAGE UPDATE
+
+        if (currentReadingImg != null && !currentReadingImg.isEmpty()) {
+            log.setCurrentReadingImg(
+                    firebaseStorageService.uploadFile(currentReadingImg)
+            );
+        }
+
+        if (billImg != null && !billImg.isEmpty()) {
+            log.setBillImg(
+                    firebaseStorageService.uploadFile(billImg)
+            );
+        }
+
+        if (dashBordImg != null && !dashBordImg.isEmpty()) {
+            log.setDashBordImg(
+                    firebaseStorageService.uploadFile(dashBordImg)
+            );
+        }
+
+        MachineDailyUsage saved = usageRepository.save(log);
+
+        DailyUsageResponse res = new DailyUsageResponse();
+
+        res.setId(saved.getId());
+        res.setVehicleId(saved.getVehicleId());
+        res.setDate(saved.getDate());
+
+        res.setPreviousFuel(saved.getPreviousFuel());
+        res.setFuelAdded(saved.getFuelAdded());
+        res.setTotalfule(saved.getTotalFuel());
+
+        res.setPreviousReading(saved.getPreviousReading());
+        res.setCurrentReading(saved.getCurrentReading());
+        res.setUseReading(saved.getUseReading());
+
+        res.setTotalworkingHr(saved.getTodayWorkingHr());
+
+        res.setDifference(saved.getDifference());
+        res.setStatus(saved.getStatus());
+
+        res.setCurrentReadingImg(
+                firebaseStorageService.attachSignedUrls(saved.getCurrentReadingImg())
+        );
+
+        res.setBillImg(
+                firebaseStorageService.attachSignedUrls(saved.getBillImg())
+        );
+
+        res.setDashBordImg(
+                firebaseStorageService.attachSignedUrls(saved.getDashBordImg())
+        );
+
+        return res;
+    }
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-//    public DailyUsageResponse addDailyUsage(DailyUsageRequest request) {
-//
-//        AddMachine machine = machineRepository.findById(request.getMachineId())
-//                .orElseThrow(() -> new RuntimeException("Machine not found"));
-//
-//        double totalFuel = machine.getCurrentFuel() + request.getFuelAdded();
-//        double fuelUsed;
-//        String workDone;
-//
-//        if (machine.getUsageType() == MachineUsageType.PER_KM) {
-//            fuelUsed = request.getKmRun() / machine.getKmPerLiter();
-//            workDone = request.getKmRun() + " KM";
-//        } else {
-//            fuelUsed = request.getHoursWorked() * machine.getLiterPerHour();
-//            workDone = request.getHoursWorked() + " HR";
-//        }
-//
-//        if (fuelUsed > totalFuel) {
-//            throw new RuntimeException("Not enough fuel available");
-//        }
-//
-//        double remainingFuel = totalFuel - fuelUsed;
-//
-//        machine.setCurrentFuel(remainingFuel);
-//        machineRepository.save(machine);
-//
-//        MachineDailyUsage usage = new MachineDailyUsage();
-//        usage.setMachine(machine);
-//        usage.setDate(LocalDate.now());
-//        usage.setFuelAdded(request.getFuelAdded());
-//        usage.setKmRun(request.getKmRun());
-//        usage.setHoursWorked(request.getHoursWorked());
-//        usage.setFuelUsed(fuelUsed);
-//        usage.setRemainingFuel(remainingFuel);
-//        usageRepository.save(usage);
-//
-//        DailyUsageResponse response = new DailyUsageResponse();
-//        response.setId(usage.getId());
-//        response.setDate(usage.getDate());
-//        response.setFuelAdded(request.getFuelAdded());
-//        response.setWorkDone(workDone);
-//        response.setFuelUsed(fuelUsed);
-//        response.setRemainingFuel(remainingFuel);
-//
-//        return response;
-//    }
-//    public List<DailyUsageResponse> getAllUsage() {
-//
-//        return usageRepository.findAll().stream().map(usage -> {
-//
-//            DailyUsageResponse response = new DailyUsageResponse();
-//            response.setId(usage.getId());
-//            response.setDate(usage.getDate());
-//            response.setFuelAdded(usage.getFuelAdded());
-//            response.setFuelUsed(usage.getFuelUsed());
-//            response.setRemainingFuel(usage.getRemainingFuel());
-//
-//            response.setCurrentFuel(usage.getMachine().getCurrentFuel());
-//
-//            if (usage.getKmRun() != null) {
-//                response.setWorkDone(usage.getKmRun() + " KM");
-//            } else {
-//                response.setWorkDone(usage.getHoursWorked() + " HR");
-//            }
-//
-//            return response;
-//        }).toList();
-//    }
-//
-//    public DailyUsageResponse getUsageById(Long id) {
-//
-//        MachineDailyUsage usage = usageRepository.findById(id)
-//                .orElseThrow(() -> new RuntimeException("Usage not found"));
-//
-//        DailyUsageResponse response = new DailyUsageResponse();
-//        response.setId(usage.getId());
-//        response.setDate(usage.getDate());
-//        response.setFuelAdded(usage.getFuelAdded());
-//        response.setFuelUsed(usage.getFuelUsed());
-//        response.setRemainingFuel(usage.getRemainingFuel());
-//        response.setKmRun(usage.getKmRun());
-//        response.setHoursWorked(usage.getHoursWorked());
-////
-////        if (usage.getKmRun() != null) {
-////            response.setWorkDone(usage.getKmRun() + " KM");
-////        } else {
-////            response.setWorkDone(usage.getHoursWorked() + " HR");
-////        }
-//
-//        return response;
-//    }
-//
-//    public DailyUsageResponse updateUsage(Long id, UpdateDailyUsageRequest request) {
-//
-//        MachineDailyUsage usage = usageRepository.findById(id)
-//                .orElseThrow(() -> new RuntimeException("Usage not found"));
-//
-//        AddMachine machine = usage.getMachine();
-//
-//        double restoredFuel = machine.getCurrentFuel() + usage.getFuelUsed();
-//        double totalFuel = restoredFuel + request.getFuelAdded();
-//
-//        double fuelUsed;
-//        String workDone;
-//
-//        if (machine.getUsageType() == MachineUsageType.PER_KM) {
-//            fuelUsed = request.getKmRun() / machine.getKmPerLiter();
-//            usage.setKmRun(request.getKmRun());
-//            usage.setHoursWorked(null);
-//            workDone = request.getKmRun() + " KM";
-//        } else {
-//            fuelUsed = request.getHoursWorked() * machine.getLiterPerHour();
-//            usage.setHoursWorked(request.getHoursWorked());
-//            usage.setKmRun(null);
-//            workDone = request.getHoursWorked() + " HR";
-//        }
-//
-//        if (fuelUsed > totalFuel) {
-//            throw new RuntimeException("Not enough fuel available");
-//        }
-//
-//        double remainingFuel = totalFuel - fuelUsed;
-//
-//        machine.setCurrentFuel(remainingFuel);
-//        machineRepository.save(machine);
-//
-//        usage.setFuelAdded(request.getFuelAdded());
-//        usage.setFuelUsed(fuelUsed);
-//        usage.setRemainingFuel(remainingFuel);
-//        usageRepository.save(usage);
-//
-//        DailyUsageResponse response = new DailyUsageResponse();
-//        response.setId(usage.getId());
-//        response.setDate(usage.getDate());
-//        response.setFuelAdded(usage.getFuelAdded());
-//        response.setWorkDone(workDone);
-//        response.setFuelUsed(fuelUsed);
-//        response.setRemainingFuel(remainingFuel);
-//
-//        return response;
-//    }
-//
-//    public void deleteUsage(Long id) {
-//
-//        MachineDailyUsage usage = usageRepository.findById(id)
-//                .orElseThrow(() -> new RuntimeException("Usage not found"));
-//
-//        AddMachine machine = usage.getMachine();
-//        machine.setCurrentFuel(machine.getCurrentFuel() + usage.getFuelUsed());
-//        machineRepository.save(machine);
-//
-//        usageRepository.delete(usage);
-//    }
-//
-//    public DailyUsageResponse updateDailyUsage(Long usageId, DailyUsageRequest request) {
-//
-//        MachineDailyUsage usage = usageRepository.findById(usageId)
-//                .orElseThrow(() -> new RuntimeException("Usage not found"));
-//
-//        AddMachine machine = usage.getMachine();
-//
-//        double previousFuelAdded = usage.getFuelAdded() != null ? usage.getFuelAdded() : 0.0;
-//        double previousFuelUsed = usage.getFuelUsed() != null ? usage.getFuelUsed() : 0.0;
-//
-//        double restoredFuel = machine.getCurrentFuel() + previousFuelUsed - previousFuelAdded;
-//
-//        double totalFuel = restoredFuel + request.getFuelAdded();
-//        double fuelUsed;
-//        String workDone;
-//
-//        if (machine.getUsageType() == MachineUsageType.PER_KM) {
-//            fuelUsed = request.getKmRun() / machine.getKmPerLiter();
-//            workDone = request.getKmRun() + " KM";
-//        } else {
-//            fuelUsed = request.getHoursWorked() * machine.getLiterPerHour();
-//            workDone = request.getHoursWorked() + " HR";
-//        }
-//
-//        if (fuelUsed > totalFuel) {
-//            throw new RuntimeException("Not enough fuel available");
-//        }
-//
-//        double remainingFuel = totalFuel - fuelUsed;
-//
-//        machine.setCurrentFuel(remainingFuel);
-//        machineRepository.save(machine);
-//
-//        usage.setFuelAdded(request.getFuelAdded());
-//        usage.setKmRun(request.getKmRun());
-//        usage.setHoursWorked(request.getHoursWorked());
-//        usage.setFuelUsed(fuelUsed);
-//        usage.setRemainingFuel(remainingFuel);
-//        usageRepository.save(usage);
-//
-//        DailyUsageResponse response = new DailyUsageResponse();
-//        response.setId(usage.getId());
-//        response.setDate(usage.getDate());
-//        response.setFuelAdded(request.getFuelAdded());
-//        response.setWorkDone(workDone);
-//        response.setFuelUsed(fuelUsed);
-//        response.setRemainingFuel(remainingFuel);
-//
-//        return response;
-//    }
-//
-//    public List<DailyUsageResponse> getUsageByMachineId(Long machineId) {
-//
-//        List<MachineDailyUsage> usages =
-//                usageRepository.findByMachine_IdOrderByDateDesc(machineId);
-//
-////        if (usages.isEmpty()) {
-////            throw new RuntimeException("No usage found for this machine");
-////        }
-//
-//        return usages.stream().map(usage -> {
-//
-//            DailyUsageResponse response = new DailyUsageResponse();
-//            response.setId(usage.getId());
-//            response.setDate(usage.getDate());
-//            response.setFuelAdded(usage.getFuelAdded());
-//            response.setFuelUsed(usage.getFuelUsed());
-//            response.setRemainingFuel(usage.getRemainingFuel());
-//
-//            if (usage.getKmRun() != null) {
-//                response.setWorkDone(usage.getKmRun() + " KM");
-//            } else {
-//                response.setWorkDone(usage.getHoursWorked() + " HR");
-//            }
-//
-//            return response;
-//
-//        }).toList();
-//    }
 
 }
