@@ -16,6 +16,7 @@ import com.nagpurproperty.NagpurProperty.Exception.ResourceNotFoundException;
 import com.nagpurproperty.NagpurProperty.Repository.EngineerAttendanceRepository;
 import com.nagpurproperty.NagpurProperty.Repository.EngineerPaymentTransactionRepository;
 import com.nagpurproperty.NagpurProperty.Repository.EngineerRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +27,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Service
 public class EngineerPaymentService {
 
@@ -180,6 +182,8 @@ public class EngineerPaymentService {
         tx.setRemarks(request.getRemarks());
         tx.setUpdatedAt(LocalDateTime.now());
 
+        log.info("Pending amount : "+pending);
+
 //        // ✅ NEVER set PAID here — month is still open, more attendance can come
 //        // PAID is only set via closeMonthPayment() explicitly
 //        if (newAmountPaid.compareTo(BigDecimal.ZERO) > 0) {
@@ -302,12 +306,24 @@ public class EngineerPaymentService {
         BigDecimal pendingAmount = totalPayable.subtract(alreadyPaid)
                 .max(BigDecimal.ZERO);
 
+//        // ✅ Status logic: PARTIAL means paid something but month still open
+//        PaymentStatus newStatus;
+//        if (pendingAmount.compareTo(BigDecimal.ZERO) == 0 && alreadyPaid.compareTo(BigDecimal.ZERO) > 0) {
+//            // fully caught up right now — but don't mark PAID here,
+//            // PAID should only be set explicitly when employer closes the month
+//            newStatus = PaymentStatus.PARTIALLY_PAID;
+//        } else if (alreadyPaid.compareTo(BigDecimal.ZERO) > 0) {
+//            newStatus = PaymentStatus.PARTIALLY_PAID; // mid-month advance, more attendance coming
+//        } else {
+//            newStatus = PaymentStatus.PENDING;
+//        }
+
         // ✅ Status logic: PARTIAL means paid something but month still open
         PaymentStatus newStatus;
-        if (pendingAmount.compareTo(BigDecimal.ZERO) == 0 && alreadyPaid.compareTo(BigDecimal.ZERO) > 0) {
+        if (pendingAmount.compareTo(BigDecimal.ZERO) == 0) {
             // fully caught up right now — but don't mark PAID here,
             // PAID should only be set explicitly when employer closes the month
-            newStatus = PaymentStatus.PARTIALLY_PAID;
+            newStatus = PaymentStatus.PAID;
         } else if (alreadyPaid.compareTo(BigDecimal.ZERO) > 0) {
             newStatus = PaymentStatus.PARTIALLY_PAID; // mid-month advance, more attendance coming
         } else {
