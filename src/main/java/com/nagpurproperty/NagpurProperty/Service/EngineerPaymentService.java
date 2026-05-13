@@ -16,6 +16,7 @@ import com.nagpurproperty.NagpurProperty.Exception.ResourceNotFoundException;
 import com.nagpurproperty.NagpurProperty.Repository.EngineerAttendanceRepository;
 import com.nagpurproperty.NagpurProperty.Repository.EngineerPaymentTransactionRepository;
 import com.nagpurproperty.NagpurProperty.Repository.EngineerRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -26,6 +27,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Service
 public class EngineerPaymentService {
 
@@ -110,7 +112,13 @@ public class EngineerPaymentService {
                         engineer.getId(), monthStart);
 
         if (existing.isPresent()) {
-            return toResponse(existing.get());
+            EngineerPaymentTransaction tx = existing.get();
+
+//            // ✅ Only freeze when month is truly closed (full payment done)
+//            if (tx.getPaymentStatus() == PaymentStatus.PAID) {
+//                return toResponse(tx);
+//            }
+            return recalculateAndUpdate(tx,engineer,monthStart,monthEnd);
         }
 
         // Calculate days worked from attendance
@@ -174,6 +182,14 @@ public class EngineerPaymentService {
         tx.setRemarks(request.getRemarks());
         tx.setUpdatedAt(LocalDateTime.now());
 
+        log.info("Pending amount : "+pending);
+
+//        // ✅ NEVER set PAID here — month is still open, more attendance can come
+//        // PAID is only set via closeMonthPayment() explicitly
+//        if (newAmountPaid.compareTo(BigDecimal.ZERO) > 0) {
+//            tx.setPaymentStatus(PaymentStatus.PARTIALLY_PAID);
+//        }
+
         if (pending.compareTo(BigDecimal.ZERO) == 0) {
             tx.setPaymentStatus(PaymentStatus.PAID);
         } else if (newAmountPaid.compareTo(BigDecimal.ZERO) > 0) {
@@ -226,5 +242,100 @@ public class EngineerPaymentService {
         res.setCreatedAt(tx.getCreatedAt());
         res.setUpdatedAt(tx.getUpdatedAt());
         return res;
+    }
+
+//    public EngineerPaymentResponse closeMonthPayment(Long engineerId, LocalDate paymentMonth) {
+//        LocalDate monthStart = paymentMonth.withDayOfMonth(1);
+//        LocalDate monthEnd   = monthStart.plusMonths(1);
+//
+//        // ✅ fetch engineer — was missing before
+//        Engineer engineer = findEngineerOrThrow(engineerId);
+//
+//        EngineerPaymentTransaction tx =
+//                paymentRepository.findByEngineer_IdAndPaymentMonth(engineerId, monthStart)
+//                        .orElseThrow(() -> new ResourceNotFoundException(
+//                                "No payment transaction found for engineer: " + engineerId));
+//
+//        List<EngineerAttendance> records =
+//                attendanceRepository.findAllByEngineerIdAndMonth(
+//                        engineerId, monthStart, monthEnd);
+//
+//        double daysWorked = records.stream().mapToDouble(r -> {
+//            if (r.getAttendanceStatus() == AttendanceStatus.PRESENT)  return 1.0;
+//            if (r.getAttendanceStatus() == AttendanceStatus.HALF_DAY) return 0.5;
+//            return 0.0;
+//        }).sum();
+//
+//        BigDecimal totalPayable = engineer.getSalaryPerDay()
+//                .multiply(BigDecimal.valueOf(daysWorked))
+//                .setScale(2, RoundingMode.HALF_UP);
+//
+//        BigDecimal pending = totalPayable.subtract(tx.getAmountPaid()).max(BigDecimal.ZERO);
+//
+//        tx.setDaysWorked(daysWorked);
+//        tx.setTotalAmountPayable(totalPayable);
+//        tx.setPendingAmount(pending);
+//        tx.setPaymentStatus(PaymentStatus.PAID);
+//        tx.setUpdatedAt(LocalDateTime.now());
+//
+//        return toResponse(paymentRepository.save(tx));
+//    }
+
+    private EngineerPaymentResponse recalculateAndUpdate(
+            EngineerPaymentTransaction tx,
+            Engineer engineer,
+            LocalDate monthStart,
+            LocalDate monthEnd) {
+
+        List<EngineerAttendance> records =
+                attendanceRepository.findAllByEngineerIdAndMonth(
+                        engineer.getId(), monthStart, monthEnd);
+
+        double daysWorked = records.stream().mapToDouble(r -> {
+            if (r.getAttendanceStatus() == AttendanceStatus.PRESENT)  return 1.0;
+            if (r.getAttendanceStatus() == AttendanceStatus.HALF_DAY) return 0.5;
+            return 0.0;
+        }).sum();
+
+        BigDecimal salaryPerDay  = engineer.getSalaryPerDay();
+        BigDecimal totalPayable  = salaryPerDay
+                .multiply(BigDecimal.valueOf(daysWorked))
+                .setScale(2, RoundingMode.HALF_UP);
+
+        BigDecimal alreadyPaid   = tx.getAmountPaid();
+        BigDecimal pendingAmount = totalPayable.subtract(alreadyPaid)
+                .max(BigDecimal.ZERO);
+
+//        // ✅ Status logic: PARTIAL means paid something but month still open
+//        PaymentStatus newStatus;
+//        if (pendingAmount.compareTo(BigDecimal.ZERO) == 0 && alreadyPaid.compareTo(BigDecimal.ZERO) > 0) {
+//            // fully caught up right now — but don't mark PAID here,
+//            // PAID should only be set explicitly when employer closes the month
+//            newStatus = PaymentStatus.PARTIALLY_PAID;
+//        } else if (alreadyPaid.compareTo(BigDecimal.ZERO) > 0) {
+//            newStatus = PaymentStatus.PARTIALLY_PAID; // mid-month advance, more attendance coming
+//        } else {
+//            newStatus = PaymentStatus.PENDING;
+//        }
+
+        // ✅ Status logic: PARTIAL means paid something but month still open
+        PaymentStatus newStatus;
+        if (pendingAmount.compareTo(BigDecimal.ZERO) == 0) {
+            // fully caught up right now — but don't mark PAID here,
+            // PAID should only be set explicitly when employer closes the month
+            newStatus = PaymentStatus.PAID;
+        } else if (alreadyPaid.compareTo(BigDecimal.ZERO) > 0) {
+            newStatus = PaymentStatus.PARTIALLY_PAID; // mid-month advance, more attendance coming
+        } else {
+            newStatus = PaymentStatus.PENDING;
+        }
+
+        tx.setDaysWorked(daysWorked);
+        tx.setTotalAmountPayable(totalPayable);
+        tx.setPendingAmount(pendingAmount);
+        tx.setPaymentStatus(newStatus);
+        tx.setUpdatedAt(LocalDateTime.now());
+
+        return toResponse(paymentRepository.save(tx));
     }
 }
