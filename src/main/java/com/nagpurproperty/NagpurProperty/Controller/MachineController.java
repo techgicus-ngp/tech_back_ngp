@@ -139,9 +139,7 @@ public class MachineController {
     public ResponseEntity<DailyUsageResponse> updateFuel(
 
             @PathVariable Long id,
-
             @RequestPart("data") DailyUsageRequest req,
-
             @RequestPart(value = "currentReadingImg", required = false) MultipartFile currentReadingImg,
             @RequestPart(value = "billImg", required = false) MultipartFile billImg,
             @RequestPart(value = "dashBordImg", required = false) MultipartFile dashBordImg

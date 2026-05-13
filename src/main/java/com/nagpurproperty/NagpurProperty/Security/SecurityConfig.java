@@ -33,7 +33,9 @@ public class SecurityConfig {
             "/api/reset-password",
             "/api/registerPartner",
             "/api/layouts/project/{projectId}",
-            "/api/show-Project"
+            "/api/show-Project",
+            "/api/plot-enquiries/**",
+            "/api/free-consultation/**"
     };
 
 
