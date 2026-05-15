@@ -3,6 +3,7 @@ package com.nagpurproperty.NagpurProperty.Controller;
 import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.MeterialSummary.MaterialQtySummaryDto;
 import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.MeterialSummary.MaterialSummaryDtos;
 import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.StockTransferDto.StockTransferRequest;
+import com.nagpurproperty.NagpurProperty.DTO.VehicleEntryDto.PoNumberDto;
 import com.nagpurproperty.NagpurProperty.Entity.DailyMaterial;
 import com.nagpurproperty.NagpurProperty.Entity.SiteMaterialStock;
 import com.nagpurproperty.NagpurProperty.Entity.StockTransfer;
@@ -65,5 +66,13 @@ public class StockTransferController {
     @GetMapping("/Transfer-material-summary/{siteName}")
     public ResponseEntity<List<MaterialQtySummaryDto>> getMaterialSummary(@PathVariable String siteName) {
         return ResponseEntity.ok(stockTransferService.getMaterialSummaryBySite(siteName));
+    }
+
+
+
+    @GetMapping("/all-PoNumber")
+    public ResponseEntity<List<PoNumberDto>> getAllPurchaseOrderSummaries() {
+        List<PoNumberDto> summaries = stockTransferService.getAllPurchaseOrderSummaries();
+        return ResponseEntity.ok(summaries);
     }
 }

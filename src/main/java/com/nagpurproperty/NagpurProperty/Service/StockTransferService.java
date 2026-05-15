@@ -4,9 +4,11 @@ import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.MeterialSummary.Ma
 import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.MeterialSummary.MaterialSummaryDtos;
 import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.MeterialSummary.SiteDistributionDto;
 import com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.StockTransferDto.StockTransferRequest;
+import com.nagpurproperty.NagpurProperty.DTO.VehicleEntryDto.PoNumberDto;
 import com.nagpurproperty.NagpurProperty.Entity.*;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.OrderItemStatus;
 import com.nagpurproperty.NagpurProperty.Repository.OrderItemRepository;
+import com.nagpurproperty.NagpurProperty.Repository.PurchaseOrderRepository;
 import com.nagpurproperty.NagpurProperty.Repository.SiteMaterialStockRepository;
 import com.nagpurproperty.NagpurProperty.Repository.StockTransferRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,7 +30,8 @@ public class StockTransferService {
     @Autowired
     private SiteMaterialStockRepository siteMaterialStockRepository;
 
-
+    @Autowired
+    private PurchaseOrderRepository purchaseOrderRepository;
 
 //    public StockTransfer createdStockTransfer(StockTransferRequest request) {
 //
@@ -291,5 +294,14 @@ public class StockTransferService {
         }
 
         return new ArrayList<>(materialMap.values());
+    }
+
+
+
+        public List<PoNumberDto> getAllPurchaseOrderSummaries() {
+        return purchaseOrderRepository.findAll()
+                .stream()
+                .map(po -> new PoNumberDto(po.getPoNumber(), po.getSiteName()))
+                .collect(Collectors.toList());
     }
 }

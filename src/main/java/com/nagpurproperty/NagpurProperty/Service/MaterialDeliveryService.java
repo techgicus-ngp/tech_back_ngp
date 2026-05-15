@@ -36,9 +36,9 @@
 //    private SiteMaterialStockRepository siteMaterialStockRepository;
 //    @Autowired
 //    private StockUsageHistoryRepository historyRepository;
-//
-//
-//
+
+
+
 //    public OrderItem deliverMaterial(DeliveryRequestDto dto) {
 //        OrderItem item = orderItemRepo.findById(dto.getOrderItemId())
 //                .orElseThrow(() -> new RuntimeException("Order item not found"));
@@ -113,7 +113,7 @@
 //            return dto;
 //        }).collect(Collectors.toList());
 //    }
-//
+
 //    public String useStock(UseItemRequest request) {
 //        Optional<SiteMaterialStock> optionalStock = siteMaterialStockRepository
 //                .findBySiteNameAndMaterialName(request.getSiteName(), request.getMaterialName());
@@ -124,7 +124,7 @@
 //
 //        SiteMaterialStock stock = optionalStock.get();
 //
-//        int totalReceivedQty = Optional.ofNullable(stock.getTotalReceivedQty()).orElse(0);
+//        int totalReceivedQty = Optional.ofNullable(stock.getTotalQty()).orElse(0);
 //        int usedQty = request.getUsedQty();
 //
 //        if (usedQty > totalReceivedQty) {
@@ -136,7 +136,7 @@
 //
 //       // stock.setTotalReceivedQty(totalReceivedQty - usedQty);
 //
-//        int remaining = stock.getTotalReceivedQty()- stock.getUsedQty();
+//        int remaining = stock.getTotalQty()- stock.getUsedQty();
 //        stock.setRemainingQty(Math.max(remaining, 0));
 //
 //        siteMaterialStockRepository.save(stock);
@@ -341,5 +341,5 @@
 //
 //        return dto;
 //    }
-//
+
 //}
