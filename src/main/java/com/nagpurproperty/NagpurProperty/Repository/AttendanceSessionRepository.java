@@ -12,4 +12,9 @@ import java.util.Optional;
 public interface AttendanceSessionRepository extends JpaRepository<AttendanceSession,Long> {
 
     Optional<AttendanceSession> findByAttendanceDateAndDepartment_DepartmentId(LocalDate attendanceDate,Long departmentId);
+
+    long countByAttendanceDateAndDepartment_DepartmentId(
+            LocalDate attendanceDate,
+            Long departmentId
+    );
 }

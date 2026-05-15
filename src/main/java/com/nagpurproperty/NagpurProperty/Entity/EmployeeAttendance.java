@@ -9,6 +9,12 @@ import java.time.LocalDateTime;
 
 
 @Entity
+@Table(
+        uniqueConstraints = @UniqueConstraint(
+                name = "uq_employee_session",
+                columnNames = {"employee_id", "attendance_session_id"}  // one record per employee per session
+        )
+)
 public class EmployeeAttendance {
 
      @Id

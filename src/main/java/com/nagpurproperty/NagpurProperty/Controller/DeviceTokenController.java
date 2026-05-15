@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+
+// this is controller store all type of user fcm token.
 @RestController
 @RequestMapping("/api")
 public class DeviceTokenController {

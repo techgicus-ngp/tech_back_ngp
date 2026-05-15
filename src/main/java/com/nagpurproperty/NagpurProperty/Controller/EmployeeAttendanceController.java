@@ -3,8 +3,10 @@ package com.nagpurproperty.NagpurProperty.Controller;
 
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.request.GetEmployeeAttendanceRequest;
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.request.MarkedEmpAttendanceRequest;
+import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.AttendanceMarkResponse;
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.EmployeeAttendanceResponse;
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.MonthlyAttendanceReportDto;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.AttendanceStatus;
 import com.nagpurproperty.NagpurProperty.Service.EmployeeAttendanceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -52,5 +54,12 @@ public class EmployeeAttendanceController {
        return employeeAttendanceService.generateMontlyEmployeeAttendanceReport(monthStartDate,departmentId);
     }
 
+    @PostMapping("/employee/self-mark")
+    public ResponseEntity<AttendanceMarkResponse> selfMark(
+            @RequestParam Long employeeId,   // later replace with JWT
+            @RequestParam AttendanceStatus attendanceStatus) {
+
+        return ResponseEntity.ok(employeeAttendanceService.selfMarkAttendance(employeeId,attendanceStatus));
+    }
 
 }

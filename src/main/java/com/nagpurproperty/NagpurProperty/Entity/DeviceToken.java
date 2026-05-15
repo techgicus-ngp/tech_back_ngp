@@ -13,7 +13,7 @@ public class DeviceToken {
      private Long id;
 
      private Long ownerId;
-     private String ownerType;
+     private String ownerType; // OWNER_TYPE can be -> ADMIN, EMPLOYEE, HEAD,  SUPERENGINEER ,
 
      private String fcmToken;
 

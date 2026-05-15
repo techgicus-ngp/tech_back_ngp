@@ -7,6 +7,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 
+// this session is only for the employee attendance
 @Entity
 //This is single index but i usually query both attandance date and department so,composite idex is ideal.
 //single indexing only if you filter independently on the column often.
@@ -18,7 +19,10 @@ import java.time.LocalDateTime;
 //composite index
 @Table(indexes = {
         @Index(name = "idx_attendance_date_department",columnList = "attendanceDate, department_id")
-})
+},
+uniqueConstraints = @UniqueConstraint(
+        name = "uq_date_department",
+        columnNames = {"attendanceDate","department_id"}))
 public class AttendanceSession {
 
 

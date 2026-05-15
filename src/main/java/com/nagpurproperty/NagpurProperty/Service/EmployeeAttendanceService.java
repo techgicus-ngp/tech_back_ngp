@@ -4,15 +4,22 @@ package com.nagpurproperty.NagpurProperty.Service;
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.request.MarkedAttendanceEmpDetails;
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.request.MarkedEmpAttendanceRequest;
 
+import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.AttendanceMarkResponse;
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.EmployeeAttendanceResponse;
 import com.nagpurproperty.NagpurProperty.DTO.DepartmentDto.response.MonthlyAttendanceReportDto;
 import com.nagpurproperty.NagpurProperty.Entity.*;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.AttendanceStatus;
 import com.nagpurproperty.NagpurProperty.Entity.enumeration.EmployeeStatus;
+import com.nagpurproperty.NagpurProperty.Entity.enumeration.TrackingSessionStatus;
+import com.nagpurproperty.NagpurProperty.Exception.AttendanceAlreadyMarkedException;
+import com.nagpurproperty.NagpurProperty.Exception.DuplicateRecordException;
 import com.nagpurproperty.NagpurProperty.Exception.HolidayException;
 import com.nagpurproperty.NagpurProperty.Exception.ResourceNotFoundException;
 import com.nagpurproperty.NagpurProperty.Repository.*;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.transaction.annotation.Transactional;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -21,30 +28,27 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
+@Slf4j
+@RequiredArgsConstructor
 public class EmployeeAttendanceService {
 
-       private AttendanceSessionRepository attendanceSessionRepository;
+       private final AttendanceSessionRepository attendanceSessionRepository;
 
-       private EmployeeAttendanceRepository employeeAttendanceRepository;
+       private final EmployeeAttendanceRepository employeeAttendanceRepository;
 
-       private EmployeeRepository employeeRepository;
+       private final EmployeeRepository employeeRepository;
 
-       private HolidayRepository holidayRepository;
+       private final HolidayRepository holidayRepository;
 
-       private DepartmentRepository departmentRepository;
+       private final DepartmentRepository departmentRepository;
 
-       private AttendanceReportRepository attendanceReportRepository;
+       private final AttendanceReportRepository attendanceReportRepository;
 
-    @Autowired
-    public EmployeeAttendanceService(AttendanceSessionRepository attendanceSessionRepository, EmployeeAttendanceRepository employeeAttendanceRepository, EmployeeRepository employeeRepository,
-                                     HolidayRepository holidayRepository, DepartmentRepository departmentRepository,AttendanceReportRepository attendanceReportRepository) {
-        this.attendanceSessionRepository = attendanceSessionRepository;
-        this.employeeAttendanceRepository = employeeAttendanceRepository;
-        this.employeeRepository = employeeRepository;
-        this.holidayRepository = holidayRepository;
-        this.departmentRepository = departmentRepository;
-        this.attendanceReportRepository = attendanceReportRepository;
-    }
+       private final TrackingSessionRepository trackingSessionRepository;
+
+       private final EmployeeAttendanceSessionService attendanceSessionService;
+
+      private final EmployeeAttendanceMarkingService employeeAttendanceMarkingService;
 
     public List<EmployeeAttendanceResponse> getEmployeeAttendance(Long departmentId, LocalDate attendanceDate){
 
@@ -77,6 +81,10 @@ public class EmployeeAttendanceService {
             return employeeAttendanceResponses;
         }
 
+        // ── Session exists — sync any newly registered employee ──────
+        syncNewlyRegisteredEmployeeIntoSession(attendanceSession.get(),attendanceDate);
+
+
         List<EmployeeAttendanceResponse> employeeAttendanceResponses = employeeAttendanceRepository
                 .findAllByAttendanceSession_AttendanceSessionId(attendanceSession.get().getAttendanceSessionId());
 
@@ -87,31 +95,32 @@ public class EmployeeAttendanceService {
 
       public List<EmployeeAttendanceResponse> markedAttendance(MarkedEmpAttendanceRequest markedEmpAttendanceRequest){
 
-          Optional<AttendanceSession> attendanceSession = attendanceSessionRepository
-                  .findByAttendanceDateAndDepartment_DepartmentId(markedEmpAttendanceRequest.getAttendanceDate(),
-                          markedEmpAttendanceRequest.getDepartmentId());
+        try {
+            Optional<AttendanceSession> attendanceSession = attendanceSessionRepository
+                    .findByAttendanceDateAndDepartment_DepartmentId(markedEmpAttendanceRequest.getAttendanceDate(),
+                            markedEmpAttendanceRequest.getDepartmentId());
 
 
-          if (attendanceSession.isEmpty()){
+            if (attendanceSession.isEmpty()) {
 
-              Department department = departmentRepository.findById(markedEmpAttendanceRequest.getDepartmentId())
-                      .orElseThrow(()-> new ResourceNotFoundException("Department with id : "+markedEmpAttendanceRequest.getDepartmentId()+" is not found"));
+                Department department = departmentRepository.findById(markedEmpAttendanceRequest.getDepartmentId())
+                        .orElseThrow(() -> new ResourceNotFoundException("Department with id : " + markedEmpAttendanceRequest.getDepartmentId() + " is not found"));
 
 
-              AttendanceSession newAttendanceSession = new AttendanceSession();
-              newAttendanceSession.setDepartment(department);
-              newAttendanceSession.setAttendanceDate(markedEmpAttendanceRequest.getAttendanceDate());
-              newAttendanceSession.setCreatedAt(LocalDateTime.now());
-              newAttendanceSession.setUpdatedAt(LocalDateTime.now());
+                AttendanceSession newAttendanceSession = new AttendanceSession();
+                newAttendanceSession.setDepartment(department);
+                newAttendanceSession.setAttendanceDate(markedEmpAttendanceRequest.getAttendanceDate());
+                newAttendanceSession.setCreatedAt(LocalDateTime.now());
+                newAttendanceSession.setUpdatedAt(LocalDateTime.now());
 
-             AttendanceSession saveAttendanceSession = attendanceSessionRepository.save(newAttendanceSession);
+                AttendanceSession saveAttendanceSession = attendanceSessionRepository.save(newAttendanceSession);
 
-             //fetch all eligible employee which attendance we can be marked
-              List<EmployeeRegister> eligibleEmployees = employeeRepository.findAllByDepartment_DepartmentIdAndEmployeeStatusAndDateOfJoiningLessThanEqual(
-                      department.getDepartmentId(),
-                      EmployeeStatus.WORKING,
-                      markedEmpAttendanceRequest.getAttendanceDate()
-              );
+                //fetch all eligible employee which attendance we can be marked
+                List<EmployeeRegister> eligibleEmployees = employeeRepository.findAllByDepartment_DepartmentIdAndEmployeeStatusAndDateOfJoiningLessThanEqual(
+                        department.getDepartmentId(),
+                        EmployeeStatus.WORKING,
+                        markedEmpAttendanceRequest.getAttendanceDate()
+                );
 
 
 //              // convert marked employee ids into Set
@@ -121,27 +130,66 @@ public class EmployeeAttendanceService {
 //                      .collect(Collectors.toSet());
 
 
-              // Map employee id with stust
-              Map<Long, AttendanceStatus> markedEmployeeStatus = markedEmpAttendanceRequest.getAttendanceEmpDetails()
-                      .stream()
-                      .collect(Collectors.toMap(MarkedAttendanceEmpDetails::getEmployeeId,MarkedAttendanceEmpDetails::getAttendanceStatus));
+                // Map employee id with stust
+                Map<Long, AttendanceStatus> markedEmployeeStatus = markedEmpAttendanceRequest.getAttendanceEmpDetails()
+                        .stream()
+                        .collect(Collectors.toMap(MarkedAttendanceEmpDetails::getEmployeeId, MarkedAttendanceEmpDetails::getAttendanceStatus));
 
-              List<EmployeeAttendance> attendances = new ArrayList<>();
+                List<EmployeeAttendance> attendances = new ArrayList<>();
 
 
-              for (EmployeeRegister employee : eligibleEmployees){
+                for (EmployeeRegister employee : eligibleEmployees) {
 
-                  AttendanceStatus status = markedEmployeeStatus.getOrDefault(employee.getEmployeeId(),AttendanceStatus.ABSENT);
+                    AttendanceStatus status = markedEmployeeStatus.getOrDefault(employee.getEmployeeId(), AttendanceStatus.ABSENT);
 
-                  EmployeeAttendance employeeAttendance = new EmployeeAttendance();
-                  employeeAttendance.setEmployee(employee);
-                  employeeAttendance.setAttendanceStatus(status);
-                  employeeAttendance.setAttendanceSession(saveAttendanceSession);
+                    EmployeeAttendance employeeAttendance = new EmployeeAttendance();
+                    employeeAttendance.setEmployee(employee);
+                    employeeAttendance.setAttendanceStatus(status);
+                    employeeAttendance.setAttendanceSession(saveAttendanceSession);
 
-                  attendances.add(employeeAttendance);
-              }
+                    attendances.add(employeeAttendance);
+                }
 
-             List<EmployeeAttendance>  saveEmployeeAttendances = employeeAttendanceRepository.saveAll(attendances);
+                List<EmployeeAttendance> saveEmployeeAttendances = employeeAttendanceRepository.saveAll(attendances);
+
+                List<EmployeeAttendanceResponse> employeeAttendanceResponses = saveEmployeeAttendances.stream()
+                        .map(employeeAttendance -> {
+                            EmployeeRegister employee = employeeAttendance.getEmployee();
+                            EmployeeAttendanceResponse employeeAttendanceResponse = new EmployeeAttendanceResponse();
+                            employeeAttendanceResponse.setEmployeeName(employee.getEmployeeName());
+                            employeeAttendanceResponse.setEmployeeCode(employee.getEmployeeCode());
+                            employeeAttendanceResponse.setEmployeeId(employee.getEmployeeId());
+                            employeeAttendanceResponse.setDesignation(employee.getDesignation());
+                            employeeAttendanceResponse.setPhoneNumber(employee.getPhoneNumber());
+                            employeeAttendanceResponse.setAttendanceStatus(employeeAttendance.getAttendanceStatus());
+
+                            return employeeAttendanceResponse;
+                        }).toList();
+
+                return employeeAttendanceResponses;
+
+
+            }
+
+            // ── EXISTING SESSION ──────────────────────────────────────────
+            // Sync newly registered employee first before applying updates
+            syncNewlyRegisteredEmployeeIntoSession(
+                    attendanceSession.get(), markedEmpAttendanceRequest.getAttendanceDate());
+
+            List<EmployeeAttendance> employeeAttendances = employeeAttendanceRepository
+                    .findAllByAttendanceSession(attendanceSession.get());
+
+            Map<Long, AttendanceStatus> employeeAttendanceStatus = markedEmpAttendanceRequest.getAttendanceEmpDetails()
+                    .stream()
+                    .collect(Collectors.toMap(MarkedAttendanceEmpDetails::getEmployeeId, MarkedAttendanceEmpDetails::getAttendanceStatus));
+
+            for (EmployeeAttendance employeeAttendance : employeeAttendances) {
+                AttendanceStatus status = employeeAttendanceStatus.get(employeeAttendance.getEmployee().getEmployeeId());
+
+                employeeAttendance.setAttendanceStatus(status);
+            }
+
+            List<EmployeeAttendance> saveEmployeeAttendances = employeeAttendanceRepository.saveAll(employeeAttendances);
 
             List<EmployeeAttendanceResponse> employeeAttendanceResponses = saveEmployeeAttendances.stream()
                     .map(employeeAttendance -> {
@@ -158,39 +206,12 @@ public class EmployeeAttendanceService {
                     }).toList();
 
             return employeeAttendanceResponses;
-
-          }
-
-          List<EmployeeAttendance> employeeAttendances = employeeAttendanceRepository
-                  .findAllByAttendanceSession(attendanceSession.get());
-
-          Map<Long,AttendanceStatus> employeeAttendanceStatus = markedEmpAttendanceRequest.getAttendanceEmpDetails()
-                  .stream()
-                  .collect(Collectors.toMap(MarkedAttendanceEmpDetails::getEmployeeId,MarkedAttendanceEmpDetails::getAttendanceStatus));
-
-          for (EmployeeAttendance employeeAttendance : employeeAttendances){
-              AttendanceStatus status = employeeAttendanceStatus.get(employeeAttendance.getEmployee().getEmployeeId());
-
-              employeeAttendance.setAttendanceStatus(status);
-          }
-
-         List<EmployeeAttendance> saveEmployeeAttendances =  employeeAttendanceRepository.saveAll(employeeAttendances);
-
-          List<EmployeeAttendanceResponse> employeeAttendanceResponses = saveEmployeeAttendances.stream()
-                  .map(employeeAttendance -> {
-                      EmployeeRegister employee = employeeAttendance.getEmployee();
-                      EmployeeAttendanceResponse employeeAttendanceResponse = new EmployeeAttendanceResponse();
-                      employeeAttendanceResponse.setEmployeeName(employee.getEmployeeName());
-                      employeeAttendanceResponse.setEmployeeCode(employee.getEmployeeCode());
-                      employeeAttendanceResponse.setEmployeeId(employee.getEmployeeId());
-                      employeeAttendanceResponse.setDesignation(employee.getDesignation());
-                      employeeAttendanceResponse.setPhoneNumber(employee.getPhoneNumber());
-                      employeeAttendanceResponse.setAttendanceStatus(employeeAttendance.getAttendanceStatus());
-
-                      return employeeAttendanceResponse;
-                  }).toList();
-
-          return employeeAttendanceResponses;
+        } catch (DataIntegrityViolationException exception) {
+            throw new AttendanceAlreadyMarkedException(
+                    "Attendance for " + markedEmpAttendanceRequest.getAttendanceDate() +
+                            " is already being marked by someone else. Please refresh and try again."
+            );
+        }
       }
 
 
@@ -200,8 +221,69 @@ public class EmployeeAttendanceService {
       }
 
 
+     public AttendanceMarkResponse selfMarkAttendance(Long employeeId,AttendanceStatus attendanceStatus){
+
+        EmployeeRegister employee = employeeRepository.findById(employeeId)
+                .orElseThrow(()-> new ResourceNotFoundException("Employee not found with id : "+employeeId));
+
+         // 2. Find today's session OR auto-create it
+        AttendanceSession session =  attendanceSessionService.findOrCreateSession(LocalDate.now(),employee.getDepartment());
+
+         // Step 3 — AFTER session committed → run main logic in its own transaction
+         return employeeAttendanceMarkingService.markAttendance(employee, session, attendanceStatus);
+
+    }
 
 
+
+
+    // ─────────────────────────────────────────────────────────────────
+    // KEY FIX: sync newly registered engineers into existing session
+    //
+    // Scenario: Attendance already marked for 2026-01-15 with 3 engineers.
+    // Then a new engineer is registered with joinDate 2026-01-10.
+    // Next time attendance is fetched/marked for 2026-01-15, this method
+    // detects the new engineer is missing from the session and adds them
+    // with ABSENT status (safe default — admin can update if needed).
+    // ─────────────────────────────────────────────────────────────────
+    private void syncNewlyRegisteredEmployeeIntoSession(AttendanceSession session,
+                                                         LocalDate attendanceDate) {
+        // All engineers currently recorded in this session
+        List<EmployeeAttendance> currentAttendances =
+                employeeAttendanceRepository.findAllByAttendanceSession(session);
+
+        // Set of engineer IDs already in this session
+        Set<Long> alreadyPresentIds = currentAttendances.stream()
+                .map(ea -> ea.getEmployee().getEmployeeId())
+                .collect(Collectors.toSet());
+
+        // All eligible engineers for this date
+        List<EmployeeRegister> allEligible = employeeRepository
+                .findAllByDepartment_DepartmentIdAndEmployeeStatusAndDateOfJoiningLessThanEqual(currentAttendances.get(0).getEmployee().getDepartment().getDepartmentId(),
+                        EmployeeStatus.WORKING,attendanceDate);
+
+        // Find engineers who are eligible but NOT yet in the session
+        List<EmployeeRegister> newEmployees = allEligible.stream()
+                .filter(emp -> !alreadyPresentIds.contains(emp.getEmployeeId()))
+                .collect(Collectors.toList());
+
+        // Nothing new to sync
+        if (newEmployees.isEmpty()) {
+            return;
+        }
+
+        // Add new engineers with ABSENT as safe default
+        List<EmployeeAttendance> newAttendances = newEmployees.stream()
+                .map(emp -> {
+                    EmployeeAttendance ea = new EmployeeAttendance();
+                    ea.setEmployee(emp);
+                    ea.setAttendanceSession(session);
+                    ea.setAttendanceStatus(null);
+                    return ea;
+                }).collect(Collectors.toList());
+
+        employeeAttendanceRepository.saveAll(newAttendances);
+    }
 
 
 

@@ -10,6 +10,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+
+// this controller save fcm token of partner.
 @RestController
 @RequestMapping("/api")
 public class FcmTokenController {
