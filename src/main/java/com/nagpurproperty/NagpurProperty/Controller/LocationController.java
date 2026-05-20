@@ -42,7 +42,7 @@ public class LocationController {
     }
 
     @GetMapping("/live/{employeeId}")
-    @PreAuthorize("hasRole('Admin')")
+    @PreAuthorize("hasAnyRole('Admin','Employee')")
     public Map<String, Object> getLiveLocation(
             @PathVariable Long employeeId) {
 
@@ -50,6 +50,7 @@ public class LocationController {
     }
 
     @GetMapping("/history")
+    @PreAuthorize("hasAnyRole('Admin','Employee')")
     public Map<String, Object> getHistory(
             @RequestParam Long employeeId,
             @RequestParam String date) {
