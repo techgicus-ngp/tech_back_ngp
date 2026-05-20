@@ -230,6 +230,58 @@ public class DailyMaterialController {
         );
     }
 
+//    @GetMapping("/{vendorId}/site-wise-summary")
+//    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer','Engineer')")
+//    public ResponseEntity<SiteWiseVendorSummaryDTO> getVendorSiteWiseSummary(
+//            @PathVariable Long vendorId,
+//            @RequestParam String siteName) {
+//
+//        return ResponseEntity.ok(
+//                dailyMaterialService.getVendorSiteWiseSummary(
+//                        vendorId,
+//                        siteName
+//                )
+//        );
+//    }
+
+
+    @GetMapping("/{vendorId}/site-wise-summary")
+    @PreAuthorize("""
+hasAnyRole(
+'Admin',
+'SuperAdmin',
+'SuperEngineer',
+'Engineer'
+)
+""")
+    public ResponseEntity<SiteWiseVendorSummaryDTO>
+    getVendorSiteWiseSummary(
+
+            @PathVariable Long vendorId,
+
+            @RequestParam(required = false)
+            String siteName,
+
+            @RequestParam(defaultValue = "0")
+            int page,
+
+            @RequestParam(defaultValue = "10")
+            int size
+    ) {
+
+        return ResponseEntity.ok(
+                dailyMaterialService.getVendorSiteWiseSummary(
+                        vendorId,
+                        siteName,
+                        page,
+                        size
+                )
+        );
+    }
+
+
+
+
 
 //--------------------------paymemet-Section------------
     @PostMapping("/vendor/payment")

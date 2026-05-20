@@ -4,7 +4,7 @@ import com.nagpurproperty.NagpurProperty.DTO.DailyMaterialDto.DailyMaterialRespo
 
 import java.util.List;
 
-public class VendorMaterialResponseDTO {
+public class    VendorMaterialResponseDTO {
 
     private Long vendorId;
     private String vendorName;

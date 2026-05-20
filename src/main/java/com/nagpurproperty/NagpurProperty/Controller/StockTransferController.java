@@ -75,4 +75,10 @@ public class StockTransferController {
         List<PoNumberDto> summaries = stockTransferService.getAllPurchaseOrderSummaries();
         return ResponseEntity.ok(summaries);
     }
+
+    @GetMapping("/all-PoNumbers")
+    public ResponseEntity<List<PoNumberDto>> getAllPurchaseOrderSummariess() {
+        List<PoNumberDto> summaries = stockTransferService.getAllPurchaseOrderSummaries();
+        return ResponseEntity.ok(summaries);
+    }
 }

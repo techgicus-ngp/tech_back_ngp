@@ -20,6 +20,18 @@ public interface VendorPaymentRepository extends JpaRepository<VendorPayment,Lon
 
     List<VendorPayment> findByVendorIdAndSiteNameOrderByPaymentDateDesc(Long vendorId,String siteName);
 
+    @Query("""
+            SELECT COALESCE(SUM(vp.amount),0)
+            FROM VendorPayment vp
+            WHERE vp.vendor.id = :vendorId
+            AND (:siteName IS NULL
+            OR LOWER(vp.siteName) = LOWER(:siteName))
+            """)
+    Double getTotalPaidAmount(
+            @Param("vendorId") Long vendorId,
+            @Param("siteName") String siteName
+    );
+
 
     // List<VendorPayment> findByVendorId(Long vendorId);
 }

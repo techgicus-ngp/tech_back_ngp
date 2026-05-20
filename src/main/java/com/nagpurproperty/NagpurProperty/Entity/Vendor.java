@@ -30,6 +30,10 @@ public class Vendor {
     @JsonManagedReference
     private List<DailyMaterial> dailyMaterials;
 
+    @OneToMany(mappedBy = "vendor", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private List<VendorPayment> vendorPayments;
+
 //    @ManyToOne
 //    @JoinColumn(name = "project_id",nullable = true)
 //    @JsonBackReference
@@ -100,5 +104,13 @@ public class Vendor {
 
     public void setDailyMaterials(List<DailyMaterial> dailyMaterials) {
         this.dailyMaterials = dailyMaterials;
+    }
+
+    public List<VendorPayment> getVendorPayments() {
+        return vendorPayments;
+    }
+
+    public void setVendorPayments(List<VendorPayment> vendorPayments) {
+        this.vendorPayments = vendorPayments;
     }
 }

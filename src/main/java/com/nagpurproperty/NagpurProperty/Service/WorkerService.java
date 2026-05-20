@@ -207,6 +207,7 @@ public class WorkerService {
         existing.setGender(updatedWorker.getGender());
         existing.setWorkerType(updatedWorker.getWorkerType());
         existing.setSiteName(updatedWorker.getSiteName());
+        existing.setEngineerName(updatedWorker.getEngineerName());
 
         // Optional fields (only update if provided)
         if (updatedWorker.getTotalAmount() != null) {

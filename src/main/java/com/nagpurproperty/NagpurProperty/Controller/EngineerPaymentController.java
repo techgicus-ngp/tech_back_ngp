@@ -30,7 +30,7 @@ public class EngineerPaymentController {
      * Calculates and generates the monthly payment transaction based on attendance.
      */
     @PostMapping("/{engineerId}/payment/generate")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<EngineerPaymentResponse> generatePayment(
             @PathVariable Long engineerId,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate paymentMonth) {
@@ -42,7 +42,7 @@ public class EngineerPaymentController {
      * Records a full or partial payment against an existing transaction.
      */
     @PostMapping("/payment/record")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<EngineerPaymentResponse> recordPayment(
             @RequestBody EngineerPaymentRequest request) {
         return ResponseEntity.ok(paymentService.recordPayment(request));
@@ -53,7 +53,7 @@ public class EngineerPaymentController {
      * Returns all payment transactions for a specific engineer.
      */
     @GetMapping("/{engineerId}/payment/history")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<List<EngineerPaymentResponse>> getPaymentHistory(
             @PathVariable Long engineerId) {
         return ResponseEntity.ok(paymentService.getPaymentHistoryByEngineer(engineerId));
@@ -64,7 +64,7 @@ public class EngineerPaymentController {
      * Returns all engineer payment transactions for a given month.
      */
     @GetMapping("/payment/month")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<List<EngineerPaymentResponse>> getPaymentsByMonth(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate paymentMonth) {
         return ResponseEntity.ok(paymentService.getAllPaymentsByMonth(paymentMonth));
@@ -75,7 +75,7 @@ public class EngineerPaymentController {
      * Returns a specific payment transaction.
      */
     @GetMapping("/payment/{paymentId}")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<EngineerPaymentResponse> getPaymentById(@PathVariable Long paymentId) {
         return ResponseEntity.ok(paymentService.getPaymentById(paymentId));
     }
@@ -89,7 +89,7 @@ public class EngineerPaymentController {
      * - Already-generated transactions are returned as-is (idempotent).
      */
     @PostMapping("/payment/bulk-generate")
-    @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
+    @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<BulkMonthlyPaymentResponse> generateBulkMonthlyPayment(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate paymentMonth) {
         return ResponseEntity.ok(paymentService.generateBulkMonthlyPayment(paymentMonth));

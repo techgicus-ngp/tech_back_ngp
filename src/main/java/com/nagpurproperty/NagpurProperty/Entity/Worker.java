@@ -22,6 +22,7 @@ public class Worker {
     private Double balanceAmount = 0.0;
     private Double daysWorked = 0.0;
     private String siteName;
+    private String engineerName;
 
     @OneToMany(mappedBy = "worker", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
@@ -126,5 +127,13 @@ public class Worker {
 
     public void setAttendanceList(List<WorkerAttendance> attendanceList) {
         this.attendanceList = attendanceList;
+    }
+
+    public String getEngineerName() {
+        return engineerName;
+    }
+
+    public void setEngineerName(String engineerName) {
+        this.engineerName = engineerName;
     }
 }

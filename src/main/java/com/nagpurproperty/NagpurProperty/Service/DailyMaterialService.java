@@ -75,8 +75,8 @@ public class DailyMaterialService {
     @Autowired
     private FirebaseStorageService firebaseStorageService;
 
-//     @Autowired
-//     private FileService fileService;
+     @Autowired
+     private VendorPaymentRepository vendorPaymentRepository;
 
 
 
@@ -764,5 +764,129 @@ public class DailyMaterialService {
         itemDto.setPrice(item.getPrice());
         itemDto.setTotal(item.getMaterialQty() * item.getPrice());
         return itemDto;
+    }
+
+//    public SiteWiseVendorSummaryDTO getVendorSiteWiseSummary(
+//            Long vendorId,
+//            String siteName) {
+//
+//        Vendor vendor = vendorRepository.findById(vendorId)
+//                .orElseThrow(() -> new EntityNotFoundException("Vendor not found"));
+//
+//        List<DailyMaterial> filteredMaterials = vendor.getDailyMaterials()
+//                .stream()
+//                .filter(dm ->
+//                        siteName == null ||
+//                                siteName.equalsIgnoreCase(dm.getSiteName()))
+//                .toList();
+//
+//        double totalAmount = filteredMaterials.stream()
+//                .flatMap(dm -> dm.getMaterialItems().stream())
+//                .mapToDouble(item ->
+//                        item.getTotal() != null ? item.getTotal() : 0)
+//                .sum();
+//
+//        double paidAmount = vendor.getVendorPayments()
+//                .stream()
+//                .filter(vp ->
+//                        siteName == null ||
+//                                siteName.equalsIgnoreCase(vp.getSiteName()))
+//                .mapToDouble(vp ->
+//                        vp.getAmount() != null ? vp.getAmount() : 0)
+//                .sum();
+//
+//        double balanceAmount = totalAmount - paidAmount;
+//
+//        SiteWiseVendorSummaryDTO response =
+//                new SiteWiseVendorSummaryDTO();
+//
+//        response.setSiteName(siteName);
+//        response.setTotalAmount(totalAmount);
+//        response.setPaidAmount(paidAmount);
+//        response.setBalanceAmount(balanceAmount);
+//
+//        List<DailyMaterialResponseDTO> materialResponses =
+//                filteredMaterials.stream()
+//                        .map(this::mapToDailyMaterialResponseDTO)
+//                        .toList();
+//
+//        response.setDailyMaterials(materialResponses);
+//
+//        return response;
+//    }
+
+
+    public SiteWiseVendorSummaryDTO getVendorSiteWiseSummary(
+            Long vendorId,
+            String siteName,
+            int page,
+            int size) {
+
+        Vendor vendor = vendorRepository.findById(vendorId)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Vendor not found"));
+
+        Pageable pageable = PageRequest.of(
+                page,
+                size,
+                Sort.by("id").descending()
+        );
+
+        Page<DailyMaterial> materialPage =
+                dailyMaterialRepository.findVendorSiteWiseMaterials(
+                        vendorId,
+                        siteName,
+                        pageable
+                );
+
+        List<DailyMaterial> filteredMaterials =
+                materialPage.getContent();
+
+        double totalAmount = filteredMaterials.stream()
+                .flatMap(dm -> dm.getMaterialItems().stream())
+                .mapToDouble(item ->
+                        item.getTotal() != null
+                                ? item.getTotal()
+                                : 0)
+                .sum();
+
+        double paidAmount = 0.0;
+
+        if (vendor.getVendorPayments() != null) {
+
+            paidAmount = vendor.getVendorPayments()
+                    .stream()
+                    .filter(vp ->
+                            siteName == null ||
+                                    siteName.equalsIgnoreCase(vp.getSiteName()))
+                    .mapToDouble(vp ->
+                            vp.getAmount() != null
+                                    ? vp.getAmount()
+                                    : 0)
+                    .sum();
+        }
+
+        double balanceAmount = totalAmount - paidAmount;
+
+        List<DailyMaterialResponseDTO> materialResponses =
+                filteredMaterials.stream()
+                        .map(this::mapToDailyMaterialResponseDTO)
+                        .toList();
+
+        SiteWiseVendorSummaryDTO response =
+                new SiteWiseVendorSummaryDTO();
+//
+//        response.setVendorId(vendor.getId());
+//        response.setVendorName(vendor.getVendorName());
+
+        response.setSiteName(siteName);
+
+        response.setTotalAmount(totalAmount);
+        response.setPaidAmount(paidAmount);
+        response.setBalanceAmount(balanceAmount);
+
+        response.setDailyMaterials(materialResponses);
+
+        return response;
     }
 }
