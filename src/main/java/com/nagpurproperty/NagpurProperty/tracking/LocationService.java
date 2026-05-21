@@ -18,6 +18,7 @@ import org.springframework.web.bind.support.SessionStatus;
 
 import java.sql.Timestamp;
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -159,24 +160,45 @@ public class LocationService {
 
         List<Map<String, Object>> locations =
                 points.stream()
-                        .map(p -> Map.<String, Object>of(
-                                "lat", p.getLat(),
-                                "lng", p.getLng(),
-                                "capturedAt", p.getCapturedAt(),
-                                "speed", p.getSpeed(),
-                                "battery", p.getBatteryLevel()
-                        ))
-                        .toList();
+                        .map(p ->
+                                { Map<String,Object> locationMap = new HashMap<>();
+                                  locationMap.put("lat", p.getLat());
+                                  locationMap.put("lng", p.getLng());
+                                  locationMap.put("capturedAt", p.getCapturedAt());
+                                  locationMap.put("speed", p.getSpeed());
+                                  locationMap.put("battery", p.getBatteryLevel());
+                                  return locationMap;
+                                }).toList();
 
-        return Map.of(
-                "sessionId", session.getId(),
-                "employeeId", employeeId,
-                "date", date,
-                "status", session.getStatus(),
-                "totalDistanceKm", session.getTotalDistanceKm(),
-                "pointCount", session.getPointCount(),
-                "polyline", session.getEncodedPolyline(),
-                "locations", locations
-        );
+        Map<String, Object> response = new HashMap<>();
+
+        response.put("sessionId", session.getId());
+        response.put("employeeId", employeeId);
+        response.put("date", date);
+        response.put("status", session.getStatus());
+        response.put("totalDistanceKm", session.getTotalDistanceKm());
+        response.put("pointCount", session.getPointCount());
+        response.put("polyline", session.getEncodedPolyline());
+        response.put("locations", locations);
+
+        return response;
+//                                Map.<String, Object>of(
+//                                "lat", p.getLat(),
+//                                "lng", p.getLng(),
+//                                "capturedAt", p.getCapturedAt(),
+//                                "speed", p.getSpeed(),
+//                                "battery", p.getBatteryLevel()
+
+
+//        return Map.of(
+//                "sessionId", session.getId(),
+//                "employeeId", employeeId,
+//                "date", date,
+//                "status", session.getStatus(),
+//                "totalDistanceKm", session.getTotalDistanceKm(),
+//                "pointCount", session.getPointCount(),
+//                "polyline", session.getEncodedPolyline(),
+//                "locations", locations
+//        );
     }
 }
