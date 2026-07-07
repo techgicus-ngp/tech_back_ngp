@@ -42,11 +42,11 @@ public class LayoutController {
     }
 
 
-    @GetMapping("/layouts/project/{projectId}")
-    public ResponseEntity<List<Layout>> getLayoutsByProjectId(@PathVariable Long projectId) {
-        List<Layout> layouts = layoutService.getLayoutsByProjectId(projectId);
-        return ResponseEntity.ok(layouts);
-    }
+    // @GetMapping("/layouts/project/{projectId}")
+    // public ResponseEntity<List<Layout>> getLayoutsByProjectId(@PathVariable Long projectId) {
+    //     List<Layout> layouts = layoutService.getLayoutsByProjectId(projectId);
+    //     return ResponseEntity.ok(layouts);
+    // }
 
     @PutMapping("/layouts/{id}")
     @PreAuthorize("hasAnyRole('Admin','SuperAdmin')")
