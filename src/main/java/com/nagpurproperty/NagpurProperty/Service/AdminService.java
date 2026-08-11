@@ -26,6 +26,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.*;
 
 @Service
@@ -69,6 +70,9 @@ public class AdminService {
 
     @Autowired
     private EngineerMapper engineerMapper;
+
+    @Autowired
+    private WelfareService welfareService;
 
 //    @Autowired
 //    private firebaseStorageService firebaseStorageService;
@@ -452,6 +456,15 @@ public class AdminService {
 
         Engineer saved = engineerRepository.save(engineer);
 
+        if (saved.getWelfareBalance() != null
+                && saved.getWelfareBalance().compareTo(BigDecimal.ZERO) > 0) {
+
+            welfareService.createOpeningBalanceTransaction(
+                    saved,
+                    saved.getWelfareBalance()
+            );
+        }
+
         logger.info("Engineer save : "+saved);
 
         EngineerResponse response = engineerMapper.toResponse(saved);
@@ -536,11 +549,21 @@ public class AdminService {
             engineer.setLastWorkingDate(
                     request.getLastWorkingDate() != null
                             ? request.getLastWorkingDate()
-                            : LocalDate.now()
+                            : LocalDate.now(ZoneId.of("Asia/Kolkata"))
             );
         }
 
-        EngineerResponse response = engineerMapper.toResponse(engineerRepository.save(engineer));
+        BigDecimal oldWelfare = engineer.getWelfareBalance();
+        BigDecimal newWelfare = request.getWelfareBalance();
+
+        // Handle welfare change
+        if (newWelfare != null && newWelfare.compareTo(oldWelfare) != 0) {
+            welfareService.updateWelfareBalance(engineer, newWelfare);
+        } else {
+            engineerRepository.save(engineer);
+        }
+
+        EngineerResponse response = engineerMapper.toResponse(engineer);
         attachSignedUrls(engineer,response);
 
         return  response;
@@ -558,7 +581,7 @@ public class AdminService {
         } else {
             // Only set if not already set (don't overwrite a past date)
             if (engineer.getLastWorkingDate() == null) {
-                engineer.setLastWorkingDate(LocalDate.now());
+                engineer.setLastWorkingDate(LocalDate.now(ZoneId.of("Asia/Kolkata")));
             }
         }
         EngineerResponse response = engineerMapper.toResponse(engineerRepository.save(engineer));

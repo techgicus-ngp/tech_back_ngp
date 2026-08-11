@@ -8,6 +8,7 @@ import com.nagpurproperty.NagpurProperty.Repository.EngineerRepository;
 import com.nagpurproperty.NagpurProperty.Security.JwtService;
 import com.nagpurproperty.NagpurProperty.Service.AdminService;
 import jakarta.annotation.PostConstruct;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -41,12 +42,14 @@ public class EngineerController {
 
 @PostMapping(value = "/registerEngineer", consumes = {"multipart/form-data", "application/json"})
 @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
-public ResponseEntity<EngineerResponse> registerEngineer(@RequestPart(value = "engineerDto",required = true) EngineerDto engineerDto,
+public ResponseEntity<EngineerResponse> registerEngineer(@Valid @RequestPart(value = "engineerDto",required = true) EngineerDto engineerDto,
                                                          @RequestPart(value = "aadharCardImg",required = false)MultipartFile aadharCardImg,
                                                          @RequestPart(value = "resume",required = false)MultipartFile resume) throws IOException {
     EngineerResponse registered = adminService.registerEngineer(engineerDto,aadharCardImg,resume);
     return ResponseEntity.ok(registered);
 }
+
+
     @GetMapping("/allEngineers")
     @PreAuthorize("hasAnyRole('Admin','SuperAdmin','SuperEngineer')")
     public ResponseEntity<List<EngineerResponse>> getAllEngineers() {

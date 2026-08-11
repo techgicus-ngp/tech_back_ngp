@@ -143,6 +143,8 @@ public class FirebaseStorageService {
         }
     }
 
+
+    // It's generated url of file path for response
     public String generateSignedUrl(String filePath) {
         Blob blob = bucket.get(filePath);
 

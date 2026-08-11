@@ -45,6 +45,11 @@ public class  GlobalExceptionHandler {
         return buildResponse(HttpStatus.UNAUTHORIZED,unauthorizedException.getMessage());
     }
 
+    @ExceptionHandler(BusinessException.class)
+    public ResponseEntity<Map<String,Object>> handleBusinessException(BusinessException exception){
+        return buildResponse(HttpStatus.CONFLICT, exception.getMessage());
+    }
+
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<Map<String,Object>> handleResourceNotFoundException(ResourceNotFoundException resourceNotFoundException){
         return buildResponse(HttpStatus.UNAUTHORIZED,resourceNotFoundException.getMessage());

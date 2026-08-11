@@ -78,6 +78,12 @@ public class Engineer {
 
     private LocalDateTime updatedAt;
 
+    @Column(nullable = false)
+    private BigDecimal monthlyWelfareDeduction = BigDecimal.ZERO;
+
+    @Column(nullable = false)
+    private BigDecimal welfareBalance = BigDecimal.ZERO;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

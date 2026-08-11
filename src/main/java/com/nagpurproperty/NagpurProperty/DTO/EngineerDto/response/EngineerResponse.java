@@ -31,5 +31,6 @@ public class EngineerResponse {
     private EmployeeStatus engineerStatus;
     private String aadharCardStr;
     private String resumeStr;
+    private BigDecimal welfareAmount;
 
 }
