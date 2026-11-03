@@ -435,6 +435,8 @@ public class DailyMaterialService {
             item.setTotal(qty * price);
             item.setSize(i.getSize());
             item.setDailyMaterial(dm);
+            item.setType(i.getType());
+            item.setWrongitem(i.isWrongitem());
 
             return item;
         }).toList();
@@ -662,6 +664,8 @@ public class DailyMaterialService {
                 item.setTotal(qty * price);
                 item.setSize(i.getSize());
                 item.setDailyMaterial(dm);
+                item.setType(i.getType());
+                item.setWrongitem(i.isWrongitem());
 
                 return item;
             }).toList();
@@ -763,6 +767,8 @@ public class DailyMaterialService {
         itemDto.setMaterialQty(item.getMaterialQty());
         itemDto.setPrice(item.getPrice());
         itemDto.setTotal(item.getMaterialQty() * item.getPrice());
+        itemDto.setType(item.getType());
+        itemDto.setWrongitem(item.getWrongitem());
         return itemDto;
     }
 

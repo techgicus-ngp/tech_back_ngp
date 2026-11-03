@@ -1,14 +1,9 @@
 package com.nagpurproperty.NagpurProperty.Controller;
 
-import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.AttendanceRequest;
-import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.SiteReportDTO;
-import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.WorkerAttendanceResponseDTO;
-import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.WorkerReportDTO;
+import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.*;
 import com.nagpurproperty.NagpurProperty.Entity.Worker;
 import com.nagpurproperty.NagpurProperty.Entity.WorkerAttendance;
 import com.nagpurproperty.NagpurProperty.Entity.WorkerPayment;
-import com.nagpurproperty.NagpurProperty.Entity.enumeration.AttendanceType;
-import com.nagpurproperty.NagpurProperty.Repository.WorkerRepository;
 import com.nagpurproperty.NagpurProperty.Service.WorkerService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -37,8 +32,9 @@ public class WorkerController {
     public ResponseEntity<WorkerPayment> addPayment(
             @PathVariable Long workerId,
             @RequestParam Double amountPaid,
-            @RequestParam(required = false) String remark) {
-        return ResponseEntity.ok(workerService.addPayment(workerId, amountPaid, remark));
+            @RequestParam(required = false) String remark,
+            @RequestParam String siteName) {
+        return ResponseEntity.ok(workerService.addPayment(workerId, amountPaid, remark,siteName));
     }
 
 
@@ -109,4 +105,14 @@ public class WorkerController {
         return ResponseEntity.ok(report);
     }
 
+
+
+    @GetMapping("/site-wise-details/{workerId}")
+    public ResponseEntity<List<WorkerSiteDetailsDTO>>
+    getSiteWiseDetails(@PathVariable Long workerId) {
+
+        return ResponseEntity.ok(
+                workerService.getSiteWiseDetails(workerId)
+        );
+    }
 }

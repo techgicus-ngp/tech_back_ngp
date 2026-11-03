@@ -47,4 +47,7 @@ public interface EngineerRepository extends JpaRepository<Engineer,Long> {
     List<Engineer> findAllEngineersActiveInMonth(
             @Param("monthStart") LocalDate monthStart,
             @Param("monthEnd")   LocalDate monthEnd);
+
+
+    Optional<Engineer> findByName(String name);
 }

@@ -1,6 +1,5 @@
 package com.nagpurproperty.NagpurProperty.Service;
 
-import com.google.api.client.util.store.AbstractMemoryDataStore;
 import com.nagpurproperty.NagpurProperty.DTO.WorkerDto.*;
 import com.nagpurproperty.NagpurProperty.Entity.Worker;
 import com.nagpurproperty.NagpurProperty.Entity.WorkerAttendance;
@@ -13,10 +12,8 @@ import jakarta.persistence.EntityNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.io.Serializable;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -32,7 +29,7 @@ public class WorkerService {
     private WorkerAttendanceRepository attendanceRepository;
 
     // Add payment to a particular worker
-    public WorkerPayment addPayment(Long workerId, Double amountPaid, String remark) {
+    public WorkerPayment addPayment(Long workerId, Double amountPaid, String remark,String siteName) {
         Worker worker = workerRepository.findById(workerId)
                 .orElseThrow(() -> new RuntimeException("Worker not found"));
 
@@ -40,6 +37,7 @@ public class WorkerService {
         payment.setWorker(worker);
         payment.setAmountPaid(amountPaid);
         payment.setRemark(remark);
+        payment.setSiteName(siteName);
         paymentRepository.save(payment);
 
         worker.setPaidAmount(worker.getPaidAmount() + amountPaid);
@@ -139,7 +137,7 @@ public class WorkerService {
             attendance.setWorker(worker);
             attendance.setDate(request.getDate());
             attendance.setAttendanceType(request.getAttendanceType());
-
+            attendance.setSiteName(request.getSiteName());
             attendanceRepository.save(attendance);
 
             Double dayFactor = getDayFactor(request.getAttendanceType());
@@ -350,4 +348,132 @@ public class WorkerService {
 
         return report;
     }
+
+
+
+
+
+
+
+    public List<WorkerSiteDetailsDTO> getSiteWiseDetails(Long workerId) {
+
+        Worker worker = workerRepository.findById(workerId)
+                .orElseThrow(() ->
+                        new RuntimeException("Worker not found"));
+
+        List<WorkerAttendance> attendanceList =
+                attendanceRepository.findByWorkerId(workerId);
+
+        List<WorkerPayment> paymentList =
+                paymentRepository.findByWorkerId(workerId);
+
+        // Get all sites from attendance and payment history
+        Set<String> sites = new HashSet<>();
+
+        attendanceList.stream()
+                .map(WorkerAttendance::getSiteName)
+                .filter(Objects::nonNull)
+                .forEach(sites::add);
+
+        paymentList.stream()
+                .map(WorkerPayment::getSiteName)
+                .filter(Objects::nonNull)
+                .forEach(sites::add);
+
+        List<WorkerSiteDetailsDTO> result = new ArrayList<>();
+
+        for (String site : sites) {
+
+            // Site-wise attendance
+            List<WorkerAttendance> siteAttendance =
+                    attendanceList.stream()
+                            .filter(a -> site.equals(a.getSiteName()))
+                            .sorted(Comparator.comparing(
+                                    WorkerAttendance::getDate))
+                            .toList();
+
+            // Site-wise payments
+            List<WorkerPayment> sitePayments =
+                    paymentList.stream()
+                            .filter(p -> site.equals(p.getSiteName()))
+                            .sorted(Comparator.comparing(
+                                    WorkerPayment::getPaymentDate))
+                            .toList();
+
+            // Calculate working days
+            double daysWorked = siteAttendance.stream()
+                    .mapToDouble(a -> getDayFactor(
+                            a.getAttendanceType()))
+                    .sum();
+
+            // Calculate total earned amount
+            double totalAmount =
+                    daysWorked * worker.getDailyWage();
+
+            // Calculate total paid amount
+            double totalPaid = sitePayments.stream()
+                    .mapToDouble(p -> p.getAmountPaid() == null
+                            ? 0.0 : p.getAmountPaid())
+                    .sum();
+
+            // Calculate remaining balance
+            double remainingAmount = totalAmount - totalPaid;
+
+            // Convert payment history to DTO
+            List<WorkerPaymentHistoryDTO> paymentHistory =
+                    sitePayments.stream()
+                            .map(p -> new WorkerPaymentHistoryDTO(
+                                    p.getId(),
+                                    p.getAmountPaid(),
+                                    p.getPaymentDate(),
+                                    p.getRemark()
+                            ))
+                            .toList();
+
+            // Convert attendance history to DTO
+            List<WorkerAttendanceHistoryDTO> attendanceHistory =
+                    siteAttendance.stream()
+                            .map(a -> {
+
+                                double factor =
+                                        getDayFactor(a.getAttendanceType());
+
+                                double earnedAmount =
+                                        factor * worker.getDailyWage();
+
+                                return new WorkerAttendanceHistoryDTO(
+                                        a.getId(),
+                                        a.getDate(),
+                                        a.getAttendanceType(),
+                                        factor,
+                                        earnedAmount
+                                );
+                            })
+                            .toList();
+
+            // Create site-wise response
+            WorkerSiteDetailsDTO dto =
+                    new WorkerSiteDetailsDTO(
+                            worker.getId(),
+                            worker.getWorkerName(),
+                            site,
+                            worker.getDailyWage(),
+                            daysWorked,
+                            totalAmount,
+                            totalPaid,
+                            remainingAmount,
+                            paymentHistory,
+                            attendanceHistory
+                    );
+
+            result.add(dto);
+        }
+
+        return result;
+    }
+
+
+    // Attendance calculation
+
+
 }

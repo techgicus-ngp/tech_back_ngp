@@ -1,19 +1,33 @@
 package com.nagpurproperty.NagpurProperty.DTO.PurchaseOrderDto.StockUsedDto;
 
+import java.time.LocalDateTime;
+
 public class SiteMaterialUsageSummaryDto {
     private String siteName;
     private String materialName;
     private String usedFor;
     private int totalUsedQty;
+    private LocalDateTime usedAt;
 
     // Constructor
 
-    public SiteMaterialUsageSummaryDto(String siteName, String materialName, String usedFor, int totalUsedQty) {
+//    public SiteMaterialUsageSummaryDto(String siteName, String materialName, String usedFor, int totalUsedQty) {
+//        this.siteName = siteName;
+//        this.materialName = materialName;
+//        this.usedFor = usedFor;
+//        this.totalUsedQty = totalUsedQty;
+//    }
+
+
+    public SiteMaterialUsageSummaryDto(String siteName, String materialName, String usedFor, int totalUsedQty, LocalDateTime usedAt) {
         this.siteName = siteName;
         this.materialName = materialName;
         this.usedFor = usedFor;
         this.totalUsedQty = totalUsedQty;
+        this.usedAt = usedAt;
     }
+
+
 
     public String getSiteName() {
         return siteName;
@@ -47,6 +61,13 @@ public class SiteMaterialUsageSummaryDto {
         this.totalUsedQty = totalUsedQty;
     }
 
+    public LocalDateTime getUsedAt() {
+        return usedAt;
+    }
 
-    // Getters & setters (or use Lombok @Data if preferred)
+    public void setUsedAt(LocalDateTime usedAt) {
+        this.usedAt = usedAt;
+    }
+
+// Getters & setters (or use Lombok @Data if preferred)
 }

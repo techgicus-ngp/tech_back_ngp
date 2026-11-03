@@ -16,6 +16,8 @@ public class DailyMaterialitem {
     private int  materialQty;
     private Double price;
     private Double total;
+    private  String type;
+    private boolean wrongitem;
 
     @ManyToOne
     @JoinColumn(name = "daily_material_id")
@@ -86,5 +88,19 @@ public class DailyMaterialitem {
         this.total = total;
     }
 
+    public String getType() {
+        return type;
+    }
 
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public boolean getWrongitem() {
+        return wrongitem;
+    }
+
+    public void setWrongitem(boolean wrongitem) {
+        this.wrongitem = wrongitem;
+    }
 }

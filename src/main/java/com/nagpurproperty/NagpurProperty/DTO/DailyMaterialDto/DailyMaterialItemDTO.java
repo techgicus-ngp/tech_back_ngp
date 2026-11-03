@@ -8,6 +8,8 @@ public class DailyMaterialItemDTO {
     private String size;
     private Double price;
     private Double total;
+    private  String type;
+    private boolean wrongitem;
 
     public Long getItemId() {
         return itemId;
@@ -46,6 +48,22 @@ public class DailyMaterialItemDTO {
 
     public void setTotal(Double total) {
         this.total = total;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
+    }
+
+    public boolean isWrongitem() {
+        return wrongitem;
+    }
+
+    public void setWrongitem(boolean wrongitem) {
+        this.wrongitem = wrongitem;
     }
 
     @Override

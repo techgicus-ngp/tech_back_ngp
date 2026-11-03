@@ -27,4 +27,5 @@ public class EngineerMonthlyAttendanceResponse {
     private List<EngineerDailyAttendanceResponse> attendanceRecords;
 
     private String message;
+    private String note;
 }

@@ -13,11 +13,12 @@ public class WorkerAttendance {
     private Long id;
 
     private LocalDate date ;
-//    private Boolean present; // true = present, false = absent
-
 
     @Enumerated(EnumType.STRING)
     private AttendanceType attendanceType;
+
+    private String siteName;
+
 
     @ManyToOne
     @JoinColumn(name = "worker_id")
@@ -39,14 +40,6 @@ public class WorkerAttendance {
         this.date = date;
     }
 
-//    public Boolean getPresent() {
-//        return present;
-//    }
-//
-//    public void setPresent(Boolean present) {
-//        this.present = present;
-//    }
-
 
     public AttendanceType getAttendanceType() {
         return attendanceType;
@@ -62,5 +55,13 @@ public class WorkerAttendance {
 
     public void setWorker(Worker worker) {
         this.worker = worker;
+    }
+
+    public String getSiteName() {
+        return siteName;
+    }
+
+    public void setSiteName(String siteName) {
+        this.siteName = siteName;
     }
 }

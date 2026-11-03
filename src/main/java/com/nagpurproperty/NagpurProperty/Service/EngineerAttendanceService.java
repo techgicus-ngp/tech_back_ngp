@@ -270,6 +270,7 @@ public class EngineerAttendanceService {
                      .attendanceRecords(Collections.emptyList())
                      .message("No attendance marked for "
                              + Month.of(month) + " " + year + ".")
+
                      .build();
          }
 
@@ -346,6 +347,7 @@ public class EngineerAttendanceService {
                         .checkOutTime(a.getCheckOutTime())
                         .workedHours(workedHour)
                         .locationStatus(a.getLocationStatus())
+                              .note(a.getNote())
                         .build();
                         }
                 ).toList();
@@ -430,6 +432,8 @@ public class EngineerAttendanceService {
                                           .attendanceStatus(attendance.getAttendanceStatus())
                                           .checkInTime(attendance.getCheckInTime())
                                           .checkOutTime(attendance.getCheckOutTime())
+                                          .note(attendance.getNote())
+
                                           .workedHours(engineerAttendanceMapper.formatWorkedTime(attendance.getWorkedMinutes()))
                                           .locationStatus(attendance.getLocationStatus())
                                           .bikeReadingCheckInPhoto(attendance.getBikeReadingPhotoPathIn()!=null?firebaseStorageService.generateSignedUrl(attendance.getBikeReadingPhotoPathIn()):null)
@@ -448,6 +452,7 @@ public class EngineerAttendanceService {
                                           .locationStatus(null)
                                           .bikeReadingCheckInPhoto(null)
                                           .bikeReadingCheckOutPhoto(null)
+
                                           .build();
                               }
                   }).toList();
@@ -566,6 +571,7 @@ public class EngineerAttendanceService {
           attendance.setAttendanceStatus(finalStatus);
           attendance.setManualBikeReadingOut(request.getManualBikeReading());
           attendance.setBikeReadingPhotoPathOut(bikeReadingPhotoOutPath);
+          attendance.setNote(request.getNote());
 
           attendanceRepository.save(attendance);
 

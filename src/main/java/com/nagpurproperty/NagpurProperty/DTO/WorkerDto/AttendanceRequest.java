@@ -7,7 +7,7 @@ import java.time.LocalDate;
 public class AttendanceRequest {
     private Long workerId;
     private LocalDate date ;
-//    private boolean present;
+    private String siteName;
     private AttendanceType attendanceType;
 
 
@@ -19,14 +19,13 @@ public class AttendanceRequest {
         this.workerId = workerId;
     }
 
-//    public boolean isPresent() {
-//        return present;
-//    }
-//
-//    public void setPresent(boolean present) {
-//        this.present = present;
-//    }
+    public String getSiteName() {
+        return siteName;
+    }
 
+    public void setSiteName(String siteName) {
+        this.siteName = siteName;
+    }
 
     public AttendanceType getAttendanceType() {
         return attendanceType;

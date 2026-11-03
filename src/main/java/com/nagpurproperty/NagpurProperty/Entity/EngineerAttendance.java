@@ -120,6 +120,8 @@ public class EngineerAttendance {
 
     private Boolean autoCheckOut;
 
+    private String note;
+
     @PrePersist
     protected void onCreate() {
         createdAt = LocalDateTime.now();

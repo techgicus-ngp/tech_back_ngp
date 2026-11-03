@@ -20,4 +20,5 @@ public class EngineerDateWiseAttendanceResponse {
     private EngineerAttendance.LocationStatus locationStatus;
     private String bikeReadingCheckInPhoto;
     private String bikeReadingCheckOutPhoto;
+    private String note;
 }

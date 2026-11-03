@@ -14,4 +14,6 @@ public interface SuperEnginnerRepository extends JpaRepository<SuperEnginner,Lon
     int existsByUserEmailInUserRole(@Param("email") String email);
 
     Optional<SuperEnginner> findByEmail(String email);
+
+    Optional<SuperEnginner> findByName(String name);
 }

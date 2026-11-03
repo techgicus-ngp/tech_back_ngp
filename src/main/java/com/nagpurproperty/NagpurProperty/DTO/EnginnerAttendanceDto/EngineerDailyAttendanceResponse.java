@@ -18,5 +18,5 @@ public class EngineerDailyAttendanceResponse {
     private LocalDateTime checkOutTime;
     private String workedHours;
     private EngineerAttendance.LocationStatus locationStatus;
-
+    private String note;
 }

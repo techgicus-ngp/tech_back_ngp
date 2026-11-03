@@ -27,5 +27,6 @@ public class EngineerAttendanceRequest {
     @Positive(message = "Bike reading must be a positive number")
     private Double manualBikeReading;
 
+    private String note;
 
 }

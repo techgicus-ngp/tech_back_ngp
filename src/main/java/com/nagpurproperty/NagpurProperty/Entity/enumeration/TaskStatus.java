@@ -5,5 +5,12 @@ public enum TaskStatus {
     IN_PROGRESS, // task is actively being worked on
     COMPLETED,// tasked is completed
     REASSIGNED, // task is assign previously someone but reassign to new one
-    CANCELLED  // task was cancelled
+    CANCELLED , // task was cancelled
+
+    ASSIGNED,
+    ACCEPTED,
+
+    SUBMITTED,
+    REVISION_REQUIRED,
+
 }

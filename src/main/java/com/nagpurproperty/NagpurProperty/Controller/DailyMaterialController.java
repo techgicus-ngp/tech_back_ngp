@@ -8,8 +8,7 @@ import com.nagpurproperty.NagpurProperty.DTO.VendorDto.VendorMaterialResponseDTO
 import com.nagpurproperty.NagpurProperty.DTO.VendorDto.VendorPaymentRequest;
 import com.nagpurproperty.NagpurProperty.DTO.VendorDto.VendorPaymentResponsed;
 import com.nagpurproperty.NagpurProperty.Entity.DailyMaterial;
-import com.nagpurproperty.NagpurProperty.Entity.DailyMaterialitem;
-import com.nagpurproperty.NagpurProperty.Entity.MaterialPayment;
+
 import com.nagpurproperty.NagpurProperty.Entity.StockUsageHistory;
 import com.nagpurproperty.NagpurProperty.Repository.DailyMaterialItemRepository;
 import com.nagpurproperty.NagpurProperty.Repository.StockUsageHistoryRepository;
@@ -27,13 +26,13 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+
+import java.time.LocalDateTime;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+
 
 @RestController
 @RequestMapping("/api/DailyMaterial")
@@ -360,29 +359,73 @@ hasAnyRole(
         return ResponseEntity.ok(result);
     }
 
+
     @GetMapping("/used-summary")
     public ResponseEntity<List<SiteMaterialUsageSummaryDto>> getUsedSummary() {
+
         List<StockUsageHistory> allHistory = historyRepository.findAll();
 
-        List<SiteMaterialUsageSummaryDto> summaryList = allHistory.stream()
+        Map<List<Object>, Integer> groupedData = allHistory.stream()
                 .collect(Collectors.groupingBy(
-                        h -> h.getSiteName() + "|" + h.getMaterialName() + "|" + h.getUsedFor(),
+                        h -> Arrays.asList(
+                                h.getSiteName(),
+                                h.getMaterialName(),
+                                h.getUsedFor(),
+                                h.getUsedAt()
+                        ),
                         Collectors.summingInt(StockUsageHistory::getUsedQty)
-                ))
-                .entrySet()
-                .stream()
-                .map(entry -> {
-                    String[] keys = entry.getKey().split("\\|");
-                    return new SiteMaterialUsageSummaryDto(
-                            keys[0], // siteName
-                            keys[1], // materialName
-                            keys[2], // usedFor (remark)
-                            entry.getValue() // totalUsedQty
+                ));
+
+        List<SiteMaterialUsageSummaryDto> summaryList = new ArrayList<>();
+
+        for (Map.Entry<List<Object>, Integer> entry : groupedData.entrySet()) {
+
+            List<Object> keys = entry.getKey();
+
+            SiteMaterialUsageSummaryDto dto =
+                    new SiteMaterialUsageSummaryDto(
+                            (String) keys.get(0),
+                            (String) keys.get(1),
+                            (String) keys.get(2),
+                            entry.getValue(),
+                            (LocalDateTime) keys.get(3)
                     );
-                })
-                .collect(Collectors.toList());
+
+            summaryList.add(dto);
+        }
 
         return ResponseEntity.ok(summaryList);
     }
+
+//    @GetMapping("/used-summary")
+//    public ResponseEntity<List<SiteMaterialUsageSummaryDto>> getUsedSummary() {
+//
+//        List<StockUsageHistory> allHistory = historyRepository.findAll();
+//
+//        List<SiteMaterialUsageSummaryDto> summaryList = allHistory.stream()
+//                .collect(Collectors.groupingBy(
+//                        h -> h.getSiteName() + "|" +
+//                                h.getMaterialName() + "|" +
+//                                h.getUsedFor() + "|" +
+//                                h.getUsedAt(),
+//                        Collectors.summingInt(StockUsageHistory::getUsedQty)
+//                ))
+//                .entrySet()
+//                .stream()
+//                .map(entry -> {
+//                    String[] keys = entry.getKey().split("\\|", -1);
+//
+//                    return new SiteMaterialUsageSummaryDto(
+//                            keys[0],        // siteName
+//                            keys[1],        // materialName
+//                            keys[2],        // usedFor
+//                                    // usedAt
+//                            entry.getValue() // totalUsedQty
+//                    );
+//                })
+//                .collect(Collectors.toList());
+//
+//        return ResponseEntity.ok(summaryList);
+//    }
 
 }

@@ -130,9 +130,9 @@ public class MachineUsageService {
             MultipartFile dashBordImg
     ) throws IOException {
 
-        if (req.getTodayWorkingHr() < req.getPreWorkingHr()) {
-            throw new RuntimeException("Invalid working hours");
-        }
+//        if (req.getTodayWorkingHr() < req.getPreWorkingHr()) {
+//            throw new RuntimeException("Invalid working hours");
+//        }
 
         double totalFuel = req.getPreviousFuel() + req.getFuelAdded();
         double useReading = req.getCurrentReading() - req.getPreviousReading();

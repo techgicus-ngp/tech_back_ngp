@@ -49,4 +49,7 @@ public class EngineerAttendanceResponse {
     private String workedTime;
 
     private String message;
+
+    private String note;
+
 }
